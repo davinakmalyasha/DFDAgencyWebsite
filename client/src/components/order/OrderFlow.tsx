@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Loader2, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
 import { PackageCard } from "./PackageCard";
 import { OrderSummary } from "./OrderSummary";
 import { PublicService } from "@/services/public.service";
@@ -11,6 +11,12 @@ import { CurrencyToggle } from "@/components/ui/CurrencyToggle";
 import { useSession } from "@/components/providers/SessionProvider";
 import { useDictionary, useLocale } from "@/i18n/provider";
 import { localePath } from "@/i18n/config";
+import { getResponseMessage } from "@/lib/utils";
+import {
+    resolveSubmissionKey,
+    submissionFingerprint,
+    type SubmissionKeyState,
+} from "@/lib/portal-rules";
 import { toast } from "sonner";
 
 // ─── Types ──────────────────────────────────────────────────────────────
@@ -57,6 +63,15 @@ interface FormErrors {
 
 interface OrderFlowProps {
     packages: PackageData[];
+    /** The public catalog request failed; explain instead of showing an empty list. */
+    packagesUnavailable?: boolean;
+}
+
+function newIdempotencyKey(): string {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+    }
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
 // ─── Stepper Steps ──────────────────────────────────────────────────────
@@ -81,7 +96,7 @@ const slideVariants = {
 
 // ─── Component ──────────────────────────────────────────────────────────
 
-export function OrderFlow({ packages }: OrderFlowProps) {
+export function OrderFlow({ packages, packagesUnavailable = false }: OrderFlowProps) {
     const dict = useDictionary();
     const locale = useLocale();
     const t = dict.order;
@@ -99,6 +114,10 @@ export function OrderFlow({ packages }: OrderFlowProps) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errors, setErrors] = useState<FormErrors>({});
     const [shouldShake, setShouldShake] = useState(false);
+    // A ref guards double-clicks that land before React re-renders the
+    // disabled button, and the submission key survives retries.
+    const inFlightRef = useRef(false);
+    const submissionKeyRef = useRef<SubmissionKeyState | null>(null);
 
     const [form, setForm] = useState<FormState>({
         packageId: preselectedId,
@@ -111,10 +130,15 @@ export function OrderFlow({ packages }: OrderFlowProps) {
     });
 
     // Signed-in clients get a head start; the server still owns identity.
-    useEffect(() => {
-        if (!user) return;
-        setForm((prev) => (prev.name ? prev : { ...prev, name: user.username.replace(/_/g, ' ') }));
-    }, [user]);
+    // Adjusting state during render (guarded by a flag) is the documented
+    // alternative to syncing it from an effect.
+    const [hasSyncedUser, setHasSyncedUser] = useState(false);
+    if (user && !hasSyncedUser) {
+        setHasSyncedUser(true);
+        if (!form.name) {
+            setForm((prev) => (prev.name ? prev : { ...prev, name: user.username.replace(/_/g, ' ') }));
+        }
+    }
 
     // Auto-advance to step 2 if package was preselected via query param
     const initialStep = preselectedId ? 2 : 1;
@@ -157,9 +181,13 @@ export function OrderFlow({ packages }: OrderFlowProps) {
 
     const validateStep2 = useCallback((): boolean => {
         const newErrors: FormErrors = {};
+        const name = form.name.trim();
+        const brief = form.briefDescription.trim();
 
-        if (!form.name || form.name.length < 2) {
+        if (!name || name.length < 2) {
             newErrors.name = t.errors.name;
+        } else if (name.length > 120) {
+            newErrors.name = t.errors.nameLong;
         }
 
         const localNumber = form.whatsapp.replace(/^0+/, "");
@@ -167,8 +195,10 @@ export function OrderFlow({ packages }: OrderFlowProps) {
             newErrors.whatsapp = t.errors.whatsapp;
         }
 
-        if (!form.briefDescription || form.briefDescription.length < 10) {
+        if (!brief || brief.length < 10) {
             newErrors.briefDescription = t.errors.brief;
+        } else if (brief.length > 5000) {
+            newErrors.briefDescription = t.errors.briefLong;
         }
 
         setErrors(newErrors);
@@ -182,19 +212,28 @@ export function OrderFlow({ packages }: OrderFlowProps) {
             pkg
                 ? dict.pricing.packageNames[pkg.slug as keyof typeof dict.pricing.packageNames] || pkg.name
                 : '',
-        [dict.pricing.packageNames]
+        [dict]
     );
 
     const handleSubmit = useCallback(async () => {
-        if (isSubmitting) return;
+        if (inFlightRef.current) return;
         if (!form.agreedToTerms) {
             setErrors({ agreedToTerms: t.errors.terms });
             return;
         }
         if (!form.packageId) return;
 
+        if (!validateStep2()) {
+            setShouldShake(true);
+            setTimeout(() => setShouldShake(false), 500);
+            return;
+        }
+
+        inFlightRef.current = true;
         setIsSubmitting(true);
         try {
+            const name = form.name.trim();
+            const brief = form.briefDescription.trim();
             const fullWhatsapp = form.countryCode + form.whatsapp.replace(/^0+/, "");
             const priceMatch = Number(selectedPackage?.discountPrice || selectedPackage?.price);
             const isCustom = priceMatch === 0;
@@ -205,32 +244,53 @@ export function OrderFlow({ packages }: OrderFlowProps) {
             // the lead for the CRM and hand the visitor to a human.
             if (isCustom) {
                 const lead = await PublicService.createLead({
-                    name: form.name,
+                    name,
                     whatsapp: fullWhatsapp,
-                    businessName: form.businessName || null,
-                    message: form.briefDescription,
+                    businessName: form.businessName.trim() || null,
+                    message: brief,
                 });
                 if (!lead?.success) throw new Error(t.errors.inquiry);
-                const message = `*CUSTOM PROJECT INQUIRY* 🤝\n\n*Package:* ${localizedName}\n*Client:* ${form.name}\n*WA:* ${fullWhatsapp}\n*Company:* ${form.businessName || "-"}\n\n*Brief:* ${form.briefDescription}\n\nI would like to consult directly regarding a custom quote for my project.`;
+                submissionKeyRef.current = null;
+                const message = `*CUSTOM PROJECT INQUIRY* 🤝\n\n*Package:* ${localizedName}\n*Client:* ${name}\n*WA:* ${fullWhatsapp}\n*Company:* ${form.businessName || "-"}\n\n*Brief:* ${brief}\n\nI would like to consult directly regarding a custom quote for my project.`;
                 window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, "_blank");
                 toast.success(t.customInquirySent);
                 return;
             }
 
-            const res = await PublicService.createOrder({
-                packageId: form.packageId,
-                name: form.name,
-                whatsapp: fullWhatsapp,
-                businessName: form.businessName || null,
-                briefData: {
-                    description: form.briefDescription,
+            // Reuse the key while this exact payload is being retried. Editing
+            // any field changes the fingerprint and becomes a new order.
+            const fingerprint = submissionFingerprint([
+                form.packageId,
+                name,
+                fullWhatsapp,
+                form.businessName.trim(),
+                brief,
+            ]);
+            const submission = resolveSubmissionKey(
+                submissionKeyRef.current,
+                fingerprint,
+                newIdempotencyKey
+            );
+            submissionKeyRef.current = submission;
+
+            const res = await PublicService.createOrder(
+                {
+                    packageId: form.packageId,
+                    name,
+                    whatsapp: fullWhatsapp,
+                    businessName: form.businessName.trim() || null,
+                    briefData: {
+                        description: brief,
+                    },
+                    agreedToTerms: true as const,
                 },
-                agreedToTerms: true as const,
-            });
+                submission.key
+            );
 
             if (res.success && res.data) {
+                submissionKeyRef.current = null;
                 const portal = `${window.location.origin}${localePath(locale, '/client/dashboard')}`;
-                const message = `*NEW PROJECT ORDER* 🚀\n\n*Package:* ${localizedName}\n*Client:* ${form.name}\n*WA:* ${fullWhatsapp}\n*Company:* ${form.businessName || "-"}\n\n*Brief:* ${form.briefDescription}\n\n*Order ID:* ${res.data.id}\n*Portal:* ${portal}\n\nI am ready to proceed with payment.`;
+                const message = `*NEW PROJECT ORDER* 🚀\n\n*Package:* ${localizedName}\n*Client:* ${name}\n*WA:* ${fullWhatsapp}\n*Company:* ${form.businessName || "-"}\n\n*Brief:* ${brief}\n\n*Order ID:* ${res.data.id}\n*Portal:* ${portal}\n\nI am ready to proceed with payment.`;
                 window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, "_blank");
                 window.setTimeout(() => {
                     if (res.data?.id) {
@@ -242,19 +302,19 @@ export function OrderFlow({ packages }: OrderFlowProps) {
             }
         } catch (error: unknown) {
             const message =
-                (error as { response?: { data?: { message?: string } } })?.response
-                    ?.data?.message ||
+                getResponseMessage(error) ||
                 (error instanceof Error ? error.message : t.errors.general);
             toast.error(message);
         } finally {
+            inFlightRef.current = false;
             setIsSubmitting(false);
         }
-    }, [form, selectedPackage, isSubmitting, t, locale, packageName]);
+    }, [form, selectedPackage, validateStep2, t, locale, packageName]);
 
     // ─── Navigation ─────────────────────────────────────────────────────
 
     const goNext = useCallback(() => {
-        if (isSubmitting) return;
+        if (isSubmitting || inFlightRef.current) return;
         if (step === 1 && !form.packageId) return;
         if (step === 2 && !validateStep2()) {
             setShouldShake(true);
@@ -272,13 +332,13 @@ export function OrderFlow({ packages }: OrderFlowProps) {
 
         setDirection(1);
         setStep((s) => Math.min(s + 1, 3));
-    }, [step, form.packageId, validateStep2, form.agreedToTerms, handleSubmit, t.errors.terms]);
+    }, [step, form.packageId, validateStep2, form.agreedToTerms, handleSubmit, isSubmitting, t.errors.terms]);
 
     const goBack = useCallback(() => {
         if (isSubmitting) return;
         setDirection(-1);
         setStep((s) => Math.max(s - 1, 1));
-    }, []);
+    }, [isSubmitting]);
 
     // ─── Render ─────────────────────────────────────────────────────────
 
@@ -286,7 +346,7 @@ export function OrderFlow({ packages }: OrderFlowProps) {
         <div className="min-h-screen bg-zinc-50">
             {/* Header */}
             <div className="fixed top-0 left-0 right-0 z-50 bg-zinc-50/80 backdrop-blur-xl border-b border-zinc-200">
-                <div className="max-w-5xl mx-auto px-6 py-5 flex items-center justify-between">
+                <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
                     {step === 1 ? (
                         <a href={localePath(locale, '/')} className="flex items-center gap-2 text-sm font-bold tracking-[0.15em] uppercase text-zinc-950 hover:text-zinc-600 transition-colors">
                             <ArrowLeft className="w-4 h-4" />
@@ -306,7 +366,7 @@ export function OrderFlow({ packages }: OrderFlowProps) {
                     <div className="flex items-center gap-2">
                         {STEP_META.map((s, i) => (
                             <div key={s.id} className="flex items-center gap-2">
-                                <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold tracking-wider transition-all duration-300 ${step >= s.id
+                                <div className={`flex items-center gap-2 rounded-full px-2 py-1.5 text-xs font-bold tracking-wider transition-all duration-300 sm:px-3 ${step >= s.id
                                     ? "bg-zinc-950 text-white"
                                     : "bg-zinc-200 text-zinc-500"
                                     }`}>
@@ -324,7 +384,7 @@ export function OrderFlow({ packages }: OrderFlowProps) {
             </div>
 
             {/* Content */}
-            <div className="pt-20 pb-24 px-6">
+            <div className="px-4 pb-24 pt-24 sm:px-6 sm:pt-20">
                 <div className="max-w-5xl mx-auto">
                     <AnimatePresence mode="wait" custom={direction}>
                         {step === 1 && (
@@ -334,6 +394,37 @@ export function OrderFlow({ packages }: OrderFlowProps) {
                                     subtitle={t.choosePackageSubtitle}
                                 />
                                 <CurrencyToggle />
+                                {packagesUnavailable && (
+                                    <div className="mx-auto mt-6 max-w-2xl rounded-2xl border border-rose-200 bg-white p-5 text-center">
+                                        <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-rose-50 text-rose-500">
+                                            <AlertCircle className="h-5 w-5" aria-hidden />
+                                        </span>
+                                        <h2 className="mt-3 text-base font-bold tracking-tight text-zinc-950">
+                                            {dict.publicErrors.packagesUnavailableTitle}
+                                        </h2>
+                                        <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-zinc-500">
+                                            {dict.publicErrors.packagesUnavailableDescription}
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={() => window.location.reload()}
+                                            className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-full bg-zinc-950 px-4 text-xs font-semibold text-white hover:bg-zinc-800"
+                                        >
+                                            <RefreshCw className="h-3.5 w-3.5" aria-hidden />
+                                            {dict.publicErrors.retry}
+                                        </button>
+                                    </div>
+                                )}
+                                {!packagesUnavailable && packages.length === 0 && (
+                                    <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-dashed border-zinc-300 bg-white p-5 text-center">
+                                        <h2 className="text-base font-bold tracking-tight text-zinc-950">
+                                            {dict.pricing.emptyTitle}
+                                        </h2>
+                                        <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-zinc-500">
+                                            {dict.pricing.emptyDescription}
+                                        </p>
+                                    </div>
+                                )}
                                 <div className="space-y-4 mt-6">
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         {packages.filter(p => Number(p.discountPrice || p.price) > 0).map((pkg) => (
@@ -538,15 +629,19 @@ export function OrderFlow({ packages }: OrderFlowProps) {
                                     />
 
                                     {/* Terms Checkbox */}
-                                    <label className="flex items-start gap-3 cursor-pointer group">
+                                    <label htmlFor="order-terms" className="flex items-start gap-3 cursor-pointer group">
                                         <div className="relative mt-0.5">
                                             <input
+                                                id="order-terms"
+                                                name="agreedToTerms"
                                                 type="checkbox"
                                                 checked={form.agreedToTerms}
                                                 onChange={(e) => updateField("agreedToTerms", e.target.checked)}
-                                                className="sr-only"
+                                                aria-invalid={Boolean(errors.agreedToTerms)}
+                                                aria-describedby={errors.agreedToTerms ? "order-terms-error" : undefined}
+                                                className="peer sr-only"
                                             />
-                                            <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${form.agreedToTerms
+                                            <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-zinc-950 peer-focus-visible:ring-offset-2 ${form.agreedToTerms
                                                 ? "bg-zinc-950 border-zinc-950"
                                                 : errors.agreedToTerms
                                                     ? "border-red-500"
@@ -585,7 +680,7 @@ export function OrderFlow({ packages }: OrderFlowProps) {
                                     </label>
 
                                     {errors.agreedToTerms && (
-                                        <p className="text-xs text-red-500 font-medium">
+                                        <p id="order-terms-error" role="alert" className="text-xs text-red-500 font-medium">
                                             {errors.agreedToTerms}
                                         </p>
                                     )}

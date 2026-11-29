@@ -12,8 +12,8 @@ interface OrderReceiptModalProps {
     order: {
         id: string;
         totalAmount: string;
-        Lead: { name: string; whatsapp: string; businessName: string | null };
-        Package: { name: string };
+        Lead?: { name: string; whatsapp: string; businessName: string | null } | null;
+        Package?: { name: string } | null;
         briefData?: { description?: string };
     } | null;
 }
@@ -34,14 +34,14 @@ export function ReceiptTemplateModal({ open, onOpenChange, order }: OrderReceipt
     const portalUrl = `${window.location.origin}/client/login`;
 
     const templateText = `--- DFD AGENCY ORDER RECEIPT ---
-🚀 Project: ${order.Package.name}
+🚀 Project: ${order.Package?.name || 'N/A'}
 📝 Description: ${order.briefData?.description || 'N/A'}
 🧾 Receipt ID: ${order.id.toUpperCase()}
 💰 Total: ${formatRp(order.totalAmount)}
 
-👤 Client: ${order.Lead.name}
-🏢 Business: ${order.Lead.businessName || '-'}
-📞 WhatsApp: ${order.Lead.whatsapp}
+👤 Client: ${order.Lead?.name || 'N/A'}
+🏢 Business: ${order.Lead?.businessName || '-'}
+📞 WhatsApp: ${order.Lead?.whatsapp || '-'}
 
 🔗 Client Portal:
 ${portalUrl}

@@ -2,19 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import api from '@/lib/axios';
+import { normalizeWhatsappNumber } from '@/lib/presentation';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { MessageCircle } from 'lucide-react';
+
+type LeadStatus = 'NEW' | 'CONTACTED' | 'CLOSED_WON' | 'CLOSED_LOST';
 
 interface Lead {
     id: number;
     name: string;
-    email: string;
-    phone: string | null;
-    serviceOfInterest: string | null;
+    whatsapp: string;
+    businessName: string | null;
     message: string | null;
-    status: 'NEW' | 'CONTACTED' | 'PROPOSAL_SENT' | 'CLOSED_WON' | 'CLOSED_LOST';
+    status: LeadStatus;
     createdAt: string;
 }
 
@@ -37,24 +40,38 @@ export default function LeadsPage() {
     };
 
     useEffect(() => {
-        fetchLeads();
+        void (async () => {
+            await fetchLeads();
+        })();
     }, []);
 
     const updateStatus = async (id: number, newStatus: string) => {
         try {
             const res = await api.put(`/leads/${id}/status`, { status: newStatus });
             if (res.data.success) {
-                toast.success('Lead structure synced.');
-                fetchLeads();
+                setLeads((current) => current.map((lead) =>
+                    lead.id === id ? { ...lead, ...res.data.data } : lead
+                ));
+                toast.success('Lead status synced.');
             }
         } catch (error) {
             toast.error('Failed to update status', { description: (error as Error).message });
         }
     };
 
+    const openWhatsApp = (lead: Lead) => {
+        const number = normalizeWhatsappNumber(lead.whatsapp);
+        if (!number) {
+            toast.error('This lead has no WhatsApp number');
+            return;
+        }
+        const text = `Halo ${lead.name}, terima kasih sudah menghubungi DFD Agency. Ada yang bisa kami bantu?`;
+        window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`, '_blank');
+    };
+
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-black uppercase tracking-tight">Leads Engine</h1>
                     <p className="text-muted-foreground font-medium">Monitor and engage inbound agency inquiries.</p>
@@ -70,7 +87,7 @@ export default function LeadsPage() {
                         <TableRow className="hover:bg-transparent">
                             <TableHead className="font-bold text-black uppercase tracking-wider w-24">Date</TableHead>
                             <TableHead className="font-bold text-black uppercase tracking-wider">Prospect</TableHead>
-                            <TableHead className="font-bold text-black uppercase tracking-wider">Service</TableHead>
+                            <TableHead className="font-bold text-black uppercase tracking-wider">WhatsApp</TableHead>
                             <TableHead className="font-bold text-black uppercase tracking-wider">Message</TableHead>
                             <TableHead className="font-bold text-black uppercase tracking-wider w-40">Pipeline Status</TableHead>
                         </TableRow>
@@ -90,13 +107,18 @@ export default function LeadsPage() {
                                     <TableCell className="font-mono text-xs">{new Date(lead.createdAt).toLocaleDateString()}</TableCell>
                                     <TableCell>
                                         <div className="font-bold">{lead.name}</div>
-                                        <div className="text-xs font-mono">{lead.email}</div>
-                                        {lead.phone && <div className="text-xs text-muted-foreground font-mono">{lead.phone}</div>}
+                                        {lead.businessName && <div className="text-xs font-medium text-muted-foreground">{lead.businessName}</div>}
                                     </TableCell>
                                     <TableCell>
-                                        <span className="px-2 py-1 text-[10px] font-bold uppercase border-2 border-foreground/30 bg-muted/50">
-                                            {lead.serviceOfInterest || 'General Inquiry'}
-                                        </span>
+                                        <div className="text-xs font-mono">{lead.whatsapp}</div>
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => openWhatsApp(lead)}
+                                            className="mt-1 h-7 rounded-none border-2 border-green-700 text-green-800 font-bold uppercase text-[10px] hover:bg-green-700 hover:text-white"
+                                        >
+                                            <MessageCircle className="w-3 h-3 mr-1" /> WhatsApp
+                                        </Button>
                                     </TableCell>
                                     <TableCell className="max-w-xs truncate text-xs" title={lead.message || ''}>
                                         {lead.message || <span className="text-muted-foreground italic">No message recorded</span>}
@@ -109,7 +131,6 @@ export default function LeadsPage() {
                                             <SelectContent className="rounded-none border-2 border-foreground">
                                                 <SelectItem value="NEW" className="text-xs font-bold">● NEW</SelectItem>
                                                 <SelectItem value="CONTACTED" className="text-xs font-bold text-blue-600">● CONTACTED</SelectItem>
-                                                <SelectItem value="PROPOSAL_SENT" className="text-xs font-bold text-orange-600">● PROPOSAL</SelectItem>
                                                 <SelectItem value="CLOSED_WON" className="text-xs font-bold text-green-600">★ WON</SelectItem>
                                                 <SelectItem value="CLOSED_LOST" className="text-xs font-bold text-red-600">☒ LOST</SelectItem>
                                             </SelectContent>
@@ -120,6 +141,11 @@ export default function LeadsPage() {
                         )}
                     </TableBody>
                 </Table>
+                {!loading && leads.length > 0 && (
+                    <p className="border-t-2 border-foreground/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        Showing {leads.length} lead{leads.length === 1 ? '' : 's'} (limit 50)
+                    </p>
+                )}
             </div>
         </div>
     );

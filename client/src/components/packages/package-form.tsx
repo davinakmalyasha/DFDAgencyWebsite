@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PackageInput, PackageSchema } from '@/lib/validations';
 import api from '@/lib/axios';
@@ -9,7 +9,7 @@ import api from '@/lib/axios';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { toast } from 'sonner';
 
 export function PackageForm({
@@ -33,7 +33,7 @@ export function PackageForm({
         },
     });
 
-    const featuresCount = form.watch('features').length;
+    const features = useWatch({ control: form.control, name: 'features' });
 
     async function onSubmit(data: PackageInput) {
         setIsLoading(true);
@@ -92,7 +92,7 @@ export function PackageForm({
                     )}
                 />
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <FormField
                         control={form.control}
                         name="price"
@@ -125,7 +125,7 @@ export function PackageForm({
                     <label className="font-bold uppercase tracking-wider text-xs">Features List</label>
                     <p className="text-xs text-muted-foreground">Enter one feature per box</p>
 
-                    {Array.from({ length: featuresCount }).map((_, index) => (
+                    {features.map((_, index) => (
                         <FormField
                             key={index}
                             control={form.control}

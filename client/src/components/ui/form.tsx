@@ -29,10 +29,11 @@ const FormFieldContext = React.createContext<FormFieldContextValue | null>(null)
 
 const FormField = <
   TFieldValues extends FieldValues = FieldValues,
-  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+  TTransformedValues = TFieldValues
 >({
   ...props
-}: ControllerProps<TFieldValues, TName>) => {
+}: ControllerProps<TFieldValues, TName, TTransformedValues>) => {
   return (
     <FormFieldContext.Provider value={{ name: props.name }}>
       <Controller {...props} />
@@ -160,7 +161,7 @@ const FormMessage = React.forwardRef<
           animate={{ opacity: 1, height: "auto", marginTop: 4 }}
           exit={{ opacity: 0, height: 0, marginTop: 0 }}
           className={cn("text-[0.8rem] font-medium text-destructive", className)}
-          {...(props as any)}
+          {...(props as React.ComponentProps<typeof motion.p>)}
         >
           {body}
         </motion.p>

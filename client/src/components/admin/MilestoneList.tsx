@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Package, Trash2, Image as ImageIcon, ExternalLink, Eye, CheckCircle, RotateCcw, Loader2 } from 'lucide-react';
+import { Trash2, Image as ImageIcon, ExternalLink, Loader2 } from 'lucide-react';
 import api from '@/lib/axios';
+import { getResponseMessage } from '@/lib/utils';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 
@@ -16,10 +16,8 @@ interface Milestone {
     category: string;
     status: string;
     notifyClient: boolean;
-    viewedAt: string | null;
-    decidedAt: string | null;
+    createdById?: number | null;
     createdAt: string;
-    Creator?: { username: string } | null;
 }
 
 interface Props {
@@ -46,8 +44,8 @@ export function MilestoneList({ milestones, onChanged }: Props) {
             await api.delete(`/orders/milestones/${id}`);
             toast.success('Deliverable removed');
             onChanged();
-        } catch (e: any) {
-            toast.error(e.response?.data?.message || 'Failed');
+        } catch (e: unknown) {
+            toast.error(getResponseMessage(e) || 'Failed');
         } finally { setBusy(null); }
     }
 
@@ -89,18 +87,16 @@ export function MilestoneList({ milestones, onChanged }: Props) {
                                     <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                                         {m.category}
                                     </span>
-                                    {m.viewedAt ? (
-                                        <span className="text-[10px] font-bold uppercase tracking-widest text-blue-700 flex items-center gap-1">
-                                            <Eye className="w-3 h-3" /> seen
+                                    {m.createdById ? (
+                                        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">
+                                            Staff #{m.createdById}
                                         </span>
-                                    ) : (
-                                        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">unseen</span>
-                                    )}
+                                    ) : null}
                                 </div>
                                 <h4 className="font-black uppercase text-sm leading-tight truncate">{m.title}</h4>
                                 {m.description && <p className="text-xs text-foreground/80 mt-1 line-clamp-2 whitespace-pre-wrap">{m.description}</p>}
                                 <p className="text-[10px] font-mono text-muted-foreground mt-1">
-                                    {format(new Date(m.createdAt), 'MMM dd, HH:mm')} {m.Creator?.username ? `· ${m.Creator.username}` : ''}
+                                    {format(new Date(m.createdAt), 'MMM dd, HH:mm')} {m.createdById ? `· Staff #${m.createdById}` : ''}
                                 </p>
                             </div>
                             <Button

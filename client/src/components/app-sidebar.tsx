@@ -33,7 +33,7 @@ export function AppSidebar({ className }: { className?: string }) {
         try {
             await api.post('/auth/logout');
             toast.info('Logged out seamlessly.');
-        } catch (error) {
+        } catch {
             toast.error('Logout failed.');
         } finally {
             try {
@@ -41,6 +41,8 @@ export function AppSidebar({ className }: { className?: string }) {
             } catch {
                 /* ignore */
             }
+            // Full reload so no stale client-side session state survives logout.
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
             window.location.assign('/admin/login');
         }
     };

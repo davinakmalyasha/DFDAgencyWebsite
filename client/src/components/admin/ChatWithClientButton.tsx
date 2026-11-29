@@ -5,6 +5,7 @@ import { MessageCircle, Loader2, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import api from '@/lib/axios';
+import { getResponseMessage } from '@/lib/utils';
 import { toast } from 'sonner';
 
 interface Props {
@@ -19,7 +20,6 @@ export function ChatWithClientButton({ orderId, clientName, defaultMessage, vari
     const [open, setOpen] = useState(false);
     const [msg, setMsg] = useState(defaultMessage || '');
     const [loading, setLoading] = useState(false);
-    const [link, setLink] = useState<string | null>(null);
 
     async function openLink(customMsg?: string) {
         setLoading(true);
@@ -27,13 +27,12 @@ export function ChatWithClientButton({ orderId, clientName, defaultMessage, vari
             const res = await api.get(`/orders/${orderId}/whatsapp-link`, { params: customMsg ? { message: customMsg } : {} });
             const url = res.data?.data?.url;
             if (url) {
-                setLink(url);
                 window.open(url, '_blank');
             } else {
                 toast.error('Could not build WhatsApp link');
             }
-        } catch (e: any) {
-            toast.error(e.response?.data?.message || 'Failed to build link');
+        } catch (e: unknown) {
+            toast.error(getResponseMessage(e) || 'Failed to build link');
         } finally {
             setLoading(false);
         }

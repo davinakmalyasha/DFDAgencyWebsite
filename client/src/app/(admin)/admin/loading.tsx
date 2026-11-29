@@ -1,7 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
-
 export default function AdminLoading() {
     return (
         <div className="p-8 space-y-8 animate-in fade-in duration-500">

@@ -1,23 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/axios';
-import { useEffect } from 'react';
 import { format } from 'date-fns';
-import { Activity, CreditCard, CheckCircle, FileText, MessageCircle, Package, Settings2, RefreshCw, User } from 'lucide-react';
+import { Activity, CreditCard, CheckCircle, MessageCircle, Package, Settings2, RefreshCw, type LucideIcon } from 'lucide-react';
 
 interface ActivityRow {
     id: number;
     type: string;
     message: string;
-    meta?: any;
+    meta?: Record<string, unknown> | null;
     createdAt: string;
-    Actor?: { username: string; role: string } | null;
+    /** The admin API returns an actor id only; actor names are not joined. */
+    actorId?: number | null;
 }
 
 interface Props { orderId: string }
 
-const ICON_FOR: Record<string, any> = {
+const ICON_FOR: Record<string, LucideIcon> = {
     MILESTONE_POSTED: Package,
     MILESTONE_UPDATED: Package,
     MILESTONE_DELETED: Package,
@@ -43,14 +43,19 @@ export function OrderActivityFeed({ orderId }: Props) {
     const [rows, setRows] = useState<ActivityRow[]>([]);
     const [loading, setLoading] = useState(false);
 
-    async function load() {
+    const load = useCallback(async () => {
         try {
             setLoading(true);
             const r = await api.get(`/orders/${orderId}/activity`);
             setRows(r.data?.data || []);
-        } catch (e) { /* silent */ } finally { setLoading(false); }
-    }
-    useEffect(() => { load(); /* eslint-disable-next-line */ }, [orderId]);
+        } catch { /* silent */ } finally { setLoading(false); }
+    }, [orderId]);
+
+    useEffect(() => {
+        void (async () => {
+            await load();
+        })();
+    }, [load]);
 
     if (!rows.length && !loading) {
         return <p className="text-xs text-muted-foreground font-bold uppercase">No activity yet.</p>;
@@ -69,7 +74,7 @@ export function OrderActivityFeed({ orderId }: Props) {
                         <div className="flex-1 min-w-0 border-l-2 border-foreground/10 pl-2 pb-2">
                             <p className="text-xs font-medium leading-tight">{r.message}</p>
                             <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
-                                {format(new Date(r.createdAt), 'MMM dd HH:mm')} {r.Actor?.username ? `· ${r.Actor.username}` : '· system'}
+                                {format(new Date(r.createdAt), 'MMM dd HH:mm')} {r.actorId ? `· Staff #${r.actorId}` : '· system'}
                             </p>
                         </div>
                     </div>

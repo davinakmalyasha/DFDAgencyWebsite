@@ -34,11 +34,13 @@ interface Order {
     totalAmount: string;
     status: 'PENDING_PAYMENT' | 'PROCESSING' | 'REVISION' | 'COMPLETED' | 'CANCELLED';
     createdAt: string;
+    handoffUrl?: string | null;
     Lead: Lead;
     Package: Package;
     Project: LinkedProject | null;
     briefData?: { description?: string };
-    _count?: { Notes: number };
+    // The admin API serializes the note count as a number, not { Notes }.
+    _count?: number;
 }
 
 const ORDER_STATUSES = ['PENDING_PAYMENT', 'PROCESSING', 'REVISION', 'COMPLETED', 'CANCELLED'] as const;
@@ -72,14 +74,21 @@ export default function OrdersPage() {
     };
 
     useEffect(() => {
-        fetchOrders();
+        void (async () => {
+            await fetchOrders();
+        })();
     }, []);
 
     const handleStatusChange = async (orderId: string, newStatus: string) => {
         try {
-            await api.patch(`/orders/${orderId}/status`, { status: newStatus });
+            const res = await api.patch(`/orders/${orderId}/status`, { status: newStatus });
+            const updated = res.data.data as Partial<Order> | undefined;
+            // The response is now the full order. Merge it so the handoff URL
+            // and nested relations stay intact after a list-page status change.
+            setOrders((current) => current.map((order) => order.id === orderId
+                ? { ...order, ...updated, handoffUrl: updated?.handoffUrl ?? order.handoffUrl }
+                : order));
             toast.success(`Status updated to ${newStatus}`);
-            fetchOrders();
         } catch (err: unknown) {
             const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Update failed';
             toast.error('Status update failed', { description: message });
@@ -120,7 +129,7 @@ export default function OrdersPage() {
             
             setBulkDeleteDialogOpen(false);
             fetchOrders();
-        } catch (err: unknown) {
+        } catch {
             toast.error('Unexpected error during bulk cleanup');
         }
     };
@@ -148,23 +157,6 @@ export default function OrdersPage() {
         setReceiptModalOpen(true);
     };
 
-    const handleDownloadInvoice = async (orderId: string) => {
-        try {
-            toast.loading('Generating invoice...', { id: 'invoice-toast' });
-            const res = await api.get(`/orders/${orderId}/invoice`, { responseType: 'blob' });
-            const url = window.URL.createObjectURL(new Blob([res.data]));
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', `INV-${orderId.substring(0, 8).toUpperCase()}.pdf`);
-            document.body.appendChild(link);
-            link.click();
-            link.parentNode?.removeChild(link);
-            toast.success('Invoice downloaded', { id: 'invoice-toast' });
-        } catch (err: unknown) {
-            toast.error('Invoice generation failed', { id: 'invoice-toast', description: 'Could not fetch the invoice PDF.' });
-        }
-    };
-
     const getStatusStyle = (status: string) => {
         switch (status) {
             case 'COMPLETED': return 'bg-green-100 border-green-700 text-green-800';
@@ -180,12 +172,12 @@ export default function OrdersPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-black uppercase tracking-tight">Order Pipeline</h1>
                     <p className="text-muted-foreground font-medium">Manage orders and promote completed ones to portfolio.</p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     {pendingCount > 0 && (
                         <Button
                             onClick={() => setBulkDeleteDialogOpen(true)}
@@ -193,7 +185,7 @@ export default function OrdersPage() {
                             className="rounded-none border-2 border-red-600 text-red-600 font-bold uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(220,38,38,0.4)] hover:bg-red-600 hover:text-white transition-none"
                         >
                             <Trash2 className="w-4 h-4 mr-2" />
-                            Clean Test Orders ({pendingCount})
+                            Clean Pending (Page) ({pendingCount})
                         </Button>
                     )}
                     <Button onClick={fetchOrders} variant="outline" className="rounded-none border-2 border-foreground font-bold uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-foreground hover:text-background transition-none">
@@ -264,9 +256,9 @@ export default function OrdersPage() {
                                             >
                                                 <Link href={`/admin/orders/${order.id}`}>
                                                     <FileText className="h-4 w-4" />
-                                                    {order._count && order._count.Notes > 0 && (
+                                                    {typeof order._count === 'number' && order._count > 0 && (
                                                         <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-black text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] border-2 border-foreground">
-                                                            {order._count.Notes}
+                                                            {order._count}
                                                         </span>
                                                     )}
                                                 </Link>
@@ -323,6 +315,11 @@ export default function OrdersPage() {
                         )}
                     </TableBody>
                 </Table>
+                {!loading && orders.length > 0 && (
+                    <p className="border-t-2 border-foreground/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        Showing {orders.length} most recent order{orders.length === 1 ? '' : 's'} (page limit 50)
+                    </p>
+                )}
             </div>
 
             {/* Payment Modal */}
@@ -393,9 +390,9 @@ export default function OrdersPage() {
             <Dialog open={bulkDeleteDialogOpen} onOpenChange={setBulkDeleteDialogOpen}>
                 <DialogContent className="border-4 border-foreground rounded-none shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] bg-background">
                     <DialogHeader>
-                        <DialogTitle className="text-xl font-black uppercase tracking-tight text-red-600">Delete All Pending Orders?</DialogTitle>
+                        <DialogTitle className="text-xl font-black uppercase tracking-tight text-red-600">Delete {pendingCount} Pending Orders From This Page?</DialogTitle>
                         <DialogDescription className="font-medium">
-                            This will soft-delete <span className="font-bold">{pendingCount}</span> orders with status &quot;PENDING_PAYMENT&quot;. This is useful for cleaning up failed test orders. Records are not permanently removed.
+                            This soft-deletes the <span className="font-bold">{pendingCount}</span> PENDING_PAYMENT order{pendingCount === 1 ? '' : 's'} currently loaded on this page (up to 50). It does not delete the entire order database. Records are hidden, not permanently removed.
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter className="gap-2">
@@ -404,7 +401,7 @@ export default function OrdersPage() {
                         </DialogClose>
                         <Button onClick={handleBulkCleanup} className="rounded-none border-2 border-red-600 bg-red-600 text-white font-bold uppercase hover:bg-red-700 transition-none">
                             <Trash2 className="w-4 h-4 mr-2" />
-                            Delete All Pending ({pendingCount})
+                            Delete Loaded Pending ({pendingCount})
                         </Button>
                     </DialogFooter>
                 </DialogContent>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import api from '@/lib/axios';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar, Legend } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import Link from 'next/link';
 import { Briefcase, FileText, KeySquare, Users, TrendingUp, Filter, Server } from 'lucide-react';
@@ -33,7 +33,7 @@ export default function DashboardPage() {
                 if (res.data.success) {
                     setData(res.data.data);
                 }
-            } catch (err) {
+            } catch {
                 toast.error('Failed to load dashboard analytics');
             } finally {
                 setLoading(false);

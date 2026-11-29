@@ -1,71 +1,94 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/axios';
+import { isServiceUnavailable } from '@/lib/presentation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Smartphone, RefreshCcw, PowerOff, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Smartphone, RefreshCcw, PowerOff, ShieldCheck, AlertCircle, CloudOff } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { toast } from 'sonner';
 
-type BotStatus = 'DISCONNECTED' | 'INITIALIZING' | 'CONNECTED';
+type BotStatus = 'DISCONNECTED' | 'INITIALIZING' | 'CONNECTED' | 'NOT_CONFIGURED';
 
 export default function WhatsAppManagerPage() {
     const [status, setStatus] = useState<BotStatus>('INITIALIZING');
+    const [statusDetail, setStatusDetail] = useState('');
     const [qrValue, setQrValue] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
 
-    const checkStatus = async () => {
+    const checkStatus = useCallback(async () => {
         try {
             const res = await api.get('/whatsapp/status');
             if (res.data.success) {
-                setStatus(res.data.data.status);
+                const raw = String(res.data.data?.status || '').toUpperCase();
+                setStatusDetail(String(res.data.data?.detail || ''));
+                if (raw === 'NOT_CONFIGURED') setStatus('NOT_CONFIGURED');
+                else if (raw === 'CONNECTED') setStatus('CONNECTED');
+                else if (raw === 'INITIALIZING') setStatus('INITIALIZING');
+                else setStatus('DISCONNECTED');
             }
-        } catch (err) {
+        } catch (error) {
             console.error('Failed to fetch status');
+            if (isServiceUnavailable(error)) {
+                setStatus('NOT_CONFIGURED');
+                setStatusDetail('The WhatsApp service reported that it is not configured.');
+            }
         }
-    };
+    }, []);
 
-    const fetchQR = async () => {
+    const fetchQR = useCallback(async () => {
         try {
             const res = await api.get('/whatsapp/qr');
             if (res.data.success && res.data.data.qr) {
                 setQrValue(res.data.data.qr);
             }
-        } catch (err) {
+        } catch {
             // QR might not be ready yet
             setQrValue(null);
         }
-    };
-
-    useEffect(() => {
-        // Initial check
-        checkStatus();
-        setLoading(false);
-
-        // Polling interval
-        const interval = setInterval(() => {
-            checkStatus();
-        }, 3000);
-
-        return () => clearInterval(interval);
     }, []);
 
     useEffect(() => {
-        // Only pool QR when disconnected
+        // Initial check
+        void (async () => {
+            await checkStatus();
+            setLoading(false);
+        })();
+
+        // Polling interval
+        const interval = setInterval(() => {
+            void checkStatus();
+        }, 3000);
+
+        return () => clearInterval(interval);
+    }, [checkStatus]);
+
+    useEffect(() => {
+        // Only poll QR when disconnected
         if (status === 'DISCONNECTED') {
-            fetchQR();
-            const qrInterval = setInterval(fetchQR, 5000);
+            void (async () => {
+                await fetchQR();
+            })();
+            const qrInterval = setInterval(() => {
+                void fetchQR();
+            }, 5000);
             return () => clearInterval(qrInterval);
         }
-    }, [status]);
+    }, [status, fetchQR]);
 
     const handleStartSession = async () => {
         try {
             setStatus('INITIALIZING');
             toast.info('Starting WhatsApp Bot sequence...');
             await api.post('/whatsapp/start');
-        } catch (err) {
+        } catch (error) {
+            if (isServiceUnavailable(error)) {
+                setStatus('NOT_CONFIGURED');
+                setStatusDetail('WhatsApp sessions are disabled until the Cloud API migration is configured.');
+                toast.error('WhatsApp is not configured', { description: 'The start command was rejected by the backend.' });
+                return;
+            }
             toast.error('Failed to command bot start');
         }
     };
@@ -77,7 +100,13 @@ export default function WhatsAppManagerPage() {
             toast.info('Terminating WhatsApp Bot Session...');
             await api.post('/whatsapp/logout');
             setStatus('DISCONNECTED');
-        } catch (err) {
+        } catch (error) {
+            if (isServiceUnavailable(error)) {
+                setStatus('NOT_CONFIGURED');
+                setStatusDetail('WhatsApp sessions are disabled until the Cloud API migration is configured.');
+                toast.error('WhatsApp is not configured');
+                return;
+            }
             toast.error('Failed to log out bot');
         }
     };
@@ -113,6 +142,11 @@ export default function WhatsAppManagerPage() {
                         {status === 'DISCONNECTED' && (
                             <div className="flex items-center gap-2 px-3 py-1 bg-red-500/10 text-red-600 border border-red-500 font-bold text-sm">
                                 <AlertCircle className="w-4 h-4" /> DISCONNECTED
+                            </div>
+                        )}
+                        {status === 'NOT_CONFIGURED' && (
+                            <div className="flex items-center gap-2 px-3 py-1 bg-zinc-500/10 text-zinc-600 border border-zinc-500 font-bold text-sm">
+                                <CloudOff className="w-4 h-4" /> NOT CONFIGURED
                             </div>
                         )}
                     </div>
@@ -161,6 +195,19 @@ export default function WhatsAppManagerPage() {
                                     4. Scan this code block<br />
                                 </p>
                             </div>
+                        </div>
+                    )}
+
+                    {status === 'NOT_CONFIGURED' && (
+                        <div className="text-center max-w-md space-y-4">
+                            <CloudOff className="w-16 h-16 text-zinc-400 mx-auto" />
+                            <h2 className="text-xl font-black uppercase tracking-widest text-zinc-700">WhatsApp Delivery Disabled</h2>
+                            <p className="text-sm font-medium text-muted-foreground">
+                                {statusDetail || 'The WhatsApp QR session has been retired while the backend migrates to the Meta Cloud API.'}
+                            </p>
+                            <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">
+                                Manual wa.me links and WhatsApp reminders still work. Portal chat links do not depend on the bot.
+                            </p>
                         </div>
                     )}
                 </CardContent>

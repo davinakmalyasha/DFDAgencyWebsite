@@ -38,12 +38,15 @@ export default function PackagesPage() {
     };
 
     useEffect(() => {
-        fetchPackages();
+        void (async () => {
+            await fetchPackages();
+        })();
     }, []);
 
-    const handleDelete = async (id: number) => {
+    const handleDelete = async (pkg: Package) => {
+        if (!window.confirm(`Delete package "${pkg.name}"? Existing orders keep their snapshot, but it will disappear from the catalog.`)) return;
         try {
-            const res = await api.delete(`/packages/${id}`);
+            const res = await api.delete(`/packages/${pkg.id}`);
             if (res.data.success) {
                 toast.success('Package deleted via soft-delete.');
                 fetchPackages();
@@ -68,7 +71,7 @@ export default function PackagesPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-black uppercase tracking-tight">Packages</h1>
                     <p className="text-muted-foreground font-medium">Manage pricing tiers and features.</p>
@@ -120,7 +123,7 @@ export default function PackagesPage() {
                                             <Button variant="outline" size="icon" onClick={() => handleOpenForm(pkg)} className="rounded-none border-2 border-foreground hover:bg-foreground hover:text-background transition-none h-8 w-8">
                                                 <Edit2 className="h-4 w-4" />
                                             </Button>
-                                            <Button variant="outline" size="icon" onClick={() => handleDelete(pkg.id)} className="rounded-none border-2 border-foreground hover:bg-red-600 hover:text-white transition-none h-8 w-8">
+                                            <Button variant="outline" size="icon" onClick={() => handleDelete(pkg)} className="rounded-none border-2 border-foreground hover:bg-red-600 hover:text-white transition-none h-8 w-8">
                                                 <Trash2 className="h-4 w-4" />
                                             </Button>
                                         </div>
@@ -130,11 +133,16 @@ export default function PackagesPage() {
                         )}
                     </TableBody>
                 </Table>
+                {!loading && packages.length > 0 && (
+                    <p className="border-t-2 border-foreground/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        Showing {packages.length} package{packages.length === 1 ? '' : 's'} (limit 100)
+                    </p>
+                )}
             </div>
 
             {/* Form Side Sheet */}
             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                <SheetContent side="right" className="w-[400px] sm:w-[540px] border-l-2 border-foreground p-0 overflow-y-auto bg-background">
+                <SheetContent side="right" className="w-full sm:max-w-[400px] border-l-2 border-foreground p-0 overflow-y-auto bg-background">
                     <div className="p-6 border-b-2 border-foreground bg-muted/30">
                         <SheetHeader>
                             <SheetTitle className="text-2xl font-black uppercase tracking-tight">

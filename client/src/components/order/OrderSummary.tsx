@@ -25,7 +25,7 @@ export function OrderSummary({
     const t = dict.order.summary;
 
     return (
-        <div className="rounded-2xl border-2 border-zinc-200 bg-white p-8">
+        <div className="rounded-2xl border-2 border-zinc-200 bg-white p-5 sm:p-8">
             <h3 className="text-xs font-bold tracking-[0.2em] uppercase text-zinc-500 mb-6">
                 {t.title}
             </h3>
@@ -75,9 +75,9 @@ export function OrderSummary({
 
 function SummaryRow({ label, value }: { label: string; value: string }) {
     return (
-        <div className="flex items-start justify-between gap-4">
-            <p className="text-sm text-zinc-500 flex-shrink-0">{label}</p>
-            <p className="text-sm font-medium text-zinc-950 text-right">{value}</p>
+        <div className="flex min-w-0 items-start justify-between gap-4">
+            <p className="shrink-0 text-sm text-zinc-500">{label}</p>
+            <p className="min-w-0 break-words text-right text-sm font-medium text-zinc-950">{value}</p>
         </div>
     );
 }

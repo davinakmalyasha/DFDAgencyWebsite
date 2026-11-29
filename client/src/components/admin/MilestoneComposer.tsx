@@ -8,9 +8,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Package, Plus, Send, Save, X, MessageCircle, Loader2 } from 'lucide-react';
+import { Package, Plus, Send, Save, X, Loader2 } from 'lucide-react';
 import api from '@/lib/axios';
+import { getResponseMessage } from '@/lib/utils';
 import { toast } from 'sonner';
+
+type NotifyChannel = 'NONE' | 'WHATSAPP' | 'TELEGRAM' | 'BOTH';
 
 interface Props {
     orderId: string;
@@ -41,7 +44,7 @@ export function MilestoneComposer({ orderId, onCreated }: Props) {
     const [category, setCategory] = useState('DESIGN');
     const [status, setStatus] = useState('READY');
     const [notifyClient, setNotifyClient] = useState(true);
-    const [channel, setChannel] = useState<'NONE' | 'WHATSAPP' | 'TELEGRAM' | 'BOTH'>('WHATSAPP');
+    const [channel, setChannel] = useState<NotifyChannel>('WHATSAPP');
     const [loading, setLoading] = useState(false);
     const [open, setOpen] = useState(false);
 
@@ -49,7 +52,7 @@ export function MilestoneComposer({ orderId, onCreated }: Props) {
         if (!title.trim()) return toast.error('Title required');
         try {
             setLoading(true);
-            const res = await api.post(`/orders/${orderId}/milestones`, {
+            await api.post(`/orders/${orderId}/milestones`, {
                 title: title.trim(),
                 description: description.trim() || null,
                 coverUrl: coverUrl.trim() || null,
@@ -61,8 +64,8 @@ export function MilestoneComposer({ orderId, onCreated }: Props) {
             toast.success(sendWa ? 'Deliverable posted & client notified' : 'Deliverable posted');
             setTitle(''); setDescription(''); setCoverUrl(''); setOpen(false);
             onCreated();
-        } catch (e: any) {
-            toast.error(e.response?.data?.message || 'Failed to post deliverable');
+        } catch (e: unknown) {
+            toast.error(getResponseMessage(e) || 'Failed to post deliverable');
         } finally {
             setLoading(false);
         }
@@ -142,7 +145,7 @@ export function MilestoneComposer({ orderId, onCreated }: Props) {
                         <Label htmlFor="ms-notify" className="text-xs font-bold uppercase cursor-pointer">Notify Client</Label>
                     </div>
                     {notifyClient && (
-                        <Select value={channel} onValueChange={(v: any) => setChannel(v)}>
+                        <Select value={channel} onValueChange={(v) => setChannel(v as NotifyChannel)}>
                             <SelectTrigger className="rounded-none border-2 border-foreground w-[140px] h-8 text-xs"><SelectValue /></SelectTrigger>
                             <SelectContent className="rounded-none border-2 border-foreground">
                                 <SelectItem value="WHATSAPP">WhatsApp</SelectItem>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import { motion, useAnimation } from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { useDictionary, useLocale } from "@/i18n/provider";
@@ -14,24 +14,24 @@ type AnimationPhase = "hidden" | "circle" | "pill";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+const subscribeToClient = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 export function FloatingCTA() {
     const dict = useDictionary();
     const locale = useLocale();
     const whatsappText = encodeURIComponent(
         locale === 'id' ? 'Halo, saya tertarik dengan layanan DFD.' : 'Hey im interested'
     );
-    const [isMounted, setIsMounted] = useState(false);
+    const isMounted = useSyncExternalStore(subscribeToClient, getClientSnapshot, getServerSnapshot);
     const [shouldShow, setShouldShow] = useState(false);
-    const [isInteractive, setIsInteractive] = useState(false);
+    const [phase, setPhase] = useState<AnimationPhase>("hidden");
+    const isInteractive = shouldShow && phase !== "hidden";
     const phaseRef = useRef<AnimationPhase>("hidden");
     const animatingRef = useRef(false);
     const controls = useAnimation();
     const textControls = useAnimation();
-
-    // Mount guard
-    useEffect(() => {
-        setIsMounted(true);
-    }, []);
 
     // Observe hero (don't show until user scrolls past it) and final-cta (hide when visible)
     useEffect(() => {
@@ -41,7 +41,9 @@ export function FloatingCTA() {
         let finalCtaVisible = false;
 
         const updateVisibility = () => {
-            setShouldShow(!heroVisible && !finalCtaVisible);
+            const next = !heroVisible && !finalCtaVisible;
+            setShouldShow(next);
+            if (!next) setPhase("hidden");
         };
 
         const heroObserver = new IntersectionObserver(
@@ -88,7 +90,7 @@ export function FloatingCTA() {
             width: 56,
             transition: { duration: 0.45, ease: EASE_OUT_EXPO },
         });
-        setIsInteractive(true);
+        setPhase("circle");
 
         // Check if we should still be showing
         if (!animatingRef.current) return;
@@ -99,6 +101,7 @@ export function FloatingCTA() {
             width: 240,
             transition: { duration: 0.45, ease: EASE_OUT_EXPO },
         });
+        setPhase("pill");
 
         if (!animatingRef.current) return;
 
@@ -114,7 +117,6 @@ export function FloatingCTA() {
 
     const runExit = useCallback(async () => {
         animatingRef.current = true;
-        setIsInteractive(false);
 
         // Step 1: Fade out text
         await textControls.start({

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import api from '@/lib/axios';
 import { PromoInput } from '@/lib/validations';
+import { packageNameForPromo, type PackageOption } from '@/lib/presentation';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -13,11 +14,11 @@ import { PromoForm } from '@/components/promos/promo-form';
 interface Promo extends PromoInput {
     id: number;
     createdAt: string;
-    Package?: { name: string } | null;
 }
 
 export default function PromosPage() {
     const [promos, setPromos] = useState<Promo[]>([]);
+    const [packages, setPackages] = useState<PackageOption[]>([]);
     const [loading, setLoading] = useState(true);
 
     const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -26,9 +27,19 @@ export default function PromosPage() {
     const fetchPromos = async () => {
         try {
             setLoading(true);
-            const res = await api.get('/promos?limit=100');
-            if (res.data.success) {
-                setPromos(res.data.data);
+            const [promosResult, packagesResult] = await Promise.allSettled([
+                api.get('/promos?limit=100'),
+                api.get('/packages?limit=100&includeInactive=true'),
+            ]);
+            if (promosResult.status === 'fulfilled' && promosResult.value.data.success) {
+                setPromos(promosResult.value.data.data);
+            } else {
+                toast.error('Failed to load promos');
+            }
+            if (packagesResult.status === 'fulfilled' && packagesResult.value.data.success) {
+                setPackages(packagesResult.value.data.data || []);
+            } else {
+                toast.error('Failed to load package names');
             }
         } catch (error) {
             toast.error('Failed to load promos', { description: (error as Error).message });
@@ -38,19 +49,22 @@ export default function PromosPage() {
     };
 
     useEffect(() => {
-        fetchPromos();
+        void (async () => {
+            await fetchPromos();
+        })();
     }, []);
 
-    const handleDelete = async (id: number) => {
+    const handleDelete = async (promo: Promo) => {
+        if (!window.confirm(`Delete promo banner "${promo.text}"? This can't be undone.`)) return;
         try {
-            const res = await api.delete(`/promos/${id}`);
+            const res = await api.delete(`/promos/${promo.id}`);
             if (res.data.success) {
                 toast.success('Promo banner deleted.');
                 fetchPromos();
             } else {
                 toast.error('Delete failed', { description: res.data.message });
             }
-        } catch (err) {
+        } catch {
             toast.error('Delete failed');
         }
     };
@@ -67,7 +81,7 @@ export default function PromosPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-black uppercase tracking-tight">Promo Banners</h1>
                     <p className="text-muted-foreground font-medium">Manage top-bar announcements and flash sales.</p>
@@ -107,7 +121,7 @@ export default function PromosPage() {
                                         <div className="font-bold">{promo.text}</div>
                                         <div className="text-xs text-muted-foreground">{promo.linkUrl || '-'}</div>
                                     </TableCell>
-                                    <TableCell className="font-mono text-sm">{promo.Package?.name || 'Text Only'}</TableCell>
+                                    <TableCell className="font-mono text-sm">{packageNameForPromo(promo.packageId, packages)}</TableCell>
                                     <TableCell>
                                         <div className="flex gap-2">
                                             <span className={`px-2 py-1 text-[10px] font-bold uppercase border border-foreground ${promo.isActive ? 'bg-green-100' : 'bg-red-100'}`}>
@@ -125,7 +139,7 @@ export default function PromosPage() {
                                             <Button variant="outline" size="icon" onClick={() => handleOpenForm(promo)} className="rounded-none border-2 border-foreground hover:bg-foreground hover:text-background transition-none h-8 w-8">
                                                 <Edit2 className="h-4 w-4" />
                                             </Button>
-                                            <Button variant="outline" size="icon" onClick={() => handleDelete(promo.id)} className="rounded-none border-2 border-foreground hover:bg-red-600 hover:text-white transition-none h-8 w-8">
+                                            <Button variant="outline" size="icon" onClick={() => handleDelete(promo)} className="rounded-none border-2 border-foreground hover:bg-red-600 hover:text-white transition-none h-8 w-8">
                                                 <Trash2 className="h-4 w-4" />
                                             </Button>
                                         </div>
@@ -135,11 +149,16 @@ export default function PromosPage() {
                         )}
                     </TableBody>
                 </Table>
+                {!loading && promos.length > 0 && (
+                    <p className="border-t-2 border-foreground/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        Showing {promos.length} promo{promos.length === 1 ? '' : 's'} (limit 100)
+                    </p>
+                )}
             </div>
 
             {/* Form Side Sheet */}
             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                <SheetContent side="right" className="w-[400px] sm:w-[540px] border-l-2 border-foreground p-0 overflow-y-auto bg-background">
+                <SheetContent side="right" className="w-full sm:max-w-[400px] border-l-2 border-foreground p-0 overflow-y-auto bg-background">
                     <div className="p-6 border-b-2 border-foreground bg-muted/30">
                         <SheetHeader>
                             <SheetTitle className="text-2xl font-black uppercase tracking-tight">

@@ -1,13 +1,17 @@
 "use client";
 
 import { useRef, useState, useMemo } from "react";
+import Link from "next/link";
 import { ArrowUpRight, ArrowLeft, ArrowRight, Play } from "lucide-react";
 import { motion, Variants, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { useDictionary } from "@/i18n/provider";
+import { useDictionary, useLocale } from "@/i18n/provider";
+import { localePath } from "@/i18n/config";
+import { categoryMatchesFilter, projectDisplayYear } from "@/lib/presentation";
 
 interface ProjectItem {
     title: string;
+    slug: string;
     category: string;
     year: string;
     aspect: string;
@@ -19,6 +23,7 @@ interface ProjectItem {
 // Local component for individual projects to track their own scroll parallax
 function MasonryProjectItem({ item, variants }: { item: ProjectItem, variants: Variants }) {
     const dict = useDictionary();
+    const locale = useLocale();
     const ref = useRef<HTMLDivElement>(null);
     const { scrollYProgress } = useScroll({
         target: ref,
@@ -39,64 +44,86 @@ function MasonryProjectItem({ item, variants }: { item: ProjectItem, variants: V
     };
 
     return (
-        <motion.div variants={variants} className={`group cursor-pointer ${item.extraClass}`} data-cursor-text={dict.portfolio.viewCaseStudy}>
-            <div ref={ref} className={`w-full ${item.aspect} bg-zinc-100 mb-6 overflow-hidden relative rounded-sm`}>
-                <motion.div
-                    variants={clipVariants}
-                    className="w-full h-full relative origin-bottom"
-                >
+        <motion.div variants={variants} className={item.extraClass}>
+            <Link
+                href={item.slug ? localePath(locale, `/p/${item.slug}`) : "#portfolio"}
+                className="group block cursor-pointer"
+                data-cursor-text={dict.portfolio.viewCaseStudy}
+            >
+                <div ref={ref} className={`w-full ${item.aspect} bg-zinc-100 mb-6 overflow-hidden relative rounded-sm`}>
                     <motion.div
-                        style={{ y: yParallax }}
-                        className={`absolute -inset-[20%] ${item.thumbnailUrl ? "" : item.color} group-hover:scale-110 transition-transform duration-1000 ease-out`}
+                        variants={clipVariants}
+                        className="w-full h-full relative origin-bottom"
                     >
-                        {item.thumbnailUrl && (
-                            <Image 
-                                src={String(item.thumbnailUrl)} 
-                                alt={String(item.title)} 
-                                fill
-                                className="object-cover"
-                                sizes="(max-width: 768px) 100vw, 50vw"
-                            />
-                        )}
-                    </motion.div>
-
-                    {/* Premium Hover Overlay */}
-                    <div className="absolute inset-0 bg-zinc-950/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 backdrop-blur-[2px] flex items-center justify-center">
-                        <motion.div 
-                            initial={{ opacity: 0, scale: 0.8 }}
-                            whileHover={{ opacity: 1, scale: 1 }}
-                            className="flex flex-col items-center gap-4"
+                        <motion.div
+                            style={{ y: yParallax }}
+                            className={`absolute -inset-[20%] ${item.thumbnailUrl ? "" : item.color} group-hover:scale-110 transition-transform duration-1000 ease-out`}
                         >
-                            <div className="w-16 h-16 rounded-full border border-white/30 bg-white/10 backdrop-blur-md flex items-center justify-center">
-                                <Play className="w-6 h-6 text-white fill-white ml-1" />
-                            </div>
-                            <span className="text-[10px] font-black tracking-[0.3em] text-white uppercase">{dict.portfolio.viewCaseStudy}</span>
+                            {item.thumbnailUrl && (
+                                <Image
+                                    src={String(item.thumbnailUrl)}
+                                    alt={String(item.title)}
+                                    fill
+                                    className="object-cover"
+                                    sizes="(max-width: 768px) 100vw, 50vw"
+                                />
+                            )}
                         </motion.div>
-                    </div>
-                </motion.div>
-            </div>
-            <div className="flex justify-between items-start">
-                <div>
-                    <h3 className="text-xl font-bold tracking-tight text-zinc-950 uppercase mb-1 group-hover:text-zinc-600 transition-colors">{String(item.title || "")}</h3>
-                    <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">{String(item.category || "")} / {String(item.year || "")}</p>
+
+                        {/* Premium Hover Overlay */}
+                        <div className="absolute inset-0 bg-zinc-950/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 backdrop-blur-[2px] flex items-center justify-center">
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                whileHover={{ opacity: 1, scale: 1 }}
+                                className="flex flex-col items-center gap-4"
+                            >
+                                <div className="w-16 h-16 rounded-full border border-white/30 bg-white/10 backdrop-blur-md flex items-center justify-center">
+                                    <Play className="w-6 h-6 text-white fill-white ml-1" />
+                                </div>
+                                <span className="text-[10px] font-black tracking-[0.3em] text-white uppercase">{dict.portfolio.viewCaseStudy}</span>
+                            </motion.div>
+                        </div>
+                    </motion.div>
                 </div>
-                <ArrowUpRight className="w-5 h-5 text-zinc-400 group-hover:text-zinc-950 group-hover:-translate-y-1 group-hover:translate-x-1 transition-all duration-300" />
-            </div>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <h3 className="text-xl font-bold tracking-tight text-zinc-950 uppercase mb-1 group-hover:text-zinc-600 transition-colors">{String(item.title || "")}</h3>
+                        <p className="text-[10px] uppercase tracking-widest text-zinc-400 font-semibold">
+                            {String(item.category || "")}{item.year ? ` / ${item.year}` : ""}
+                        </p>
+                    </div>
+                    <ArrowUpRight className="w-5 h-5 text-zinc-400 group-hover:text-zinc-950 group-hover:-translate-y-1 group-hover:translate-x-1 transition-all duration-300" />
+                </div>
+            </Link>
         </motion.div>
     );
 }
 
-export function PortfolioMasonry({ projects = [] }: { projects?: any[] }) {
+export interface PortfolioProject {
+    title: string;
+    slug: string;
+    category: string;
+    completionDate?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    thumbnailUrl?: string | null;
+}
+
+export function PortfolioMasonry({ projects = [] }: { projects?: PortfolioProject[] }) {
     const dict = useDictionary();
-    const tabs = ["ALL", "PLATFORM", "E-COMMERCE", "LANDING", "SaaS", "CUSTOM"];
+    const tabs = ["ALL", "PLATFORM", "E-COMMERCE", "LANDING", "SaaS", "CUSTOM", "FNB", "RETAIL", "CORPORATE"];
     const [activeTab, setActiveTab] = useState("ALL");
 
     const allItems = useMemo(() => {
         return projects.map((p): ProjectItem => ({
             title: p.title,
+            slug: p.slug,
             category: p.category,
-            thumbnailUrl: p.thumbnailUrl,
-            year: new Date((p.completionDate as string) || new Date().toISOString()).getFullYear().toString(),
+            thumbnailUrl: p.thumbnailUrl ?? undefined,
+            // TODO: the public projects API does not expose completionDate yet.
+            // Once it does, it wins automatically; otherwise use the real
+            // createdAt/updatedAt year instead of pretending it is this year.
+            year: projectDisplayYear(p),
             aspect: "aspect-square", // Default aspect
             color: "bg-zinc-300",
         }));
@@ -104,7 +131,7 @@ export function PortfolioMasonry({ projects = [] }: { projects?: any[] }) {
 
     const filteredItems = useMemo(() => {
         if (activeTab === "ALL") return allItems;
-        return allItems.filter(item => item.category.toUpperCase() === activeTab.toUpperCase());
+        return allItems.filter(item => categoryMatchesFilter(item.category, activeTab));
     }, [activeTab, allItems]);
 
     // Redstribute into columns

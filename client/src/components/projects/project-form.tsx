@@ -1,15 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import type * as z from 'zod';
 import { ProjectInput, ProjectSchema } from '@/lib/validations';
 import api from '@/lib/axios';
+import { getResponseMessage } from '@/lib/utils';
+import { isServiceUnavailable } from '@/lib/presentation';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { toast } from 'sonner';
 import { ImageUploader } from './image-uploader';
 import { Sparkles, Loader2 } from 'lucide-react';
@@ -23,15 +26,16 @@ export function ProjectForm({
 }) {
     const [isLoading, setIsLoading] = useState(false);
     const [isAiLoading, setIsAiLoading] = useState(false);
+    const [aiUnavailable, setAiUnavailable] = useState(false);
 
-    const form = useForm<ProjectInput>({
-        resolver: zodResolver(ProjectSchema) as any,
+    const form = useForm<z.input<typeof ProjectSchema>, unknown, ProjectInput>({
+        resolver: zodResolver(ProjectSchema),
         mode: 'onTouched',
         defaultValues: initialData || {
             title: '',
             slug: '',
             clientName: '',
-            category: 'SERVICES' as never,
+            category: 'SERVICES',
             thumbnailUrl: '',
             description: '',
             techStack: [''],
@@ -40,6 +44,8 @@ export function ProjectForm({
             isFeatured: false,
         },
     });
+
+    const techStack = useWatch({ control: form.control, name: 'techStack' });
 
     const handleAiGenerate = async () => {
         const title = form.getValues('title');
@@ -61,14 +67,17 @@ export function ProjectForm({
                 if (description) form.setValue('description', description);
                 toast.success('Magic Copy applied! ✨');
             }
-        } catch (error: any) {
-            toast.error('AI Generation failed', { description: error.response?.data?.message || 'Check your Gemini API Key' });
+        } catch (error: unknown) {
+            if (isServiceUnavailable(error)) {
+                setAiUnavailable(true);
+                toast.error('AI copy is not configured', { description: 'The backend has no AI provider key. Write the copy manually or configure the service.' });
+                return;
+            }
+            toast.error('AI Generation failed', { description: getResponseMessage(error) || 'Check your Gemini API Key' });
         } finally {
             setIsAiLoading(false);
         }
     };
-
-    const technologiesCount = (form.watch('techStack') || []).length;
 
     async function onSubmit(data: ProjectInput) {
         setIsLoading(true);
@@ -96,9 +105,9 @@ export function ProjectForm({
         }
     }
 
-    const onInvalid = (errors: any) => {
+    const onInvalid = (errors: FieldErrors<z.input<typeof ProjectSchema>>) => {
         console.error('Form Validation Errors:', errors);
-        const firstError = Object.values(errors)[0] as any;
+        const firstError = Object.values(errors)[0];
         if (firstError) {
             toast.error('Validation Error', { 
                 description: firstError.message || 'Please check all required fields.' 
@@ -108,9 +117,9 @@ export function ProjectForm({
 
     return (
         <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit as any, onInvalid)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-6">
 
-                <FormField control={form.control as any}
+                <FormField control={form.control}
                     name="thumbnailUrl"
                     render={({ field }) => (
                         <FormItem>
@@ -126,28 +135,34 @@ export function ProjectForm({
                     )}
                 />
 
-                <div className="grid grid-cols-2 gap-4">
-                    <FormField control={form.control as any}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField control={form.control}
                         name="title"
                         render={({ field }) => (
                             <FormItem>
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-2">
                                     <FormLabel className="font-bold uppercase tracking-wider text-xs">Project Title</FormLabel>
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={handleAiGenerate}
-                                        disabled={isAiLoading}
-                                        className="h-6 px-2 text-[10px] font-black uppercase text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-none border border-blue-600/20"
-                                    >
-                                        {isAiLoading ? (
-                                            <Loader2 className="mr-1 h-3 w-3 animate-spin" />
-                                        ) : (
-                                            <Sparkles className="mr-1 h-3 w-3" />
-                                        )}
-                                        Magic Copy
-                                    </Button>
+                                    {aiUnavailable ? (
+                                        <span className="text-[10px] font-bold uppercase text-muted-foreground" title="The backend has no AI provider key configured.">
+                                            AI copy unavailable
+                                        </span>
+                                    ) : (
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={handleAiGenerate}
+                                            disabled={isAiLoading}
+                                            className="h-6 px-2 text-[10px] font-black uppercase text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-none border border-blue-600/20"
+                                        >
+                                            {isAiLoading ? (
+                                                <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                                            ) : (
+                                                <Sparkles className="mr-1 h-3 w-3" />
+                                            )}
+                                            Magic Copy
+                                        </Button>
+                                    )}
                                 </div>
                                 <FormControl>
                                     <Input placeholder="E.g. FinTech App" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} />
@@ -156,7 +171,7 @@ export function ProjectForm({
                             </FormItem>
                         )}
                     />
-                    <FormField control={form.control as any}
+                    <FormField control={form.control}
                         name="slug"
                         render={({ field }) => (
                             <FormItem>
@@ -170,8 +185,8 @@ export function ProjectForm({
                     />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                    <FormField control={form.control as any}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField control={form.control}
                         name="category"
                         render={({ field }) => (
                             <FormItem>
@@ -187,13 +202,16 @@ export function ProjectForm({
                                         <option value="SAAS">SaaS</option>
                                         <option value="CUSTOM">Custom Solution</option>
                                         <option value="SERVICES">Services (Legacy)</option>
+                                        <option value="FNB">F&amp;B</option>
+                                        <option value="RETAIL">Retail</option>
+                                        <option value="CORPORATE">Corporate</option>
                                     </select>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
-                    <FormField control={form.control as any}
+                    <FormField control={form.control}
                         name="clientName"
                         render={({ field }) => (
                             <FormItem>
@@ -207,7 +225,7 @@ export function ProjectForm({
                     />
                 </div>
 
-                <FormField control={form.control as any}
+                <FormField control={form.control}
                     name="description"
                     render={({ field }) => (
                         <FormItem>
@@ -220,8 +238,8 @@ export function ProjectForm({
                     )}
                 />
 
-                <div className="grid grid-cols-2 gap-4">
-                    <FormField control={form.control as any}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField control={form.control}
                         name="duration"
                         render={({ field }) => (
                             <FormItem>
@@ -233,7 +251,7 @@ export function ProjectForm({
                             </FormItem>
                         )}
                     />
-                    <FormField control={form.control as any}
+                    <FormField control={form.control}
                         name="isFeatured"
                         render={({ field }) => (
                             <FormItem className="flex flex-row items-center justify-between border border-foreground p-3">
@@ -257,7 +275,7 @@ export function ProjectForm({
                 <div className="space-y-4 border-2 border-zinc-100 p-4 bg-zinc-50/50">
                     <label className="font-bold uppercase tracking-widest text-[10px] text-zinc-400">Social Proof / Testimonial</label>
                     
-                    <FormField control={form.control as any}
+                    <FormField control={form.control}
                         name="testimonialQuote"
                         render={({ field }) => (
                             <FormItem>
@@ -270,7 +288,7 @@ export function ProjectForm({
                         )}
                     />
 
-                    <FormField control={form.control as any}
+                    <FormField control={form.control}
                         name="testimonialAuthor"
                         render={({ field }) => (
                             <FormItem>
@@ -288,11 +306,11 @@ export function ProjectForm({
                     <label className="font-bold uppercase tracking-wider text-xs">Tech Stack</label>
                     <p className="text-[10px] text-muted-foreground uppercase">Technologies used (e.g. Next.js, Go, PostgreSQL)</p>
 
-                    <div className="grid grid-cols-2 gap-2">
-                        {form.watch('techStack').map((_, index) => (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {techStack.map((_, index) => (
                             <FormField
                                 key={index}
-                                control={form.control as any}
+                                control={form.control}
                                 name={`techStack.${index}`}
                                 render={({ field }) => (
                                     <FormItem>

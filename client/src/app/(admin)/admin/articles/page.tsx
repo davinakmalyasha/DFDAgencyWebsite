@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { Plus, Edit2, Trash2, Loader2 } from 'lucide-react';
 import { ArticleForm } from '@/components/articles/article-form';
 import { TableSkeleton } from '@/components/ui/table-skeleton';
+import Image from 'next/image';
 
 type Article = {
     id: number;
@@ -37,7 +38,7 @@ export default function ArticlesPage() {
             if (res.data.success) {
                 setArticles(res.data.data);
             }
-        } catch (error) {
+        } catch {
             toast.error('Failed to load articles');
         } finally {
             setLoading(false);
@@ -45,7 +46,9 @@ export default function ArticlesPage() {
     };
 
     useEffect(() => {
-        fetchArticles();
+        void (async () => {
+            await fetchArticles();
+        })();
     }, []);
 
     const handleDelete = async (id: number) => {
@@ -75,7 +78,7 @@ export default function ArticlesPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-black uppercase tracking-tight">Content Engine</h1>
                     <p className="text-muted-foreground font-medium">Manage SEO articles, news, and technical publications.</p>
@@ -112,7 +115,7 @@ export default function ArticlesPage() {
                                     <TableCell>
                                         <div className="w-12 h-12 bg-muted/50 border-2 border-foreground overflow-hidden flex items-center justify-center">
                                             {item.thumbnailUrl ? (
-                                                <img src={item.thumbnailUrl} alt={item.title} className="w-full h-full object-cover" />
+                                                <Image src={item.thumbnailUrl} alt={item.title} width={48} height={48} unoptimized className="w-full h-full object-cover" />
                                             ) : (
                                                 <span className="text-[10px] font-bold">N/A</span>
                                             )}
@@ -158,10 +161,15 @@ export default function ArticlesPage() {
                         )}
                     </TableBody>
                 </Table>
+                {!loading && articles.length > 0 && (
+                    <p className="border-t-2 border-foreground/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        Showing {articles.length} article{articles.length === 1 ? '' : 's'} (limit 50)
+                    </p>
+                )}
             </div>
 
             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                <SheetContent side="right" className="w-[400px] sm:w-[540px] md:w-[700px] border-l-2 border-foreground p-0 overflow-y-auto bg-background">
+                <SheetContent side="right" className="w-full sm:max-w-[540px] lg:max-w-[700px] border-l-2 border-foreground p-0 overflow-y-auto bg-background">
                     <div className="p-6 border-b-2 border-foreground bg-muted/30">
                         <SheetTitle className="text-2xl font-black uppercase tracking-tight">
                             {selectedArticle ? 'Edit Article' : 'Draft New Article'}

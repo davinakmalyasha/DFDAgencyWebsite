@@ -46,7 +46,7 @@ export function HeroSection() {
     // Slight pop-out effect when hovering near the center
     const tiltDistance = useTransform(
         [smoothX, smoothY],
-        ([x, y]) => Math.sqrt(Math.pow(x as number, 2) + Math.pow(y as number, 2))
+        ([x, y]) => Math.sqrt(Math.pow(Number(x), 2) + Math.pow(Number(y), 2))
     );
     const rotateZ = useTransform(tiltDistance, [0, 300], [50, 0]);
     // Animation Variants
@@ -76,15 +76,6 @@ export function HeroSection() {
             y: 0,
             opacity: 1,
             transition: { duration: 0.8, ease: "easeOut" }
-        },
-    };
-
-    const scaleVariants: Variants = {
-        hidden: { scale: 0.95, opacity: 0 },
-        visible: {
-            scale: 1,
-            opacity: 1,
-            transition: { duration: 1.2, ease: "easeOut" }
         },
     };
 

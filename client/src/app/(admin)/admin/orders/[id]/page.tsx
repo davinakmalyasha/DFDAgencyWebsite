@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState, use } from 'react';
+import { useCallback, useEffect, useState, use } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/axios';
+import { getResponseMessage } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,12 +27,21 @@ interface Order {
     totalAmount: string;
     status: string;
     createdAt: string;
-    Lead: { name: string; whatsapp: string; businessName: string };
-    Package: { name: string };
+    Lead?: { name: string; whatsapp: string; businessName: string | null } | null;
+    Package?: { name: string } | null;
     briefData?: { description?: string };
-    handoffUrl?: string;
+    handoffUrl?: string | null;
+    driveFolderUrl?: string | null;
     currentStep?: number;
-    Project?: { id: number; slug: string };
+    Project?: { id: number; title?: string; slug: string } | null;
+    Payments?: OrderPayment[];
+}
+
+interface OrderPayment {
+    id: string;
+    paymentMethod: string;
+    paymentStatus: string;
+    paidAt: string | null;
 }
 
 interface OrderNote {
@@ -42,8 +52,8 @@ interface OrderNote {
     isEdited: boolean;
     parentId: number | null;
     createdAt: string;
-    Author: { username: string } | null;
-    Parent?: { id: number; content: string; isClient?: boolean };
+    /** The admin API returns the flat author name, not an Author object. */
+    author?: string | null;
 }
 
 interface OrderResource {
@@ -62,10 +72,8 @@ interface Milestone {
     category: string;
     status: string;
     notifyClient: boolean;
-    viewedAt: string | null;
-    decidedAt: string | null;
+    createdById?: number | null;
     createdAt: string;
-    Creator?: { username: string } | null;
 }
 
 export default function AdminOrderDetail(props: { params: Promise<{ id: string }> }) {
@@ -90,7 +98,7 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
     const [editContent, setEditContent] = useState('');
     const [replyingToNote, setReplyingToNote] = useState<OrderNote | null>(null);
 
-    const fetchData = async () => {
+    const fetchData = useCallback(async () => {
         try {
             setLoading(true);
             const [orderResult, notesResult, resourcesResult, milestonesResult] = await Promise.allSettled([
@@ -115,15 +123,19 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
             else { toast.error('Partial Failure: Could not load resources'); setResources([]); }
 
             if (milestonesResult.status === 'fulfilled') setMilestones(milestonesResult.value.data.data || []);
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || 'Failed to load order details');
+        } catch (error: unknown) {
+            toast.error(getResponseMessage(error) || 'Failed to load order details');
             router.push('/admin/orders');
         } finally {
             setLoading(false);
         }
-    };
+    }, [params.id, router]);
 
-    useEffect(() => { fetchData(); /* eslint-disable-next-line */ }, [params.id]);
+    useEffect(() => {
+        void (async () => {
+            await fetchData();
+        })();
+    }, [fetchData]);
 
     const handleDeleteNote = async (noteId: number) => {
         if (!confirm('Delete this note?')) return;
@@ -134,7 +146,9 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
         if (!editContent.trim()) return toast.error('Content cannot be empty');
         try {
             const res = await api.patch(`/orders/notes/${noteId}`, { content: editContent, isPublic: notes.find(n => n.id === noteId)?.isPublic });
-            setNotes(notes.map(n => n.id === noteId ? res.data.data : n));
+            setNotes((current) => current.map((note) => note.id === noteId
+                ? { ...note, ...res.data.data }
+                : note));
             setEditingNoteId(null); setEditContent(''); toast.success('Note updated');
         } catch { toast.error('Failed to update note'); }
     };
@@ -142,8 +156,12 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
         if (!newNote.trim()) return toast.error('Note cannot be empty');
         try {
             const res = await api.post(`/orders/${params.id}/notes`, { content: newNote, isPublic: isNotePublic, parentId: replyingToNote?.id });
-            setNotes([res.data.data, ...notes]);
+            setNotes((current) => [{ ...res.data.data, parentId: replyingToNote?.id ?? null }, ...current]);
             setNewNote(''); setIsNotePublic(false); setReplyingToNote(null); toast.success('Note added');
+            // The create response has no author name; the list endpoint joins it.
+            void api.get(`/orders/${params.id}/notes`).then((r) => {
+                if (Array.isArray(r.data.data)) setNotes(r.data.data);
+            }).catch(() => {});
         } catch { toast.error('Failed to add note'); }
     };
     const handleAddResource = async () => {
@@ -163,8 +181,18 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
         try {
             setIsUpdatingOrder(true);
             const res = await api.patch(`/orders/${order.id}/status`, { status: orderStatus, handoffUrl });
-            setOrder(res.data.data); toast.success('Order updated');
-        } catch (e: any) { toast.error(e.response?.data?.message || 'Failed'); }
+            const updated = res.data.data as Order | undefined;
+            if (!updated) {
+                throw new Error('The server did not return the updated order');
+            }
+            // The API now returns the full order detail. Merge so an older
+            // backend that only returns the changed fields cannot blank the
+            // Lead/Package needed by this page.
+            setOrder((previous) => (previous ? { ...previous, ...updated } : updated));
+            setOrderStatus(updated.status || orderStatus);
+            setHandoffUrl(updated.handoffUrl || '');
+            toast.success('Order updated');
+        } catch (e: unknown) { toast.error(getResponseMessage(e) || 'Failed'); }
         finally { setIsUpdatingOrder(false); }
     };
 
@@ -196,22 +224,27 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                     <div>
                         <h1 className="text-2xl font-black uppercase tracking-tight">Order · {order.id.slice(-6)}</h1>
                         <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
-                            {order.Lead.businessName || order.Lead.name} · {order.Package.name}
+                            {order.Lead?.businessName || order.Lead?.name || 'Client'} · {order.Package?.name || 'Package'}
                         </p>
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <ChatWithClientButton orderId={order.id} clientName={order.Lead.businessName || order.Lead.name} variant="header" label="Chat Client" />
+                    <ChatWithClientButton orderId={order.id} clientName={order.Lead?.businessName || order.Lead?.name || 'client'} variant="header" label="Chat Client" />
                     {order.status === 'COMPLETED' && !order.Project && (
                         <Button onClick={async () => {
                             if (!confirm('Promote to Portfolio?')) return;
-                            try { const r = await api.post(`/orders/${order.id}/promote`); toast.success('Promoted!'); router.push(`/admin/projects/${r.data.data.id}`); }
-                            catch (e: any) { toast.error(e.response?.data?.message || 'Failed'); }
+                            try {
+                                const r = await api.post(`/orders/${order.id}/promote`);
+                                const project = r.data.data as { id: number; title?: string };
+                                toast.success('Promoted to portfolio', { description: project.title });
+                                router.push(`/admin/projects?promoted=${project.id}`);
+                            }
+                            catch (e: unknown) { toast.error(getResponseMessage(e) || 'Failed'); }
                         }} className="rounded-none border-2 border-foreground bg-green-600 text-white font-bold uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:bg-green-700">
                             Promote
                         </Button>
                     )}
-                    {order.Project && <ShareProjectButton slug={order.Project.slug} variant="header" />}
+                    {order.Project?.slug && <ShareProjectButton slug={order.Project.slug} variant="header" />}
                     <Button variant="outline" size="sm" onClick={() => setReceiptModalOpen(true)} className="rounded-none border-2 border-foreground font-bold uppercase">
                         <FileText className="w-4 h-4 mr-2" /> Receipt
                     </Button>
@@ -230,16 +263,24 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                         <CardContent className="p-4 space-y-3">
                             <div>
                                 <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Business</p>
-                                <p className="font-bold">{order.Lead.businessName || '—'}</p>
+                                <p className="font-bold">{order.Lead?.businessName || '—'}</p>
                             </div>
                             <div>
                                 <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">WhatsApp</p>
-                                <p className="font-mono text-sm">{order.Lead.whatsapp}</p>
+                                <p className="font-mono text-sm">{order.Lead?.whatsapp || '—'}</p>
                             </div>
                             <div>
                                 <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total</p>
                                 <p className="font-mono font-bold">Rp {Number(order.totalAmount).toLocaleString('id-ID')}</p>
                             </div>
+                            {order.driveFolderUrl && (
+                                <div>
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Drive Folder</p>
+                                    <a href={order.driveFolderUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline break-all text-sm flex items-center gap-1">
+                                        <LinkIcon className="w-3 h-3 shrink-0" /> Open Drive folder
+                                    </a>
+                                </div>
+                            )}
                             <div className="space-y-2 pt-2 border-t-2 border-dashed">
                                 <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Status</Label>
                                 <select className="w-full p-2 rounded-none border-2 border-foreground text-sm font-bold uppercase" value={orderStatus} onChange={(e) => setOrderStatus(e.target.value)}>
@@ -257,6 +298,27 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                             <Button onClick={handleUpdateOrder} disabled={isUpdatingOrder} className="w-full rounded-none border-2 border-foreground bg-foreground text-background font-bold uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
                                 {isUpdatingOrder ? 'Saving...' : 'Save'}
                             </Button>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="border-2 border-foreground rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                        <CardHeader className="border-b-2 border-foreground bg-foreground text-background py-3">
+                            <CardTitle className="text-sm font-black uppercase tracking-widest">Payments ({order.Payments?.length || 0})</CardTitle>
+                        </CardHeader>
+                        <CardContent className="p-4 space-y-2">
+                            {!order.Payments?.length ? (
+                                <p className="text-xs italic text-muted-foreground">No payments recorded.</p>
+                            ) : order.Payments.map((payment) => (
+                                <div key={payment.id} className="border-2 border-foreground/20 p-2 text-xs space-y-1">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="font-bold uppercase">{payment.paymentMethod || 'Manual'}</span>
+                                        <span className="font-mono font-bold uppercase">{payment.paymentStatus || 'UNKNOWN'}</span>
+                                    </div>
+                                    <div className="font-mono text-[10px] text-muted-foreground">
+                                        {payment.paidAt ? `Paid ${format(new Date(payment.paidAt), 'MMM dd, yyyy HH:mm')}` : 'Not paid yet'}
+                                    </div>
+                                </div>
+                            ))}
                         </CardContent>
                     </Card>
 
@@ -318,7 +380,7 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                             <div className="bg-background p-3 border-2 border-foreground space-y-2">
                                 {replyingToNote && (
                                     <div className="flex items-center justify-between bg-muted p-2 border-l-4 border-foreground text-xs">
-                                        <span className="truncate">Replying: "{replyingToNote.content}"</span>
+                                        <span className="truncate">Replying: &ldquo;{replyingToNote.content}&rdquo;</span>
                                         <button onClick={() => setReplyingToNote(null)}><Trash2 className="w-3 h-3" /></button>
                                     </div>
                                 )}
@@ -335,19 +397,23 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                             </div>
 
                             <div className="relative border-l-2 border-foreground/20 ml-2 space-y-3">
-                                {notes.length === 0 ? <p className="pl-4 text-xs italic text-muted-foreground">No notes yet.</p> : notes.map((note) => (
+                                {notes.length === 0 ? <p className="pl-4 text-xs italic text-muted-foreground">No notes yet.</p> : notes.map((note) => {
+                                    const parentNote = note.parentId ? notes.find((candidate) => candidate.id === note.parentId) : undefined;
+                                    return (
                                     <div key={note.id} className="relative pl-4">
                                         <div className={`absolute -left-1.5 top-1.5 h-3 w-3 rounded-full border-2 border-background ${note.isPublic ? 'bg-blue-500' : 'bg-foreground'}`}></div>
                                         <div className={`p-3 border-2 ${note.isPublic ? 'bg-blue-50 border-blue-300' : 'bg-background border-foreground'}`}>
-                                            {note.Parent && (
+                                            {parentNote && (
                                                 <div className="mb-2 pl-2 border-l-2 border-foreground/30 text-xs italic text-muted-foreground">
-                                                    Replied to: "{note.Parent.content.slice(0, 80)}{note.Parent.content.length > 80 ? '...' : ''}"
+                                                    Replied to: &ldquo;{parentNote.content.slice(0, 80)}{parentNote.content.length > 80 ? '...' : ''}&rdquo;
                                                 </div>
                                             )}
                                             <div className="flex items-center justify-between mb-1">
                                                 <div className="flex items-center gap-1 text-[10px] font-bold uppercase">
                                                     <User className="w-3 h-3" />
-                                                    {note.isClient ? (order.Lead.businessName || order.Lead.name) : (note.Author?.username || 'system')}
+                                                    {note.isClient
+                                                        ? (order.Lead?.businessName || order.Lead?.name || 'Client')
+                                                        : (note.author || 'Staff')}
                                                     <span className="text-muted-foreground">· {format(new Date(note.createdAt), 'MMM dd HH:mm')}</span>
                                                     {note.isEdited && <span className="italic">(edited)</span>}
                                                 </div>
@@ -371,7 +437,8 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                                             )}
                                         </div>
                                     </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </CardContent>
                     </Card>

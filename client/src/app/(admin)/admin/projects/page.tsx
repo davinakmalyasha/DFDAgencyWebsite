@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import api from '@/lib/axios';
 import { ProjectInput } from '@/lib/validations';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { toast } from 'sonner';
-import { Plus, Edit2, Trash2, ExternalLink, Loader2 } from 'lucide-react';
+import { Plus, Edit2, Trash2, ExternalLink, Loader2, CheckCircle2 } from 'lucide-react';
 import { ProjectForm } from '@/components/projects/project-form';
 import { TableSkeleton } from '@/components/ui/table-skeleton';
+import Image from 'next/image';
 
 interface Project extends ProjectInput {
     id: number;
@@ -17,6 +19,19 @@ interface Project extends ProjectInput {
 }
 
 export default function ProjectsPage() {
+    return (
+        <Suspense fallback={<div className="p-8 font-bold uppercase tracking-widest text-muted-foreground">Loading portfolio…</div>}>
+            <ProjectsPageContent />
+        </Suspense>
+    );
+}
+
+function ProjectsPageContent() {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const promotedParam = searchParams.get('promoted');
+    const parsedPromoted = promotedParam ? Number(promotedParam) : NaN;
+    const promotedId = Number.isInteger(parsedPromoted) && parsedPromoted > 0 ? parsedPromoted : null;
     const [projects, setProjects] = useState<Project[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -40,8 +55,14 @@ export default function ProjectsPage() {
     };
 
     useEffect(() => {
-        fetchProjects();
+        void (async () => {
+            await fetchProjects();
+        })();
     }, []);
+
+    const dismissPromoted = () => {
+        router.replace('/admin/projects');
+    };
 
     const handleDelete = async (id: number) => {
         if (!window.confirm('Are you absolutely sure you want to delete this project?')) return;
@@ -75,7 +96,7 @@ export default function ProjectsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-black uppercase tracking-tight">Portfolio</h1>
                     <p className="text-muted-foreground font-medium">Showcase agency projects, tech stacks, and case studies.</p>
@@ -87,6 +108,21 @@ export default function ProjectsPage() {
                     <Plus className="mr-2 h-4 w-4" /> Add Project
                 </Button>
             </div>
+
+            {promotedId && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-green-700 bg-green-50 px-4 py-3 shadow-[4px_4px_0px_0px_rgba(22,101,52,0.35)]">
+                    <div className="flex items-center gap-2">
+                        <CheckCircle2 className="h-5 w-5 text-green-700" />
+                        <div>
+                            <p className="font-black uppercase tracking-tight text-green-900">Project promoted successfully</p>
+                            <p className="text-xs font-medium text-green-800">The new portfolio row is highlighted below. Review its public details and cover image.</p>
+                        </div>
+                    </div>
+                    <Button variant="outline" onClick={dismissPromoted} className="rounded-none border-2 border-green-800 bg-transparent font-bold uppercase text-green-900 hover:bg-green-800 hover:text-white">
+                        Dismiss
+                    </Button>
+                </div>
+            )}
 
             <div className="border-2 border-foreground bg-background shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
                 <Table>
@@ -108,11 +144,11 @@ export default function ProjectsPage() {
                             </TableRow>
                         ) : (
                             projects.map((proj) => (
-                                <TableRow key={proj.id} className="border-b-2 border-foreground/10 hover:bg-muted/30 transition-none">
+                                <TableRow key={proj.id} className={`border-b-2 border-foreground/10 hover:bg-muted/30 transition-none ${promotedId === proj.id ? 'bg-green-50 ring-2 ring-inset ring-green-600' : ''}`}>
                                     <TableCell>
                                         <div className="w-12 h-12 bg-muted/50 border-2 border-foreground overflow-hidden flex items-center justify-center text-center">
                                             {proj.thumbnailUrl ? (
-                                                <img src={proj.thumbnailUrl} alt={proj.title} className="w-full h-full object-cover" />
+                                                <Image src={proj.thumbnailUrl} alt={proj.title} width={48} height={48} unoptimized className="w-full h-full object-cover" />
                                             ) : (
                                                 <div className="flex flex-col items-center">
                                                     <span className="text-[8px] font-black uppercase leading-tight">No</span>
@@ -146,9 +182,9 @@ export default function ProjectsPage() {
                                     </TableCell>
                                     <TableCell className="text-right">
                                         <div className="flex justify-end gap-2">
-                                            {(proj as any).link && (
+                                            {proj.slug && (
                                                 <Button variant="outline" size="icon" asChild className="rounded-none border-2 border-foreground hover:bg-foreground hover:text-background transition-none h-8 w-8">
-                                                    <a href={(proj as any).link} target="_blank" rel="noreferrer">
+                                                    <a href={`/en/p/${proj.slug}`} target="_blank" rel="noreferrer" title="Open public case study">
                                                         <ExternalLink className="h-4 w-4" />
                                                     </a>
                                                 </Button>
@@ -176,11 +212,16 @@ export default function ProjectsPage() {
                         )}
                     </TableBody>
                 </Table>
+                {!loading && projects.length > 0 && (
+                    <p className="border-t-2 border-foreground/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        Showing {projects.length} project{projects.length === 1 ? '' : 's'} (limit 100)
+                    </p>
+                )}
             </div>
 
             {/* Form Side Sheet */}
             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                <SheetContent side="right" className="w-[400px] sm:w-[540px] md:w-[600px] border-l-2 border-foreground p-0 overflow-y-auto bg-background">
+                <SheetContent side="right" className="w-full sm:max-w-[540px] lg:max-w-[600px] border-l-2 border-foreground p-0 overflow-y-auto bg-background">
                     <div className="p-6 border-b-2 border-foreground bg-muted/30">
                         <SheetHeader>
                             <SheetTitle className="text-2xl font-black uppercase tracking-tight">

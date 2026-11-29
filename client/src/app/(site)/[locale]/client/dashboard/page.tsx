@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import api from '@/lib/axios';
@@ -16,7 +16,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
+import { cn, getResponseMessage } from '@/lib/utils';
+import {
+    MILESTONE_FETCH_LIMIT,
+    feedbackEligibility,
+    needsViewReceipt,
+    planMilestoneLoad,
+    validateClientRequestInput,
+    type ClientRequestErrorCode,
+} from '@/lib/portal-rules';
 import { toast } from 'sonner';
 import type { ClientRequest, Milestone, Order } from '@dfd/shared';
 import {
@@ -35,6 +43,7 @@ import {
     Image as ImageIcon,
     KeyRound,
     Loader2,
+    Lock,
     MessageCircle,
     MessageSquare,
     Plus,
@@ -53,6 +62,7 @@ type PortalOrder = Order & {
     packageName?: string;
     Package?: { id: number; name: string };
     progress?: { currentStep?: number; status?: string };
+    milestones?: Milestone[];
 };
 
 type PortalRequest = ClientRequest;
@@ -297,6 +307,10 @@ export default function ClientDashboardPage() {
     const statusDict = t.statuses;
     const [orders, setOrders] = useState<PortalOrder[]>([]);
     const [milestonesByOrder, setMilestonesByOrder] = useState<Record<string, Milestone[]>>({});
+    const [milestonesLoaded, setMilestonesLoaded] = useState<Record<string, boolean>>({});
+    const [milestoneLoading, setMilestoneLoading] = useState<Record<string, boolean>>({});
+    const [milestoneErrors, setMilestoneErrors] = useState<Record<string, string>>({});
+    const [milestonesDeferred, setMilestonesDeferred] = useState(false);
     const [requests, setRequests] = useState<PortalRequest[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -304,9 +318,15 @@ export default function ClientDashboardPage() {
     const [today] = useState(() => formatToday(locale));
     const [feedback, setFeedback] = useState<Record<string, string>>({});
     const [feedbackOpen, setFeedbackOpen] = useState<Record<string, boolean>>({});
+    const [feedbackSent, setFeedbackSent] = useState<Record<string, boolean>>({});
+    const [feedbackErrors, setFeedbackErrors] = useState<Record<string, string>>({});
     const [requestOpen, setRequestOpen] = useState(false);
     const [requestForm, setRequestForm] = useState({ title: '', body: '', type: 'GENERAL', orderId: '' });
+    const [requestErrors, setRequestErrors] = useState<{ title?: string; body?: string }>({});
+    const [requestFormError, setRequestFormError] = useState('');
     const [sendingRequest, setSendingRequest] = useState(false);
+    const viewedReceiptsRef = useRef<Set<number>>(new Set());
+    const milestoneLoadsRef = useRef<Set<string>>(new Set());
     const [decideModal, setDecideModal] = useState<{
         open: boolean;
         milestoneId: number | null;
@@ -324,18 +344,55 @@ export default function ClientDashboardPage() {
                 api.get('/client/requests'),
             ]);
             const list: PortalOrder[] = ordersRes.data.data || [];
-            const milestones = await Promise.all(
-                list.map(async (order) => {
+
+            // The orders endpoint does not include milestones today, so fetch
+            // them for the newest N orders only. Older orders load on demand.
+            const plan = planMilestoneLoad(list.map((order) => order.id));
+            const embedded: Record<string, Milestone[]> = {};
+            for (const order of list) {
+                if (Array.isArray(order.milestones)) {
+                    embedded[order.id] = order.milestones;
+                }
+            }
+
+            const initialIds = plan.initial.filter((id) => !embedded[id]);
+            const results = await Promise.all(
+                initialIds.map(async (orderId) => {
                     try {
-                        const res = await api.get(`/client/orders/${order.id}/milestones`);
-                        return [order.id, (res.data.data || []) as Milestone[]] as const;
-                    } catch {
-                        return [order.id, [] as Milestone[]] as const;
+                        const res = await api.get(`/client/orders/${orderId}/milestones`);
+                        return { orderId, milestones: (res.data.data || []) as Milestone[], failed: false };
+                    } catch (error) {
+                        return {
+                            orderId,
+                            milestones: [] as Milestone[],
+                            failed: true,
+                            message:
+                                getResponseMessage(error) || t.projects.deliverablesLoadError,
+                        };
                     }
                 })
             );
+
+            const nextMilestones: Record<string, Milestone[]> = { ...embedded };
+            const nextLoaded: Record<string, boolean> = {};
+            const nextErrors: Record<string, string> = {};
+            for (const id of Object.keys(embedded)) nextLoaded[id] = true;
+            for (const result of results) {
+                nextMilestones[result.orderId] = result.milestones;
+                if (result.failed) {
+                    nextErrors[result.orderId] =
+                        result.message || t.projects.deliverablesLoadError;
+                } else {
+                    nextLoaded[result.orderId] = true;
+                }
+            }
+
             setOrders(list);
-            setMilestonesByOrder(Object.fromEntries(milestones));
+            setMilestonesByOrder(nextMilestones);
+            setMilestonesLoaded(nextLoaded);
+            setMilestoneErrors(nextErrors);
+            setMilestoneLoading({});
+            setMilestonesDeferred(plan.deferred.length > 0);
             setRequests(requestsRes.data.data || []);
             setLoadError('');
         } catch (error) {
@@ -357,6 +414,70 @@ export default function ClientDashboardPage() {
         }, 0);
         return () => window.clearTimeout(timer);
     }, [load]);
+
+    const loadMilestonesForOrder = useCallback(async (orderId: string) => {
+        if (milestoneLoadsRef.current.has(orderId)) return;
+        milestoneLoadsRef.current.add(orderId);
+        setMilestoneLoading((state) => ({ ...state, [orderId]: true }));
+        try {
+            const res = await api.get(`/client/orders/${orderId}/milestones`);
+            setMilestonesByOrder((state) => ({
+                ...state,
+                [orderId]: (res.data.data || []) as Milestone[],
+            }));
+            setMilestonesLoaded((state) => ({ ...state, [orderId]: true }));
+            setMilestoneErrors((state) => {
+                const next = { ...state };
+                delete next[orderId];
+                return next;
+            });
+        } catch (error) {
+            const message = getResponseMessage(error) || t.projects.deliverablesLoadError;
+            setMilestoneErrors((state) => ({ ...state, [orderId]: message }));
+            toast.error(t.projects.deliverablesLoadError, { description: message });
+        } finally {
+            milestoneLoadsRef.current.delete(orderId);
+            setMilestoneLoading((state) => {
+                const next = { ...state };
+                delete next[orderId];
+                return next;
+            });
+        }
+    }, [t]);
+
+    // Record a read receipt when a READY deliverable is shown. The ref keeps
+    // this to one request per milestone, even if the list re-renders.
+    useEffect(() => {
+        const pending: Array<{ orderId: string; milestoneId: number }> = [];
+        for (const order of orders) {
+            for (const milestone of milestonesByOrder[order.id] || []) {
+                if (needsViewReceipt(milestone) && !viewedReceiptsRef.current.has(milestone.id)) {
+                    viewedReceiptsRef.current.add(milestone.id);
+                    pending.push({ orderId: order.id, milestoneId: milestone.id });
+                }
+            }
+        }
+        if (pending.length === 0) return;
+
+        void Promise.all(
+            pending.map(async ({ orderId, milestoneId }) => {
+                try {
+                    await api.post(`/client/orders/${orderId}/milestones/${milestoneId}/view`);
+                    setMilestonesByOrder((state) => ({
+                        ...state,
+                        [orderId]: (state[orderId] || []).map((milestone) =>
+                            milestone.id === milestoneId
+                                ? { ...milestone, viewedAt: new Date().toISOString() }
+                                : milestone
+                        ),
+                    }));
+                } catch {
+                    // Leave it unseen; a later refresh can retry the receipt.
+                    viewedReceiptsRef.current.delete(milestoneId);
+                }
+            })
+        );
+    }, [orders, milestonesByOrder]);
 
     const allMilestones = useMemo(
         () =>
@@ -395,36 +516,72 @@ export default function ClientDashboardPage() {
     );
 
     async function submitFeedback(orderId: string) {
-        const quote = feedback[orderId];
-        if (!quote || quote.trim().length < 10) return toast.error(t.projects.feedbackShort);
+        const order = orders.find((item) => item.id === orderId);
+        if (!order || feedbackEligibility(order.status) !== 'eligible') return;
+        const quote = (feedback[orderId] || '').trim();
+        if (quote.length < 10) return toast.error(t.projects.feedbackShort);
         try {
-            await api.post('/client/feedback', { orderId, quote: quote.trim() });
-            toast.success(t.projects.feedbackSent);
+            await api.post('/client/feedback', { orderId, quote });
+            setFeedbackSent((state) => ({ ...state, [orderId]: true }));
+            setFeedbackErrors((state) => {
+                const next = { ...state };
+                delete next[orderId];
+                return next;
+            });
             setFeedback((state) => ({ ...state, [orderId]: '' }));
             setFeedbackOpen((state) => ({ ...state, [orderId]: false }));
-        } catch {
-            toast.error(t.projects.feedbackError);
+            toast.success(t.projects.feedbackSent);
+        } catch (error) {
+            const message = getResponseMessage(error) || t.projects.feedbackError;
+            setFeedbackErrors((state) => ({ ...state, [orderId]: message }));
+            toast.error(t.projects.feedbackError, { description: message });
         }
     }
 
     async function submitRequest() {
-        if (!requestForm.title.trim() || !requestForm.body.trim()) {
-            return toast.error(t.requestDialog.missing);
+        if (sendingRequest) return;
+        const errors = validateClientRequestInput(requestForm);
+        if (errors.title || errors.body) {
+            setRequestErrors({
+                title: errors.title ? requestErrorText(errors.title) : undefined,
+                body: errors.body ? requestErrorText(errors.body) : undefined,
+            });
+            setRequestFormError('');
+            return;
         }
         try {
             setSendingRequest(true);
+            setRequestFormError('');
             await api.post('/client/requests', {
                 ...requestForm,
+                title: requestForm.title.trim(),
+                body: requestForm.body.trim(),
                 orderId: requestForm.orderId || null,
             });
             toast.success(t.requestDialog.sent);
             setRequestForm({ title: '', body: '', type: 'GENERAL', orderId: '' });
+            setRequestErrors({});
             setRequestOpen(false);
             await load({ silent: true });
-        } catch {
-            toast.error(t.requestDialog.error);
+        } catch (error) {
+            const message = getResponseMessage(error) || t.requestDialog.error;
+            setRequestFormError(message);
+            toast.error(t.requestDialog.error, { description: message });
         } finally {
             setSendingRequest(false);
+        }
+    }
+
+    function requestErrorText(code: ClientRequestErrorCode): string {
+        switch (code) {
+            case 'titleShort':
+                return t.requestDialog.titleLabelShort;
+            case 'titleLong':
+                return t.requestDialog.titleLong;
+            case 'bodyShort':
+                return t.requestDialog.bodyShort;
+            case 'bodyLong':
+                return t.requestDialog.bodyLong;
         }
     }
 
@@ -619,6 +776,14 @@ export default function ClientDashboardPage() {
                         description={t.projects.description}
                     />
 
+                    {milestonesDeferred && (
+                        <div className="rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-[11px] leading-relaxed text-zinc-500">
+                            {interpolate(t.projects.milestonesDeferred, {
+                                count: Math.min(orders.length, MILESTONE_FETCH_LIMIT),
+                            })}
+                        </div>
+                    )}
+
                     {loadError && orders.length === 0 ? (
                         <div className="rounded-3xl border border-rose-200 bg-white px-6 py-12 text-center shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
                             <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-rose-50 text-rose-500">
@@ -691,6 +856,7 @@ export default function ClientDashboardPage() {
                             const currentStep = order.progress?.currentStep ?? order.currentStep ?? 0;
                             const amount = formatPrice(order.totalAmount);
                             const feedbackVisible = Boolean(feedbackOpen[order.id]);
+                            const feedbackState = feedbackEligibility(order.status);
 
                             return (
                                 <article
@@ -785,7 +951,46 @@ export default function ClientDashboardPage() {
                                             </h4>
                                         </div>
 
-                                        {milestones.length === 0 ? (
+                                        {!milestonesLoaded[order.id] ? (
+                                            milestoneLoading[order.id] ? (
+                                                <div className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/60 px-5 py-8 text-xs font-medium text-zinc-500">
+                                                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                                                    {dict.common.loading}
+                                                </div>
+                                            ) : milestoneErrors[order.id] ? (
+                                                <div className="rounded-2xl border border-rose-200 bg-rose-50/40 px-5 py-6 text-center">
+                                                    <p className="text-sm font-semibold text-zinc-700">
+                                                        {milestoneErrors[order.id]}
+                                                    </p>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        onClick={() => void loadMilestonesForOrder(order.id)}
+                                                        className="mt-3 h-8 rounded-full border-zinc-200 bg-white px-3.5 text-[11px] font-semibold text-zinc-600 hover:bg-zinc-50"
+                                                    >
+                                                        <RefreshCw className="h-3 w-3" aria-hidden />
+                                                        {dict.common.retry}
+                                                    </Button>
+                                                </div>
+                                            ) : (
+                                                <div className="rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/60 px-5 py-6 text-center">
+                                                    <p className="mx-auto max-w-sm text-xs leading-relaxed text-zinc-500">
+                                                        {interpolate(t.projects.milestonesDeferred, {
+                                                            count: MILESTONE_FETCH_LIMIT,
+                                                        })}
+                                                    </p>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        onClick={() => void loadMilestonesForOrder(order.id)}
+                                                        className="mt-3 h-8 rounded-full border-zinc-200 bg-white px-3.5 text-[11px] font-semibold text-zinc-600 hover:bg-zinc-50"
+                                                    >
+                                                        <RefreshCw className="h-3 w-3" aria-hidden />
+                                                        {t.projects.loadDeliverables}
+                                                    </Button>
+                                                </div>
+                                            )
+                                        ) : milestones.length === 0 ? (
                                             <div className="rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/60 px-5 py-8 text-center">
                                                 <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-white text-zinc-400 shadow-sm">
                                                     <ImageIcon className="h-4 w-4" />
@@ -861,9 +1066,25 @@ export default function ClientDashboardPage() {
                                                                         </span>
                                                                     </div>
                                                                     <div>
-                                                                        <h5 className="text-sm font-semibold leading-snug text-zinc-900">
-                                                                            {milestone.title}
-                                                                        </h5>
+                                                                        <div className="flex flex-wrap items-center gap-2">
+                                                                            <h5 className="text-sm font-semibold leading-snug text-zinc-900">
+                                                                                {milestone.title}
+                                                                            </h5>
+                                                                            {milestone.status === 'READY' && (
+                                                                                <span
+                                                                                    className={cn(
+                                                                                        'rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em]',
+                                                                                        milestone.viewedAt
+                                                                                            ? 'border-zinc-200 bg-white text-zinc-400'
+                                                                                            : 'border-amber-200 bg-amber-50 text-amber-700'
+                                                                                    )}
+                                                                                >
+                                                                                    {milestone.viewedAt
+                                                                                        ? t.projects.seen
+                                                                                        : t.projects.unseen}
+                                                                                </span>
+                                                                            )}
+                                                                        </div>
                                                                         {milestone.description && (
                                                                             <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-zinc-500">
                                                                                 {milestone.description}
@@ -919,55 +1140,77 @@ export default function ClientDashboardPage() {
                                         )}
 
                                         {/* Feedback */}
-                                        <div className="overflow-hidden rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/60">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setFeedbackOpen((state) => ({
-                                                        ...state,
-                                                        [order.id]: !state[order.id],
-                                                    }))
-                                                }
-                                                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-                                                aria-expanded={feedbackVisible}
-                                            >
-                                                <span className="flex items-center gap-2 text-xs font-semibold text-zinc-600">
-                                                    <MessageSquare className="h-3.5 w-3.5 text-zinc-400" />
-                                                    {t.projects.feedbackCta}
+                                        {feedbackState !== 'eligible' ? (
+                                            <div className="flex items-start gap-2.5 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/60 px-4 py-3 text-xs leading-relaxed text-zinc-500">
+                                                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-400" aria-hidden />
+                                                <span>
+                                                    {feedbackState === 'cancelled'
+                                                        ? t.projects.feedbackCancelled
+                                                        : t.projects.feedbackLocked}
                                                 </span>
-                                                <ChevronDown
-                                                    className={cn(
-                                                        'h-3.5 w-3.5 text-zinc-400 transition-transform duration-200',
-                                                        feedbackVisible && 'rotate-180'
-                                                    )}
-                                                />
-                                            </button>
-                                            {feedbackVisible && (
-                                                <div className="space-y-2 border-t border-dashed border-zinc-200 p-4">
-                                                    <Textarea
-                                                        placeholder={t.projects.feedbackPlaceholder}
-                                                        value={feedback[order.id] || ''}
-                                                        onChange={(event) =>
-                                                            setFeedback((state) => ({
-                                                                ...state,
-                                                                [order.id]: event.target.value,
-                                                            }))
-                                                        }
-                                                        className="min-h-[96px] rounded-xl border-zinc-200 bg-white text-sm shadow-none focus-visible:ring-zinc-950/20"
+                                            </div>
+                                        ) : feedbackSent[order.id] ? (
+                                            <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-xs leading-relaxed text-emerald-800">
+                                                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                                                <span>{t.projects.feedbackAlready}</span>
+                                            </div>
+                                        ) : (
+                                            <div className="overflow-hidden rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/60">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setFeedbackOpen((state) => ({
+                                                            ...state,
+                                                            [order.id]: !state[order.id],
+                                                        }))
+                                                    }
+                                                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                                                    aria-expanded={feedbackVisible}
+                                                >
+                                                    <span className="flex items-center gap-2 text-xs font-semibold text-zinc-600">
+                                                        <MessageSquare className="h-3.5 w-3.5 text-zinc-400" />
+                                                        {t.projects.feedbackCta}
+                                                    </span>
+                                                    <ChevronDown
+                                                        className={cn(
+                                                            'h-3.5 w-3.5 text-zinc-400 transition-transform duration-200',
+                                                            feedbackVisible && 'rotate-180'
+                                                        )}
                                                     />
-                                                    <div className="flex justify-end">
-                                                        <Button
-                                                            type="button"
-                                                            onClick={() => submitFeedback(order.id)}
-                                                            className="h-9 rounded-full bg-zinc-950 px-4 text-xs font-semibold text-white hover:bg-zinc-800"
-                                                        >
-                                                            <Send className="h-3 w-3" />
-                                                            {t.projects.sendFeedback}
-                                                        </Button>
+                                                </button>
+                                                {feedbackVisible && (
+                                                    <div className="space-y-2 border-t border-dashed border-zinc-200 p-4">
+                                                        <Textarea
+                                                            aria-label={t.projects.feedbackCta}
+                                                            placeholder={t.projects.feedbackPlaceholder}
+                                                            value={feedback[order.id] || ''}
+                                                            onChange={(event) =>
+                                                                setFeedback((state) => ({
+                                                                    ...state,
+                                                                    [order.id]: event.target.value,
+                                                                }))
+                                                            }
+                                                            className="min-h-[96px] rounded-xl border-zinc-200 bg-white text-sm shadow-none focus-visible:ring-zinc-950/20"
+                                                        />
+                                                        {feedbackErrors[order.id] && (
+                                                            <p role="alert" className="text-xs font-medium text-rose-600">
+                                                                {feedbackErrors[order.id]}
+                                                            </p>
+                                                        )}
+                                                        <div className="flex justify-end">
+                                                            <Button
+                                                                type="button"
+                                                                onClick={() => submitFeedback(order.id)}
+                                                                className="h-9 rounded-full bg-zinc-950 px-4 text-xs font-semibold text-white hover:bg-zinc-800"
+                                                            >
+                                                                <Send className="h-3 w-3" />
+                                                                {t.projects.sendFeedback}
+                                                            </Button>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            )}
-                                        </div>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
                                 </article>
                             );
@@ -1116,14 +1359,14 @@ export default function ClientDashboardPage() {
 
             {/* New request dialog */}
             <Dialog open={requestOpen} onOpenChange={setRequestOpen}>
-                <DialogContent className="overflow-hidden rounded-3xl border-zinc-200 p-0 shadow-2xl shadow-zinc-950/10 sm:max-w-lg">
-                    <DialogHeader className="border-b border-zinc-100 px-6 py-5 text-left">
+                <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl border-zinc-200 p-0 shadow-2xl shadow-zinc-950/10 sm:max-w-lg">
+                    <DialogHeader className="border-b border-zinc-100 px-4 py-5 text-left sm:px-6">
                         <DialogTitle className="text-lg font-bold tracking-tight">
                             {t.requestDialog.title}
                         </DialogTitle>
                         <p className="mt-1 text-xs text-zinc-500">{t.requestDialog.description}</p>
                     </DialogHeader>
-                    <div className="space-y-4 px-6 py-5">
+                    <div className="space-y-4 px-4 py-5 sm:px-6">
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="space-y-1.5">
                                 <Label htmlFor="request-type" className="text-xs font-semibold text-zinc-600">
@@ -1189,11 +1432,22 @@ export default function ClientDashboardPage() {
                                 id="request-title"
                                 placeholder={t.requestDialog.titlePlaceholder}
                                 value={requestForm.title}
-                                onChange={(event) =>
-                                    setRequestForm((state) => ({ ...state, title: event.target.value }))
-                                }
+                                maxLength={200}
+                                aria-invalid={Boolean(requestErrors.title)}
+                                aria-describedby={requestErrors.title ? 'request-title-error' : undefined}
+                                onChange={(event) => {
+                                    setRequestForm((state) => ({ ...state, title: event.target.value }));
+                                    if (requestErrors.title) {
+                                        setRequestErrors((state) => ({ ...state, title: undefined }));
+                                    }
+                                }}
                                 className="h-10 rounded-xl border-zinc-200 bg-white text-sm shadow-none focus-visible:ring-zinc-950/20"
                             />
+                            {requestErrors.title && (
+                                <p id="request-title-error" role="alert" className="text-[11px] font-medium text-rose-600">
+                                    {requestErrors.title}
+                                </p>
+                            )}
                         </div>
                         <div className="space-y-1.5">
                             <Label htmlFor="request-body" className="text-xs font-semibold text-zinc-600">
@@ -1203,14 +1457,30 @@ export default function ClientDashboardPage() {
                                 id="request-body"
                                 placeholder={t.requestDialog.detailsPlaceholder}
                                 value={requestForm.body}
-                                onChange={(event) =>
-                                    setRequestForm((state) => ({ ...state, body: event.target.value }))
-                                }
+                                maxLength={5000}
+                                aria-invalid={Boolean(requestErrors.body)}
+                                aria-describedby={requestErrors.body ? 'request-body-error' : undefined}
+                                onChange={(event) => {
+                                    setRequestForm((state) => ({ ...state, body: event.target.value }));
+                                    if (requestErrors.body) {
+                                        setRequestErrors((state) => ({ ...state, body: undefined }));
+                                    }
+                                }}
                                 className="min-h-[110px] rounded-xl border-zinc-200 bg-white text-sm shadow-none focus-visible:ring-zinc-950/20"
                             />
+                            {requestErrors.body && (
+                                <p id="request-body-error" role="alert" className="text-[11px] font-medium text-rose-600">
+                                    {requestErrors.body}
+                                </p>
+                            )}
                         </div>
+                        {requestFormError && (
+                            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700">
+                                {requestFormError}
+                            </p>
+                        )}
                     </div>
-                    <div className="flex items-center justify-end gap-2 border-t border-zinc-100 bg-zinc-50/60 px-6 py-4">
+                    <div className="flex flex-wrap items-center justify-end gap-2 border-t border-zinc-100 bg-zinc-50/60 px-4 py-4 sm:px-6">
                         <Button
                             type="button"
                             variant="outline"
@@ -1241,8 +1511,8 @@ export default function ClientDashboardPage() {
                 open={decideModal.open}
                 onOpenChange={(open) => setDecideModal((state) => ({ ...state, open }))}
             >
-                <DialogContent className="overflow-hidden rounded-3xl border-zinc-200 p-0 shadow-2xl shadow-zinc-950/10 sm:max-w-md">
-                    <DialogHeader className="border-b border-zinc-100 px-6 py-5 text-left">
+                <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl border-zinc-200 p-0 shadow-2xl shadow-zinc-950/10 sm:max-w-md">
+                    <DialogHeader className="border-b border-zinc-100 px-4 py-5 text-left sm:px-6">
                         <span
                             className={cn(
                                 'mb-3 grid h-10 w-10 place-items-center rounded-full',
@@ -1269,7 +1539,7 @@ export default function ClientDashboardPage() {
                             </p>
                         )}
                     </DialogHeader>
-                    <div className="px-6 py-5">
+                    <div className="px-4 py-5 sm:px-6">
                         <Label htmlFor="decide-note" className="text-xs font-semibold text-zinc-600">
                             {decideModal.action === 'APPROVE'
                                 ? t.decideDialog.approveNote
@@ -1287,7 +1557,7 @@ export default function ClientDashboardPage() {
                             className="mt-1.5 min-h-[100px] rounded-xl border-zinc-200 bg-white text-sm shadow-none focus-visible:ring-zinc-950/20"
                         />
                     </div>
-                    <div className="flex items-center justify-end gap-2 border-t border-zinc-100 bg-zinc-50/60 px-6 py-4">
+                    <div className="flex flex-wrap items-center justify-end gap-2 border-t border-zinc-100 bg-zinc-50/60 px-4 py-4 sm:px-6">
                         <Button
                             type="button"
                             variant="outline"

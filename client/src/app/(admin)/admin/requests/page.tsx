@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/axios';
+import { getResponseMessage } from '@/lib/utils';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,18 +9,37 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 
+interface ClientRequest {
+    id: number;
+    type: string;
+    title: string;
+    body: string;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
+    orderId?: number | null;
+    adminNote?: string | null;
+    driveUrl?: string | null;
+    calendlyEventUrl?: string | null;
+    createdAt: string;
+    User?: { email: string } | null;
+}
+
 export default function AdminRequestsPage() {
-    const [rows, setRows] = useState<any[]>([]);
+    const [rows, setRows] = useState<ClientRequest[]>([]);
     const [filter, setFilter] = useState('PENDING');
     const [notes, setNotes] = useState<Record<number, string>>({});
     const [driveUrls, setDriveUrls] = useState<Record<number, string>>({});
     const [calendlyUrls, setCalendlyUrls] = useState<Record<number, string>>({});
 
-    async function load() {
-        const r = await api.get('/client/admin/requests', { params: filter !== 'ALL' ? { status: filter } : {} });
+    const load = useCallback(async (status: string) => {
+        const r = await api.get('/client/admin/requests', { params: status !== 'ALL' ? { status } : {} });
         setRows(r.data.data || []);
-    }
-    useEffect(() => { load(); }, [filter]);
+    }, []);
+
+    useEffect(() => {
+        void (async () => {
+            await load(filter);
+        })();
+    }, [filter, load]);
 
     async function decide(id: number, status: 'APPROVED' | 'REJECTED') {
         try {
@@ -30,18 +50,18 @@ export default function AdminRequestsPage() {
                 calendlyEventUrl: calendlyUrls[id] || null,
             });
             toast.success(`Request ${status.toLowerCase()}`);
-            load();
-        } catch (e: any) { toast.error(e.response?.data?.message || 'Failed'); }
+            load(filter);
+        } catch (e: unknown) { toast.error(getResponseMessage(e) || 'Failed'); }
     }
 
     return (
         <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-2xl font-black uppercase">Client Requests</h1>
                 <Select value={filter} onValueChange={setFilter}><SelectTrigger className="w-40 rounded-none border-foreground"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="PENDING">Pending</SelectItem><SelectItem value="APPROVED">Approved</SelectItem><SelectItem value="REJECTED">Rejected</SelectItem><SelectItem value="ALL">All</SelectItem></SelectContent></Select>
             </div>
             <div className="grid gap-3">
-                {rows.map((r: any) => (
+                {rows.map((r) => (
                     <Card key={r.id} className="border-2 border-foreground rounded-none">
                         <CardHeader className="border-b-2 border-foreground bg-muted/20 py-3"><CardTitle className="text-sm font-black uppercase flex justify-between"><span>{r.type} — {r.title}</span><span className={r.status === 'PENDING' ? 'text-amber-600' : r.status === 'APPROVED' ? 'text-green-600' : 'text-red-600'}>{r.status}</span></CardTitle><p className="text-xs text-muted-foreground">{r.User?.email} • Order {r.orderId || '—'} • {new Date(r.createdAt).toLocaleString()}</p></CardHeader>
                         <CardContent className="p-3 space-y-3">

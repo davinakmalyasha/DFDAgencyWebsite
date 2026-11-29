@@ -251,8 +251,42 @@ export const id: Dictionary = {
         accessibility: 'Aksesibilitas',
         connectTitle: 'TERHUBUNG',
         newsletter: 'Dapatkan wawasan dan tren digital terbaru dari kami.',
+        whatsapp: 'WhatsApp',
+        email: 'Email',
         copyright: 'Seluruh hak dilindungi.',
         madeBy: 'DIBUAT OLEH DAVIN AKMAL YASHA',
+    },
+    promo: {
+        label: 'Penawaran terbatas',
+        cta: 'Lihat penawaran',
+    },
+    articles: {
+        eyebrow: 'WAWASAN',
+        title: 'Catatan dari studio',
+        description:
+            'Pemikiran praktis tentang website berperforma tinggi, sistem desain, dan operasi digital.',
+        all: 'Semua artikel',
+        read: 'Baca artikel',
+        back: 'Kembali ke semua artikel',
+        published: 'Dipublikasikan {date}',
+        views: '{count} tayangan',
+        emptyTitle: 'Belum ada artikel',
+        emptyDescription: 'Tulisan baru dari tim akan muncul di sini setelah dipublikasikan.',
+        unavailableTitle: 'Artikel sedang tidak tersedia',
+        unavailableDescription:
+            'Kami tidak dapat memuat daftar artikel. Coba lagi sebentar lagi atau hubungi tim melalui WhatsApp.',
+        notFoundTitle: 'Artikel tidak ditemukan',
+        notFoundDescription: 'Artikel ini mungkin telah dicabut publikasinya atau tautannya salah.',
+    },
+    publicErrors: {
+        packagesUnavailableTitle: 'Paket tidak dapat dimuat',
+        packagesUnavailableDescription:
+            'Katalog langsung sedang tidak tersedia. Muat ulang halaman atau hubungi kami di WhatsApp dan kami akan memberikan harga secara langsung.',
+        projectsUnavailableTitle: 'Portofolio tidak dapat dimuat',
+        projectsUnavailableDescription:
+            'Studi kasus sedang tidak tersedia. Muat ulang halaman atau lihat karya kami bersama tim melalui WhatsApp.',
+        retry: 'Coba lagi',
+        contact: 'Hubungi kami',
     },
     pricing: {
         title: 'Harga Sederhana dan Transparan',
@@ -270,6 +304,8 @@ export const id: Dictionary = {
             'Untuk ekosistem kompleks berperforma tinggi yang membutuhkan logika khusus, arsitektur custom, dan presisi rekayasa kelas elit.',
         customQuote: 'Penawaran Kustom',
         basedOnScope: 'Sesuai lingkup',
+        emptyTitle: 'Belum ada paket terbit',
+        emptyDescription: 'Paket akan muncul di sini setelah tim mempublikasikannya.',
         selected: '✓ DIPILIH',
         selectCustom: 'PILIH CUSTOM',
         customFeatures: [
@@ -340,8 +376,10 @@ export const id: Dictionary = {
         customInquirySent: 'Permintaan diterima — lanjutkan percakapan di WhatsApp.',
         errors: {
             name: 'Nama minimal 2 karakter',
+            nameLong: 'Nama maksimal 120 karakter',
             whatsapp: 'Masukkan nomor telepon yang valid (contoh: 0895324350359)',
             brief: 'Ceritakan proyek Anda secara singkat (minimal 10 karakter)',
+            briefLong: 'Brief maksimal 5.000 karakter',
             terms: 'Anda harus menyetujui syarat dan ketentuan',
             general: 'Terjadi kesalahan. Silakan coba lagi.',
             order: 'Pesanan gagal dibuat. Silakan coba lagi.',
@@ -544,6 +582,15 @@ export const id: Dictionary = {
                 feedbackShort: 'Masukan terlalu singkat (min 10 karakter)',
                 feedbackSent: 'Masukan terkirim — terima kasih!',
                 feedbackError: 'Tidak dapat mengirim masukan',
+                feedbackAlready: 'Masukan sudah dikirim — terima kasih!',
+                feedbackLocked: 'Masukan terbuka setelah proyek ini selesai.',
+                feedbackCancelled: 'Masukan tidak tersedia untuk proyek yang dibatalkan.',
+                unseen: 'Baru',
+                seen: 'Dilihat',
+                milestonesDeferred:
+                    'Agar halaman ini tetap cepat, hasil kerja dimuat untuk {count} proyek terbaru Anda. Buka proyek lama untuk memuat hasil kerjanya.',
+                loadDeliverables: 'Muat hasil kerja',
+                deliverablesLoadError: 'Gagal memuat hasil kerja. Silakan coba lagi.',
                 approve: 'Setujui',
                 requestRevision: 'Minta revisi',
                 loadErrorTitle: 'Kami tidak dapat memuat proyek Anda.',
@@ -579,6 +626,10 @@ export const id: Dictionary = {
                 detailsPlaceholder: 'Bagikan konteks, tautan, dan hal yang perlu diketahui tim.',
                 send: 'Kirim permintaan',
                 missing: 'Tambahkan judul dan beberapa detail',
+                titleLabelShort: 'Judul minimal 3 karakter',
+                titleLong: 'Judul maksimal 200 karakter',
+                bodyShort: 'Detail minimal 10 karakter',
+                bodyLong: 'Detail maksimal 5.000 karakter',
                 sent: 'Permintaan terkirim',
                 error: 'Tidak dapat mengirim permintaan',
             },
@@ -663,6 +714,12 @@ export const id: Dictionary = {
     },
     project: {
         notFoundTitle: 'Proyek — DFD Agency',
+        notFoundHeading: 'Studi kasus tidak ditemukan',
+        notFoundDescription:
+            'Studi kasus ini mungkin telah dicabut publikasinya, diganti namanya, atau tautannya salah.',
+        unavailableTitle: 'Studi kasus sedang tidak tersedia',
+        unavailableDescription:
+            'Kami tidak dapat memuat proyek ini saat ini. Muat ulang halaman atau hubungi tim dan kami akan membagikan detailnya.',
         allProjects: 'Semua Proyek',
         forClient: 'Untuk {client}',
         duration: 'Durasi',

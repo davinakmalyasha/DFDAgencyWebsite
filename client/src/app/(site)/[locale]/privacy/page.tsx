@@ -1,6 +1,7 @@
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { getDictionary } from "@/i18n/messages";
+import { PublicService } from "@/services/public.service";
 import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
 
 type PageProps = { params: Promise<{ locale: string }> };
@@ -154,6 +155,8 @@ export default async function PrivacyPage({ params }: PageProps) {
     const { locale: raw } = await params;
     const locale: Locale = isLocale(raw) ? raw : defaultLocale;
     const dict = getDictionary(locale);
+    const settings = await PublicService.getSettingsSafe();
+    const contactEmail = settings?.emailContact?.trim() || "davinyasa06@gmail.com";
     return (
         <main className="min-h-screen bg-[#FDFDFC] font-sans selection:bg-zinc-900 selection:text-white">
             <Navbar />
@@ -185,14 +188,14 @@ export default async function PrivacyPage({ params }: PageProps) {
                         <div className="pt-12 border-t border-zinc-200">
                             <p className="text-sm text-zinc-500">
                                 {contact[locale]}{' '}
-                                <span className="font-bold text-zinc-900">privacy@dfdagency.com</span>
+                                <a href={`mailto:${contactEmail}`} className="font-bold text-zinc-900 underline underline-offset-2">{contactEmail}</a>
                             </p>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <Footer />
+            <Footer settings={settings} />
         </main>
     );
 }

@@ -244,8 +244,42 @@ export const en = {
         accessibility: 'Accessibility',
         connectTitle: 'CONNECT',
         newsletter: 'Stay updated with our latest insights and digital trends.',
+        whatsapp: 'WhatsApp',
+        email: 'Email',
         copyright: 'All rights reserved.',
         madeBy: 'MADE BY DAVIN AKMAL YASHA',
+    },
+    promo: {
+        label: 'Limited offer',
+        cta: 'See the offer',
+    },
+    articles: {
+        eyebrow: 'INSIGHTS',
+        title: 'Notes from the studio',
+        description:
+            'Practical thinking on high-performance websites, design systems, and digital operations.',
+        all: 'All articles',
+        read: 'Read article',
+        back: 'Back to all articles',
+        published: 'Published {date}',
+        views: '{count} views',
+        emptyTitle: 'No articles yet',
+        emptyDescription: 'New writing from the team will appear here when it is published.',
+        unavailableTitle: 'Articles are unavailable right now',
+        unavailableDescription:
+            'We could not load the article feed. Check back shortly or message the team on WhatsApp.',
+        notFoundTitle: 'Article not found',
+        notFoundDescription: 'This article may have been unpublished or the link may be incorrect.',
+    },
+    publicErrors: {
+        packagesUnavailableTitle: 'Packages could not be loaded',
+        packagesUnavailableDescription:
+            'The live catalog is temporarily unavailable. Retry the page or message us on WhatsApp and we will share pricing directly.',
+        projectsUnavailableTitle: 'Portfolio could not be loaded',
+        projectsUnavailableDescription:
+            'Case studies are temporarily unavailable. Retry the page or browse our work with the team on WhatsApp.',
+        retry: 'Retry',
+        contact: 'Message us',
     },
     pricing: {
         title: 'Simple, Transparent Pricing',
@@ -263,6 +297,8 @@ export const en = {
             'For complex, high-performance ecosystems requiring specialized logic, custom architecture, and elite engineering precision.',
         customQuote: 'Custom Quote',
         basedOnScope: 'Based on scope',
+        emptyTitle: 'No published packages',
+        emptyDescription: 'Packages will appear here once the team publishes them.',
         selected: '✓ SELECTED',
         selectCustom: 'SELECT CUSTOM',
         customFeatures: [
@@ -333,8 +369,10 @@ export const en = {
         customInquirySent: 'Inquiry received — continue the conversation on WhatsApp.',
         errors: {
             name: 'Name must be at least 2 characters',
+            nameLong: 'Name must be under 120 characters',
             whatsapp: 'Enter a valid phone number (e.g. 0895324350359)',
             brief: 'Please describe your project briefly (min 10 chars)',
+            briefLong: 'Please keep the brief under 5,000 characters',
             terms: 'You must agree to the terms and conditions',
             general: 'Something went wrong. Please try again.',
             order: 'Order creation failed. Please try again.',
@@ -537,6 +575,15 @@ export const en = {
                 feedbackShort: 'Feedback too short (min 10 characters)',
                 feedbackSent: 'Feedback sent — thank you!',
                 feedbackError: 'Could not send feedback',
+                feedbackAlready: 'Feedback already submitted — thank you!',
+                feedbackLocked: 'Feedback opens once this project is completed.',
+                feedbackCancelled: 'Feedback is unavailable for a cancelled project.',
+                unseen: 'New',
+                seen: 'Seen',
+                milestonesDeferred:
+                    'To keep this page fast, deliverables load for your {count} most recent projects. Open an older project to load its deliverables.',
+                loadDeliverables: 'Load deliverables',
+                deliverablesLoadError: 'Could not load deliverables. Please try again.',
                 approve: 'Approve',
                 requestRevision: 'Request revision',
                 loadErrorTitle: 'We couldn’t load your projects.',
@@ -571,6 +618,10 @@ export const en = {
                 detailsPlaceholder: 'Share the context, links, and anything the team should know.',
                 send: 'Send request',
                 missing: 'Add a title and a few details',
+                titleLabelShort: 'Title must be at least 3 characters',
+                titleLong: 'Title must be under 200 characters',
+                bodyShort: 'Details must be at least 10 characters',
+                bodyLong: 'Details must be under 5,000 characters',
                 sent: 'Request sent',
                 error: 'Could not send request',
             },
@@ -655,6 +706,12 @@ export const en = {
     },
     project: {
         notFoundTitle: 'Project — DFD Agency',
+        notFoundHeading: 'Case study not found',
+        notFoundDescription:
+            'This case study may have been unpublished, renamed, or the link may be incorrect.',
+        unavailableTitle: 'Case study temporarily unavailable',
+        unavailableDescription:
+            'We could not load this project right now. Retry the page or message the team and we will share the details.',
         allProjects: 'All Projects',
         forClient: 'For {client}',
         duration: 'Duration',

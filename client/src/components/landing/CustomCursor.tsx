@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useSyncExternalStore } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
+const subscribeToClient = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 export function CustomCursor() {
-    const [isMounted, setIsMounted] = useState(false);
+    const isMounted = useSyncExternalStore(subscribeToClient, getClientSnapshot, getServerSnapshot);
     const [isHovering, setIsHovering] = useState(false);
     const [cursorText, setCursorText] = useState("");
     const styleInjectedRef = useRef(false);
@@ -20,8 +24,6 @@ export function CustomCursor() {
     const smoothMouseY = useSpring(mouseY, smoothOptions);
 
     useEffect(() => {
-        setIsMounted(true);
-
         // Inject cursor-hiding style only once
         if (!styleInjectedRef.current && typeof document !== "undefined") {
             styleInjectedRef.current = true;

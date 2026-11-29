@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import type * as z from 'zod';
 import { promoSchema, PromoInput } from '@/lib/validations';
+import { getResponseMessage } from '@/lib/utils';
+import { formatLocalDateTimeInput, packageIdForPromo, promoDateTimeInputToISO, type PackageOption } from '@/lib/presentation';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -19,26 +22,30 @@ interface PromoFormProps {
 
 export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
     const [loading, setLoading] = useState(false);
-    const [packages, setPackages] = useState<{id: number; name: string}[]>([]);
+    const [packages, setPackages] = useState<PackageOption[]>([]);
 
     useEffect(() => {
-        // Fetch only packages that have an active discount
-        api.get('/packages?limit=100&hasDiscount=true').then((res) => {
+        // Resolve against every package, not only those with an active
+        // discount: an existing promo may point at a package whose discount
+        // was removed, and the edit form must still show its name.
+        api.get('/packages?limit=100&includeInactive=true').then((res) => {
             if (res.data.success) {
-                setPackages(res.data.data);
+                setPackages(res.data.data || []);
             }
+        }).catch(() => {
+            // The promo itself can still be saved; the picker just stays empty.
         });
     }, []);
 
-    const form = useForm<PromoInput>({
-        resolver: zodResolver(promoSchema) as any,
+    const form = useForm<z.input<typeof promoSchema>, unknown, PromoInput>({
+        resolver: zodResolver(promoSchema),
         defaultValues: {
             text: initialData?.text || '',
             linkUrl: initialData?.linkUrl || '',
-            packageId: initialData?.packageId || undefined,
+            packageId: initialData?.packageId ?? null,
             isActive: initialData?.isActive ?? true,
-            startDate: initialData?.startDate ? new Date(initialData.startDate).toISOString().slice(0, 16) : '',
-            endDate: initialData?.endDate ? new Date(initialData.endDate).toISOString().slice(0, 16) : '',
+            startDate: formatLocalDateTimeInput(initialData?.startDate),
+            endDate: formatLocalDateTimeInput(initialData?.endDate),
         }
     });
 
@@ -47,9 +54,9 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
             setLoading(true);
             const payload = {
                 ...values,
-                startDate: values.startDate ? new Date(values.startDate).toISOString() : null,
-                endDate: values.endDate ? new Date(values.endDate).toISOString() : null,
-                packageId: values.packageId ? Number(values.packageId) : null
+                startDate: promoDateTimeInputToISO(values.startDate),
+                endDate: promoDateTimeInputToISO(values.endDate),
+                packageId: packageIdForPromo(values.packageId),
             };
 
             if (initialData?.id) {
@@ -61,7 +68,7 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
             }
             onSuccess();
         } catch (error) {
-            toast.error('Failed to save Promo', { description: (error as {response?: {data?: {message?: string}}}).response?.data?.message || (error as Error).message });
+            toast.error('Failed to save Promo', { description: getResponseMessage(error) || (error as Error).message });
         } finally {
             setLoading(false);
         }
@@ -69,9 +76,9 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
 
     return (
         <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 
-                <FormField control={form.control as any}
+                <FormField control={form.control}
                     name="text"
                     render={({ field }) => (
                         <FormItem>
@@ -84,21 +91,21 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
                     )}
                 />
 
-                <FormField control={form.control as any}
+                <FormField control={form.control}
                     name="packageId"
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel className="font-bold uppercase tracking-wider">Link to Package (Optional)</FormLabel>
-                            <Select onValueChange={(val) => field.onChange(val ? Number(val) : undefined)} value={field.value?.toString() || ""}>
+                            <Select onValueChange={(val) => field.onChange(packageIdForPromo(val))} value={field.value != null ? String(field.value) : 'none'}>
                                 <FormControl>
                                     <SelectTrigger className="border-2 border-foreground rounded-none shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
                                         <SelectValue placeholder="Select a package..." />
                                     </SelectTrigger>
                                 </FormControl>
                                 <SelectContent className="rounded-none border-2 border-foreground shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                                    <SelectItem value="none" onClick={() => form.setValue('packageId', undefined)}>-- None --</SelectItem>
+                                    <SelectItem value="none">-- None --</SelectItem>
                                     {packages.map(pkg => (
-                                        <SelectItem key={(pkg as {id: number}).id} value={(pkg as {id: number}).id.toString()}>{(pkg as {name: string}).name}</SelectItem>
+                                        <SelectItem key={pkg.id} value={pkg.id.toString()}>{pkg.name}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
@@ -107,7 +114,7 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
                     )}
                 />
 
-                <FormField control={form.control as any}
+                <FormField control={form.control}
                     name="linkUrl"
                     render={({ field }) => (
                         <FormItem>
@@ -120,8 +127,8 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
                     )}
                 />
 
-                <div className="grid grid-cols-2 gap-4">
-                    <FormField control={form.control as any}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <FormField control={form.control}
                         name="startDate"
                         render={({ field }) => (
                             <FormItem>
@@ -133,7 +140,7 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
                             </FormItem>
                         )}
                     />
-                    <FormField control={form.control as any}
+                    <FormField control={form.control}
                         name="endDate"
                         render={({ field }) => (
                             <FormItem>
@@ -147,7 +154,7 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
                     />
                 </div>
 
-                <FormField control={form.control as any}
+                <FormField control={form.control}
                     name="isActive"
                     render={({ field }) => (
                         <FormItem className="flex flex-row items-center justify-between rounded-none border-2 border-foreground p-4 bg-muted/20">

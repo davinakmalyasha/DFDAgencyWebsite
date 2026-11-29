@@ -49,24 +49,6 @@ export const packageResponseSchema = z.object({
     sortOrder: z.number().int().optional(),
 });
 
-export const orderResponseEntitySchema = z.object({
-    id: z.string(),
-    status: z.string(),
-    totalAmount: z.union([z.number(), z.string()]),
-    currentStep: z.number().int().optional(),
-    createdAt: z.string().or(z.date()),
-    updatedAt: z.string().or(z.date()).optional(),
-    handoffUrl: z.string().nullable().optional(),
-    driveFolderUrl: z.string().nullable().optional(),
-    briefData: z.record(z.string(), z.any()).optional(),
-    Lead: leadResponseSchema.pick({ id: true, name: true, businessName: true, whatsapp: true }).optional(),
-    Package: packageResponseSchema.pick({ id: true, name: true }).optional(),
-    Project: z.object({ id: z.number().int(), slug: z.string() }).nullable().optional(),
-    Contract: z.object({ id: z.string(), status: z.string(), signedAt: z.string().nullable() }).nullable().optional(),
-    _count: z.object({ Notes: z.number().int() }).optional(),
-    progress: z.object({ currentStep: z.number().int(), status: z.string() }).optional(),
-});
-
 export const milestoneEntitySchema = z.object({
     id: z.number().int(),
     title: z.string(),
@@ -80,6 +62,91 @@ export const milestoneEntitySchema = z.object({
     createdAt: z.string().or(z.date()),
     updatedAt: z.string().or(z.date()).optional(),
     Creator: z.object({ id: z.number().int(), username: z.string() }).nullable().optional(),
+});
+
+export const orderResponseEntitySchema = z.object({
+    id: z.string(),
+    status: z.string(),
+    totalAmount: z.union([z.number(), z.string()]),
+    currentStep: z.number().int().optional(),
+    createdAt: z.string().or(z.date()),
+    updatedAt: z.string().or(z.date()).optional(),
+    handoffUrl: z.string().nullable().optional(),
+    driveFolderUrl: z.string().nullable().optional(),
+    briefData: z.record(z.string(), z.any()).optional(),
+    /** The client portal returns this compact label next to Package. */
+    packageName: z.string().optional(),
+    Lead: leadResponseSchema.pick({ id: true, name: true, businessName: true, whatsapp: true }).optional(),
+    Package: packageResponseSchema.pick({ id: true, name: true }).optional(),
+    Project: z.object({ id: z.number().int(), slug: z.string() }).nullable().optional(),
+    Contract: z.object({ id: z.string(), status: z.string(), signedAt: z.string().nullable() }).nullable().optional(),
+    _count: z.object({ Notes: z.number().int() }).optional(),
+    progress: z.object({ currentStep: z.number().int(), status: z.string() }).optional(),
+    /** Present when the portal can return milestones with the order list. */
+    milestones: z.array(milestoneEntitySchema).optional(),
+});
+
+export const projectEntitySchema = z.object({
+    id: z.number().int(),
+    orderId: z.string().nullable().optional(),
+    title: z.string(),
+    slug: z.string(),
+    clientName: z.string(),
+    category: z.string(),
+    thumbnailUrl: z.string().nullable().optional(),
+    description: z.string(),
+    techStack: z.array(z.string()).nullable().optional(),
+    duration: z.string(),
+    testimonialQuote: z.string().nullable().optional(),
+    testimonialAuthor: z.string().nullable().optional(),
+    maintenanceStatus: z.string(),
+    domainExpiryDate: z.string().or(z.date()).nullable().optional(),
+    seoTitle: z.string().nullable().optional(),
+    seoDescription: z.string().nullable().optional(),
+    viewsCount: z.number().int().optional(),
+    isFeatured: z.boolean().optional(),
+    // The public JSON API always serializes timestamps as ISO strings.
+    createdAt: z.string(),
+    updatedAt: z.string().optional(),
+});
+
+export const articleEntitySchema = z.object({
+    id: z.number().int(),
+    title: z.string(),
+    slug: z.string(),
+    content: z.string(),
+    thumbnailUrl: z.string().nullable().optional(),
+    authorId: z.number().int().nullable().optional(),
+    isPublished: z.boolean(),
+    views: z.number().int().optional(),
+    tags: z.array(z.string()).nullable().optional(),
+    seoTitle: z.string().nullable().optional(),
+    seoDescription: z.string().nullable().optional(),
+    publishedAt: z.string().or(z.date()).nullable().optional(),
+    createdAt: z.string().or(z.date()),
+    updatedAt: z.string().or(z.date()).optional(),
+});
+
+export const promoEntitySchema = z.object({
+    id: z.number().int(),
+    text: z.string(),
+    linkUrl: z.string().nullable().optional(),
+    packageId: z.number().int().nullable().optional(),
+    isActive: z.boolean(),
+    startDate: z.string().or(z.date()).nullable().optional(),
+    endDate: z.string().or(z.date()).nullable().optional(),
+});
+
+export const siteSettingsEntitySchema = z.object({
+    id: z.number().int(),
+    whatsappNumber: z.string(),
+    emailContact: z.string(),
+    officeAddress: z.string(),
+    instagramLink: z.string().nullable().optional(),
+    isMaintenanceMode: z.boolean(),
+    metaPixelId: z.string().nullable().optional(),
+    googleAnalyticsId: z.string().nullable().optional(),
+    updatedAt: z.string().or(z.date()),
 });
 
 export const orderNoteResponseSchema = z.object({
@@ -138,9 +205,15 @@ export const listNotesResponseSchema = apiSuccessSchema(z.array(orderNoteRespons
 export const listResourcesResponseSchema = apiSuccessSchema(z.array(orderResourceResponseSchema));
 export const listActivityResponseSchema = apiSuccessSchema(z.array(orderActivityResponseSchema));
 export const listClientRequestsResponseSchema = apiSuccessSchema(z.array(clientRequestResponseSchema));
+export const listProjectsResponseSchema = apiSuccessSchema(z.array(projectEntitySchema));
+export const listArticlesResponseSchema = apiSuccessSchema(z.array(articleEntitySchema));
+export const activePromoResponseSchema = apiSuccessSchema(promoEntitySchema.nullable());
+export const siteSettingsResponseSchema = apiSuccessSchema(siteSettingsEntitySchema);
 
 export const orderEntityResponseSchema = apiSuccessSchema(orderResponseEntitySchema);
 export const milestoneEntityResponseSchema = apiSuccessSchema(milestoneEntitySchema);
+export const projectEntityResponseSchema = apiSuccessSchema(projectEntitySchema);
+export const articleEntityResponseSchema = apiSuccessSchema(articleEntitySchema);
 
 export type Lead = z.infer<typeof leadResponseSchema>;
 export type Package = z.infer<typeof packageResponseSchema>;
@@ -150,3 +223,7 @@ export type OrderNote = z.infer<typeof orderNoteResponseSchema>;
 export type OrderResource = z.infer<typeof orderResourceResponseSchema>;
 export type OrderActivity = z.infer<typeof orderActivityResponseSchema>;
 export type ClientRequest = z.infer<typeof clientRequestResponseSchema>;
+export type Project = z.infer<typeof projectEntitySchema>;
+export type Article = z.infer<typeof articleEntitySchema>;
+export type Promo = z.infer<typeof promoEntitySchema>;
+export type SiteSettings = z.infer<typeof siteSettingsEntitySchema>;

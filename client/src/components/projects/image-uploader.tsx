@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Loader2, UploadCloud, X } from 'lucide-react';
 import api from '@/lib/axios';
@@ -58,7 +59,7 @@ export function ImageUploader({ value, onChange, onError }: ImageUploaderProps) 
         <div className="flex flex-col gap-4">
             {value ? (
                 <div className="relative border-2 border-foreground bg-muted/20 p-2 group w-full h-48 flex items-center justify-center overflow-hidden">
-                    <img src={value} alt="Uploaded preview" className="object-cover max-h-full max-w-full" />
+                    <Image src={value} alt="Uploaded preview" fill unoptimized className="object-contain" sizes="(max-width: 768px) 100vw, 640px" />
                     <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button
                             type="button"

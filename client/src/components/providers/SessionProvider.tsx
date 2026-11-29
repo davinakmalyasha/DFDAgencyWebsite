@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import api from '@/lib/axios';
 
 export interface SessionUser {
@@ -24,57 +24,75 @@ const SessionContext = createContext<SessionValue>({
 
 const STORAGE_KEY = 'dfd_session_user';
 
-function cachedUser(): SessionUser | null {
+// Tab-scoped session cache exposed as an external store so the initial render
+// after hydration can reuse it without calling setState from an effect.
+const listeners = new Set<() => void>();
+let cachedRaw: string | null | undefined;
+let cachedUser: SessionUser | null = null;
+
+function readStoredUser(): SessionUser | null {
     if (typeof window === 'undefined') return null;
+    let raw: string | null;
     try {
-        const raw = window.sessionStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
+        raw = window.sessionStorage.getItem(STORAGE_KEY);
     } catch {
         return null;
     }
+    if (raw === cachedRaw) return cachedUser;
+    cachedRaw = raw;
+    try {
+        cachedUser = raw ? (JSON.parse(raw) as SessionUser) : null;
+    } catch {
+        cachedUser = null;
+    }
+    return cachedUser;
+}
+
+function subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+    };
 }
 
 function saveUser(user: SessionUser | null) {
-    if (typeof window === 'undefined') return;
-    try {
-        if (user) window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-        else window.sessionStorage.removeItem(STORAGE_KEY);
-    } catch {
-        /* private mode / storage disabled */
+    const raw = user ? JSON.stringify(user) : null;
+    if (typeof window !== 'undefined') {
+        try {
+            if (raw) window.sessionStorage.setItem(STORAGE_KEY, raw);
+            else window.sessionStorage.removeItem(STORAGE_KEY);
+        } catch {
+            /* private mode / storage disabled */
+        }
     }
+    cachedRaw = raw;
+    cachedUser = user;
+    listeners.forEach((listener) => listener());
 }
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-    // Start neutral on the server to keep hydration identical, then load the
-    // tab cache and revalidate with /auth/me.
-    const [user, setUser] = useState<SessionUser | null>(null);
+    // Server render and hydration use null so markup matches; the tab cache is
+    // picked up immediately afterwards and /auth/me revalidates it.
+    const user = useSyncExternalStore(subscribe, readStoredUser, () => null);
     const [loading, setLoading] = useState(true);
     const mounted = useRef(true);
 
     const refresh = useCallback(async () => {
+        let next: SessionUser | null = null;
         try {
             const res = await api.get('/auth/me');
-            const next = (res.data?.data?.user as SessionUser) || null;
-            if (mounted.current) {
-                setUser(next);
-                saveUser(next);
-            }
-            return next;
+            next = (res.data?.data?.user as SessionUser) || null;
         } catch {
-            if (mounted.current) {
-                setUser(null);
-                saveUser(null);
-            }
-            return null;
+            next = null;
         } finally {
+            saveUser(next);
             if (mounted.current) setLoading(false);
         }
+        return next;
     }, []);
 
     useEffect(() => {
         mounted.current = true;
-        const cached = cachedUser();
-        if (cached) setUser(cached);
         void refresh();
         return () => {
             mounted.current = false;

@@ -41,6 +41,9 @@ api.interceptors.response.use(
                 const locale = localeFromPathname(path);
                 const login = path.startsWith('/admin') ? '/admin/login' : `/${locale}/client/login`;
                 const next = encodeURIComponent(path + window.location.search);
+                // Axios interceptors run outside React; a full reload is required
+                // to reset stale client state after the session dies.
+                // eslint-disable-next-line @next/next/no-location-assign-relative-destination
                 window.location.assign(`${login}?next=${next}`);
             }
         }

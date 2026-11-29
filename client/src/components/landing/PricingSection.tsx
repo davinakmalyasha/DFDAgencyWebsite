@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -9,7 +9,33 @@ import { useCurrency } from "@/hooks/useCurrency";
 import { useDictionary, useLocale } from "@/i18n/provider";
 import { localePath } from "@/i18n/config";
 
-export function PricingSection({ packages = [] }: { packages?: Record<string, unknown>[] }) {
+export interface PricingPackage {
+    id?: number | string;
+    name?: string | null;
+    slug?: string | null;
+    price: number | string;
+    discountPrice?: number | string | null;
+    description?: string | null;
+    features?: unknown;
+}
+
+function featureName(feature: unknown): string {
+    if (typeof feature === 'string') return feature;
+    if (feature && typeof feature === 'object' && 'name' in feature) {
+        const name = (feature as { name?: unknown }).name;
+        if (typeof name === 'string') return name;
+    }
+    return '';
+}
+
+export function PricingSection({
+    packages = [],
+    unavailable = false,
+}: {
+    packages?: PricingPackage[];
+    /** The public catalog request failed; never pretend the list is empty. */
+    unavailable?: boolean;
+}) {
     const dict = useDictionary();
     const locale = useLocale();
     const sectionRef = useRef<HTMLElement>(null);
@@ -41,9 +67,13 @@ export function PricingSection({ packages = [] }: { packages?: Record<string, un
         router.push(`${localePath(locale, '/start')}?next=${next}`);
     };
 
-    const displayPackages = packages && packages.length > 0 ? (packages as any[]) : [];
+    const displayPackages = packages && packages.length > 0 ? packages : [];
 
     const { formatPrice } = useCurrency();
+
+    const retry = () => {
+        window.location.reload();
+    };
 
     return (
         <motion.section ref={sectionRef} style={{ backgroundColor, color: textColor }} className="py-32 transition-colors duration-300">
@@ -61,6 +91,41 @@ export function PricingSection({ packages = [] }: { packages?: Record<string, un
                 <CurrencyToggle />
 
                 {/* Pricing Cards Container */}
+                {unavailable ? (
+                    <div className="mx-auto max-w-2xl rounded-3xl border border-zinc-200 bg-white px-6 py-12 text-center text-zinc-950">
+                        <h3 className="text-xl font-bold tracking-tight">
+                            {dict.publicErrors.packagesUnavailableTitle}
+                        </h3>
+                        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-500">
+                            {dict.publicErrors.packagesUnavailableDescription}
+                        </p>
+                        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                            <button
+                                type="button"
+                                onClick={retry}
+                                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-zinc-950 px-5 text-[13px] font-semibold text-white hover:bg-zinc-800"
+                            >
+                                <RefreshCw className="h-3.5 w-3.5" aria-hidden />
+                                {dict.publicErrors.retry}
+                            </button>
+                            <a
+                                href="https://wa.me/62895324350359"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-5 text-[13px] font-semibold text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50"
+                            >
+                                {dict.publicErrors.contact}
+                            </a>
+                        </div>
+                    </div>
+                ) : displayPackages.length === 0 ? (
+                    <div className="mx-auto max-w-2xl rounded-3xl border border-dashed border-zinc-300 bg-white/90 px-6 py-12 text-center text-zinc-950">
+                        <h3 className="text-xl font-bold tracking-tight">{dict.pricing.emptyTitle}</h3>
+                        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-500">
+                            {dict.pricing.emptyDescription}
+                        </p>
+                    </div>
+                ) : (
                 <div className="relative">
                     <div className="flex lg:grid lg:grid-cols-4 gap-4 px-4 lg:px-0 overflow-x-auto lg:overflow-visible snap-x snap-mandatory scrollbar-hide pb-12 lg:pb-0">
                         {displayPackages.map((plan, i) => {
@@ -119,8 +184,9 @@ export function PricingSection({ packages = [] }: { packages?: Record<string, un
                                 </p>
 
                                 <div className="flex flex-col gap-4 mb-10 mt-auto">
-                                    {(Array.isArray(plan.features) ? plan.features : []).map((feature: any, j: number) => {
-                                        const featureText = typeof feature === 'string' ? feature : feature.name;
+                                    {(Array.isArray(plan.features) ? plan.features : []).map((feature, j) => {
+                                        const featureText = featureName(feature);
+                                        if (!featureText) return null;
                                         const localizedFeature =
                                             dict.pricing.featureLabels[
                                                 featureText as keyof typeof dict.pricing.featureLabels
@@ -134,14 +200,14 @@ export function PricingSection({ packages = [] }: { packages?: Record<string, un
                                 </div>
 
                                 <button
-                                    onClick={() => handlePlanSelect(plan.slug, isCustom, plan.name)}
+                                    onClick={() => handlePlanSelect(slug, isCustom, String(plan.name || ''))}
                                     disabled={loadingId !== null}
                                     className={`w-full py-4 rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2 ${isFeatured
                                         ? "bg-zinc-950 text-white hover:bg-zinc-800 hover:scale-105 shadow-xl"
                                         : "bg-white text-zinc-950 border-2 border-zinc-200 hover:border-zinc-900 hover:bg-zinc-50"
                                         } ${loadingId !== null ? "opacity-50 cursor-not-allowed" : ""}`}
                                 >
-                                    {loadingId === plan.slug ? (
+                                    {loadingId === slug ? (
                                         <>
                                             <Loader2 className="w-4 h-4 animate-spin" />
                                             {dict.pricing.processing}
@@ -153,6 +219,7 @@ export function PricingSection({ packages = [] }: { packages?: Record<string, un
                         })}
                     </div>
                 </div>
+                )}
             </div>
         </motion.section>
     );

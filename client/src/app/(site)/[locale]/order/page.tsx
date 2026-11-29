@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { OrderFlow } from "@/components/order/OrderFlow";
 import type { Metadata } from "next";
-import { SERVER_API_BASE } from "@/lib/api-base";
+import { PublicService } from "@/services/public.service";
 import { getDictionary } from "@/i18n/messages";
 import { defaultLocale, isLocale } from "@/i18n/config";
 
@@ -15,22 +15,29 @@ interface PackageData {
     isActive: boolean;
 }
 
-interface ApiResponse {
-    success: boolean;
-    data: PackageData[];
-}
-
 type PageProps = { params: Promise<{ locale: string }> };
 
-async function getPackages(): Promise<PackageData[]> {
+export const revalidate = 60;
+
+async function getPackages(): Promise<{ packages: PackageData[]; failed: boolean }> {
     try {
-        const res = await fetch(`${SERVER_API_BASE}/packages?isPublished=true`, {
-            next: { revalidate: 60 },
-        });
-        const json: ApiResponse = await res.json();
-        return json.data || [];
+        const packages = await PublicService.getPackages(60);
+        return {
+            packages: packages.map((pkg) => ({
+                id: pkg.id,
+                name: pkg.name,
+                slug: pkg.slug,
+                price: pkg.price,
+                discountPrice: pkg.discountPrice,
+                features: Array.isArray(pkg.features)
+                    ? pkg.features.filter((feature): feature is string => typeof feature === "string")
+                    : [],
+                isActive: pkg.isActive ?? true,
+            })),
+            failed: false,
+        };
     } catch {
-        return [];
+        return { packages: [], failed: true };
     }
 }
 
@@ -45,7 +52,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function OrderPage() {
-    const packages = await getPackages();
+    const { packages, failed } = await getPackages();
 
     return (
         <Suspense
@@ -55,7 +62,7 @@ export default async function OrderPage() {
                 </div>
             }
         >
-            <OrderFlow packages={packages} />
+            <OrderFlow packages={packages} packagesUnavailable={failed} />
         </Suspense>
     );
 }

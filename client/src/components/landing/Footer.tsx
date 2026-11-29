@@ -2,16 +2,33 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Mail } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "./BrandIcons";
+import { Mail, MapPin, MessageCircle } from "lucide-react";
+import { GithubIcon, InstagramIcon, LinkedinIcon } from "./BrandIcons";
 import { motion } from "framer-motion";
 import { useDictionary, useLocale } from "@/i18n/provider";
 import { localePath } from "@/i18n/config";
+import { FALLBACK_CONTACT, safeHttpUrl, whatsappHref } from "@/lib/public-content";
+import type { SiteSettings } from "@dfd/shared";
 
-export function Footer() {
+interface FooterProps {
+    /** Public settings are optional: a failed fetch must fall back safely. */
+    settings?: SiteSettings | null;
+}
+
+export function Footer({ settings }: FooterProps) {
     const dict = useDictionary();
     const locale = useLocale();
     const home = localePath(locale, '/');
+
+    const whatsapp =
+        whatsappHref(settings?.whatsappNumber) ||
+        whatsappHref(FALLBACK_CONTACT.whatsappNumber)!;
+    const email = settings?.emailContact?.trim() || FALLBACK_CONTACT.email;
+    const address = settings?.officeAddress?.trim() || FALLBACK_CONTACT.address;
+    const instagram = safeHttpUrl(settings?.instagramLink);
+    const linkedin = safeHttpUrl(FALLBACK_CONTACT.linkedinLink);
+    const github = safeHttpUrl('https://github.com/davinakmalyasha');
+
     return (
         <footer className="bg-white pt-24 pb-12">
             <motion.div
@@ -42,6 +59,10 @@ export function Footer() {
                         <p className="text-sm text-zinc-500 max-w-xs leading-relaxed">
                             {dict.footer.tagline}
                         </p>
+                        <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-zinc-500">
+                            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-400" aria-hidden />
+                            <span>{address}</span>
+                        </p>
                     </div>
 
                     {/* Links - Services */}
@@ -66,34 +87,58 @@ export function Footer() {
                     {/* Links - Connect */}
                     <div className="flex flex-col gap-4">
                         <h4 className="text-[10px] font-bold tracking-widest uppercase text-zinc-500 mb-2">{dict.footer.connectTitle}</h4>
-                        <div className="flex gap-4 mb-4">
-                            <a 
-                                href="https://github.com/davinakmalyasha" 
-                                aria-label="GitHub Profile"
-                                target="_blank" 
-                                rel="noopener noreferrer" 
-                                className="text-zinc-500 hover:text-zinc-950 transition-colors"
-                            >
-                                <GithubIcon className="w-5 h-5" />
-                            </a>
-                            <a 
-                                href="https://www.linkedin.com/in/davin-yasa-974ba82a1/" 
-                                aria-label="LinkedIn Profile"
-                                target="_blank" 
-                                rel="noopener noreferrer" 
-                                className="text-zinc-500 hover:text-zinc-950 transition-colors"
-                            >
-                                <LinkedinIcon className="w-5 h-5" />
-                            </a>
-                            <a 
-                                href="mailto:davinyasa06@gmail.com" 
-                                aria-label="Send Email"
-                                className="text-zinc-500 hover:text-zinc-950 transition-colors"
-                            >
-                                <Mail className="w-5 h-5" />
-                            </a>
+                        <div className="flex gap-4 mb-2">
+                            {instagram && (
+                                <a
+                                    href={instagram}
+                                    aria-label="Instagram"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-zinc-500 hover:text-zinc-950 transition-colors"
+                                >
+                                    <InstagramIcon className="w-5 h-5" />
+                                </a>
+                            )}
+                            {linkedin && (
+                                <a
+                                    href={linkedin}
+                                    aria-label="LinkedIn Profile"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-zinc-500 hover:text-zinc-950 transition-colors"
+                                >
+                                    <LinkedinIcon className="w-5 h-5" />
+                                </a>
+                            )}
+                            {github && (
+                                <a
+                                    href={github}
+                                    aria-label="GitHub Profile"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-zinc-500 hover:text-zinc-950 transition-colors"
+                                >
+                                    <GithubIcon className="w-5 h-5" />
+                                </a>
+                            )}
                         </div>
-                        <p className="text-[10px] text-zinc-500 uppercase tracking-widest leading-relaxed">
+                        <a
+                            href={whatsapp}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 text-sm text-zinc-600 hover:text-zinc-950 transition-colors"
+                        >
+                            <MessageCircle className="h-4 w-4" aria-hidden />
+                            {dict.footer.whatsapp}
+                        </a>
+                        <a
+                            href={`mailto:${email}`}
+                            className="inline-flex items-center gap-2 break-all text-sm text-zinc-600 hover:text-zinc-950 transition-colors"
+                        >
+                            <Mail className="h-4 w-4 shrink-0" aria-hidden />
+                            {email}
+                        </a>
+                        <p className="mt-2 text-[10px] text-zinc-500 uppercase tracking-widest leading-relaxed">
                             {dict.footer.newsletter}
                         </p>
                     </div>

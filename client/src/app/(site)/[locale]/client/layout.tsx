@@ -201,7 +201,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-1 border-t border-zinc-100 px-4 pb-2 pt-1.5 md:hidden">
+                    <div className="flex flex-wrap items-center gap-x-1 gap-y-1.5 border-t border-zinc-100 px-4 pb-2 pt-1.5 md:hidden">
                         {nav.map((item) => {
                             const active = pathname === item.href;
                             const Icon = item.icon;
@@ -223,7 +223,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                         <LanguageSwitcher className="sm:hidden" />
                         <Link
                             href={orderPath}
-                            className="ml-auto flex items-center gap-1.5 whitespace-nowrap rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 sm:ml-0"
+                            className="ml-auto flex items-center gap-1.5 whitespace-nowrap rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900"
                         >
                             <Plus className="h-3.5 w-3.5" />
                             <span className="sm:hidden">{dict.common.newProject.split(' ')[0]}</span>

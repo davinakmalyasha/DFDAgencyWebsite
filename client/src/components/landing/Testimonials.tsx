@@ -12,9 +12,9 @@ interface ProjectDesc {
     title: string;
     slug: string;
     clientName: string;
-    thumbnailUrl: string;
-    testimonialQuote: string | null;
-    testimonialAuthor: string | null;
+    thumbnailUrl?: string | null;
+    testimonialQuote?: string | null;
+    testimonialAuthor?: string | null;
 }
 
 export function Testimonials({ projects }: { projects: ProjectDesc[] }) {
@@ -151,7 +151,7 @@ function TestimonialCard({ t, variants, locale, viewLabel }: { t: ProjectDesc; v
     );
 }
 
-function TestimonialImage({ src, alt }: { src: string | null; alt: string }) {
+function TestimonialImage({ src, alt }: { src?: string | null; alt: string }) {
     const [isError, setIsError] = useState(false);
 
     return (

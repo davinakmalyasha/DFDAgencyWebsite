@@ -143,13 +143,13 @@ export function Navbar() {
                         </Link>
                     ))}
                     <div className="pt-3 border-t border-zinc-200 space-y-3">
-                        <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
                                 {dict.language.label}
                             </span>
                             <LanguageSwitcher />
                         </div>
-                        <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                             {!user ? (
                                 <Link href={localePath(locale, '/client/login')} className="text-xs font-bold uppercase tracking-widest text-zinc-600">
                                     {dict.nav.signIn}
