@@ -369,7 +369,7 @@ export const en = {
             portalBody: 'Milestones, invoices, contracts and deliverables appear in your dashboard.',
             openDashboard: 'Open Dashboard',
             confirmPayment: 'Confirm payment on WhatsApp',
-            sessionNote: 'You stay signed in for 30 days on this device',
+            sessionNote: 'You stay signed in for up to 7 days on this device',
             whatsappMessage: 'Hi DFD, I just placed order {id} and I am ready to confirm payment.',
         },
     },
@@ -386,7 +386,7 @@ export const en = {
         featureApprovalsBody: 'Review new work and approve it or request a revision instantly.',
         featureFilesTitle: 'Documents in reach',
         featureFilesBody: 'Invoices, contracts, and final assets are always available.',
-        tagSession: '30-day secure session',
+        tagSession: '7-day secure session',
         tagCookies: 'First-party cookies',
         tagSignIn: 'Email + Google sign-in',
         backWebsite: 'Back to website',
@@ -423,7 +423,7 @@ export const en = {
         privacy: 'Privacy Policy',
         orContinue: 'or continue with',
         sessionNote:
-            'You stay signed in for 30 days on this device. We renew the session while you are active.',
+            'You stay signed in for up to 7 days on this device. We renew the session while you are active.',
         verifyTitle: 'Check your inbox.',
         verifySentPrefix: 'We sent a 6-digit code to',
         verifySentSuffix: 'Enter it below to continue.',
@@ -472,7 +472,7 @@ export const en = {
             signOutFailed: 'Failed to sign out',
         },
         footer: {
-            secureSession: 'Secure session · 30 days',
+            secureSession: 'Secure session · up to 7 days',
             needHelp: 'Need help?',
         },
         dashboard: {
@@ -621,7 +621,7 @@ export const en = {
             eyebrow: 'Account',
             title: 'Profile & security',
             description:
-                'Your account details and sign-in settings. Your session stays active for 30 days and renews while you are using the portal.',
+                'Your account details and sign-in settings. Your session stays active for up to 7 days and renews while you are using the portal.',
             clientAccount: 'Client account',
             username: 'Username',
             email: 'Email',
@@ -629,7 +629,7 @@ export const en = {
             client: 'Client',
             sessionActive: 'Session active.',
             sessionActiveDescription:
-                'You stay signed in for 30 days, and the session renews while you are active.',
+                'You stay signed in for up to 7 days, and the session renews while you are active.',
             signOutDevice: 'Sign out of this device',
             changeDetailsTitle: 'Need to change your details?',
             changeDetailsDescription:

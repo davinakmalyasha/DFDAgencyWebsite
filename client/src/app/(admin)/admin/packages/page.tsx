@@ -26,7 +26,7 @@ export default function PackagesPage() {
     const fetchPackages = async () => {
         try {
             setLoading(true);
-            const res = await api.get('/packages?limit=100');
+            const res = await api.get('/packages?limit=100&includeInactive=true');
             if (res.data.success) {
                 setPackages(res.data.data);
             }
@@ -111,16 +111,9 @@ export default function PackagesPage() {
                                     </TableCell>
                                     <TableCell className="font-mono">Rp {pkg.price.toLocaleString('id-ID')}</TableCell>
                                     <TableCell>
-                                        <div className="flex gap-2">
-                                            <span className={`px-2 py-1 text-[10px] font-bold uppercase border border-foreground ${pkg.isActive ? 'bg-green-100' : 'bg-red-100'}`}>
-                                                {pkg.isActive ? 'Active' : 'Inactive'}
-                                            </span>
-                                            {pkg.isPopular && (
-                                                <span className="px-2 py-1 text-[10px] font-bold uppercase border border-white text-white bg-black">
-                                                    Popular
-                                                </span>
-                                            )}
-                                        </div>
+                                        <span className={`px-2 py-1 text-[10px] font-bold uppercase border border-foreground ${pkg.isActive ? 'bg-green-100' : 'bg-red-100'}`}>
+                                            {pkg.isActive ? 'Active' : 'Inactive'}
+                                        </span>
                                     </TableCell>
                                     <TableCell className="text-right">
                                         <div className="flex justify-end gap-2">

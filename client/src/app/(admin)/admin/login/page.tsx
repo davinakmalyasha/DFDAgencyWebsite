@@ -7,23 +7,22 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { loginSchema, otpSchema } from '@/lib/validations';
 import api from '@/lib/axios';
+import {
+    buildLoginVerifyPayload,
+    readLoginOtpChallenge,
+    type LoginOtpChallenge,
+} from '@/lib/auth-contract';
+import { resolveAuthenticatedDestination } from '@/lib/access';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 type OtpFormValues = z.infer<typeof otpSchema>;
-
-function safeNext(raw: string | null): string | null {
-    if (!raw) return null;
-    const value = raw.trim();
-    if (!value.startsWith('/admin') || value.startsWith('//')) return null;
-    return value;
-}
 
 function AdminFallback() {
     return (
@@ -35,10 +34,9 @@ function AdminFallback() {
 
 function AdminLoginContent() {
     const searchParams = useSearchParams();
-    const next = safeNext(searchParams.get('next'));
+    const next = searchParams.get('next');
     const [isLoading, setIsLoading] = useState(false);
-    const [otpUserId, setOtpUserId] = useState<number | null>(null);
-    const [otpEmail, setOtpEmail] = useState('');
+    const [otp, setOtp] = useState<LoginOtpChallenge | null>(null);
 
     const form = useForm<LoginFormValues>({
         resolver: zodResolver(loginSchema),
@@ -55,7 +53,7 @@ function AdminLoginContent() {
 
     function finish(role: string) {
         window.location.assign(
-            role === 'CLIENT' ? '/client/dashboard' : next || '/admin/dashboard'
+            resolveAuthenticatedDestination(role, next, '/client/dashboard')
         );
     }
 
@@ -65,9 +63,16 @@ function AdminLoginContent() {
             const response = await api.post('/auth/login', data);
 
             if (response.data.success) {
-                if (response.data.data?.otpRequired) {
-                    setOtpUserId(response.data.data.userId);
-                    setOtpEmail(response.data.data.email || '');
+                if (response.data.data?.otpRequired || response.data.data?.otpToken) {
+                    const challenge = readLoginOtpChallenge(response.data.data);
+                    if (!challenge) {
+                        toast.error('Verification Failed', {
+                            description: 'The server did not return a valid verification challenge.',
+                        });
+                        return;
+                    }
+                    otpForm.reset();
+                    setOtp(challenge);
                     toast.success('Verification code sent to your email');
                 } else {
                     finish(response.data.data.user.role);
@@ -83,17 +88,22 @@ function AdminLoginContent() {
     }
 
     async function onVerify(data: OtpFormValues) {
-        if (!otpUserId) return;
+        if (!otp) return;
+        const payload = buildLoginVerifyPayload(otp, data.code);
+        if (!payload) return;
+
         setIsLoading(true);
+        otpForm.clearErrors('code');
         try {
-            const response = await api.post('/auth/login/verify', { userId: otpUserId, code: data.code });
+            const response = await api.post('/auth/login/verify', payload);
             if (response.data.success) {
                 finish(response.data.data.user.role);
             }
         } catch (error) {
-            toast.error('Verification Failed', {
-                description: (error as { response?: { data?: { message?: string } } }).response?.data?.message || 'Invalid or expired code',
-            });
+            const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message
+                || 'Invalid or expired code';
+            otpForm.setError('code', { type: 'server', message });
+            otpForm.setFocus('code');
         } finally {
             setIsLoading(false);
         }
@@ -109,22 +119,37 @@ function AdminLoginContent() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    {otpUserId ? (
+                    {otp ? (
                         <Form {...otpForm}>
-                            <form onSubmit={otpForm.handleSubmit(onVerify)} className="space-y-4">
-                                <p className="text-sm text-muted-foreground">Enter the 6-digit code sent to <span className="font-bold">{otpEmail}</span></p>
+                            <form
+                                onSubmit={otpForm.handleSubmit(onVerify)}
+                                className="space-y-4"
+                                aria-labelledby="admin-otp-title"
+                                noValidate
+                            >
+                                <h2 id="admin-otp-title" className="text-sm text-muted-foreground">
+                                    Enter the 6-digit code sent to <span className="font-bold">{otp.email}</span>
+                                </h2>
                                 <FormField
                                     control={otpForm.control}
                                     name="code"
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel className="font-bold">Verification code</FormLabel>
+                                            <FormDescription>Enter the 6-digit code from your email.</FormDescription>
                                             <FormControl>
                                                 <Input
+                                                    type="text"
                                                     placeholder="123456"
                                                     inputMode="numeric"
-                                                    maxLength={6}
                                                     autoComplete="one-time-code"
+                                                    autoCorrect="off"
+                                                    autoCapitalize="none"
+                                                    spellCheck={false}
+                                                    enterKeyHint="done"
+                                                    required
+                                                    pattern="[0-9]{6}"
+                                                    maxLength={6}
                                                     className="border-foreground focus-visible:ring-foreground rounded-none text-center text-2xl tracking-[0.5em]"
                                                     {...field}
                                                 />
@@ -133,6 +158,9 @@ function AdminLoginContent() {
                                         </FormItem>
                                     )}
                                 />
+                                <p aria-live="polite" aria-atomic="true" className="sr-only">
+                                    {otpForm.formState.errors.code?.message || ''}
+                                </p>
                                 <Button
                                     type="submit"
                                     className="w-full rounded-none font-bold tracking-widest uppercase transition-all hover:bg-white hover:text-black border-2 border-transparent hover:border-black active:translate-y-1 active:shadow-none shadow-[4px_4px_0px_0px_rgba(0,0,0,0.5)]"
@@ -140,7 +168,7 @@ function AdminLoginContent() {
                                 >
                                     {isLoading ? 'Verifying...' : 'Verify'}
                                 </Button>
-                                <Button type="button" variant="ghost" className="w-full rounded-none text-xs" onClick={() => { setOtpUserId(null); otpForm.reset(); }}>Back to sign in</Button>
+                                <Button type="button" variant="ghost" className="w-full rounded-none text-xs" onClick={() => { setOtp(null); otpForm.reset(); }}>Back to sign in</Button>
                             </form>
                         </Form>
                     ) : (
@@ -191,7 +219,7 @@ function AdminLoginContent() {
                                     {isLoading ? 'Authenticating...' : 'Engage'}
                                 </Button>
                                 <p className="text-[10px] text-center text-muted-foreground">
-                                    Staff only. Password + email code. Sessions last 30 days.
+                                    Staff only. Password + email code. Sessions last up to 7 days.
                                 </p>
                             </form>
                         </Form>

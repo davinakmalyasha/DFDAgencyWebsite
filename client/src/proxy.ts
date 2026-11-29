@@ -10,6 +10,13 @@ import {
     localizeNextPath,
     type Locale,
 } from '@/i18n/config';
+import {
+    canAccessAdminRoute,
+    getAdminHomeRoute,
+    isAdminRole,
+    resolveAdminDestination,
+    resolveAuthenticatedDestination,
+} from '@/lib/access';
 
 const PUBLIC_FILE = /\.(?:ico|png|jpg|jpeg|gif|svg|webp|txt|xml|json|woff2?|ttf|otf|map)$/i;
 
@@ -53,10 +60,11 @@ function handleLocalized(request: NextRequest, locale: Locale) {
 
     if (isLogin && token) {
         const next = localizeNextPath(request.nextUrl.searchParams.get('next'), locale);
-        const destination =
-            claims?.role === 'SUPERADMIN' || claims?.role === 'EDITOR'
-                ? '/admin/dashboard'
-                : next || `/${locale}/client/dashboard`;
+        const destination = resolveAuthenticatedDestination(
+            claims?.role,
+            next,
+            `/${locale}/client/dashboard`
+        );
         return redirect(request, destination, locale);
     }
 
@@ -77,6 +85,7 @@ function handleLocalized(request: NextRequest, locale: Locale) {
 function handleAdmin(request: NextRequest) {
     const { pathname, search } = request.nextUrl;
     const isLogin = pathname === '/admin/login';
+    const isAdminIndex = pathname === '/admin' || pathname === '/admin/';
     const token = validToken(request);
     const claims = token ? decodeClaims(token) : null;
     const locale = cookieLocale(request);
@@ -88,15 +97,26 @@ function handleAdmin(request: NextRequest) {
     }
 
     if (token && isLogin) {
-        if (claims?.role === 'CLIENT') {
+        if (!isAdminRole(claims?.role)) {
             return NextResponse.redirect(new URL(`/${locale}/client/dashboard`, request.url));
         }
-        const next = safeAdminNext(request.nextUrl.searchParams.get('next'));
-        return NextResponse.redirect(new URL(next || '/admin/dashboard', request.url));
+        const destination = resolveAdminDestination(
+            claims?.role,
+            request.nextUrl.searchParams.get('next')
+        );
+        return NextResponse.redirect(new URL(destination, request.url));
     }
 
-    if (token && claims?.role === 'CLIENT' && !isLogin) {
+    if (token && !isAdminRole(claims?.role)) {
         return NextResponse.redirect(new URL(`/${locale}/client/dashboard`, request.url));
+    }
+
+    if (token && isAdminIndex) {
+        return NextResponse.redirect(new URL(getAdminHomeRoute(claims?.role), request.url));
+    }
+
+    if (token && !canAccessAdminRoute(claims?.role, pathname)) {
+        return NextResponse.redirect(new URL(getAdminHomeRoute(claims?.role), request.url));
     }
 
     const response = NextResponse.next();
@@ -144,13 +164,6 @@ function validToken(request: NextRequest): string | undefined {
     const raw = request.cookies.get('token')?.value;
     if (!raw || isExpired(raw)) return undefined;
     return raw;
-}
-
-function safeAdminNext(raw: string | null): string | null {
-    if (!raw) return null;
-    const value = raw.trim();
-    if (!value.startsWith('/') || value.startsWith('//')) return null;
-    return value;
 }
 
 function isExpired(token: string): boolean {

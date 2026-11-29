@@ -31,10 +31,8 @@ export const PackageSchema = z.object({
     name: z.string().min(1, "Name is required"),
     slug: z.string().min(1, "Slug is required"),
     price: z.number().nonnegative("Price must be 0 or greater"),
-    originalPrice: z.number().nullable().optional(),
-    description: z.string().nullable().optional(),
+    discountPrice: z.number().nonnegative("Discount price must be 0 or greater").nullable().optional(),
     features: z.array(z.string()).min(1, "At least one feature is required"),
-    isPopular: z.boolean(),
     isActive: z.boolean(),
 });
 
@@ -62,9 +60,8 @@ export const ArticleSchema = z.object({
     title: z.string().min(1, "Title is required"),
     slug: z.string().min(1, "Slug is required"),
     content: z.string().min(1, "Content is required"),
-    description: z.string().optional().nullable(),
-    imageUrl: z.string().url("Must be a valid URL").optional().nullable().or(z.literal('')),
-    authorName: z.string().optional().nullable(),
+    seoDescription: z.string().optional().nullable(),
+    thumbnailUrl: z.string().url("Must be a valid URL").optional().nullable().or(z.literal('')),
     isPublished: z.boolean().default(false),
     publishedAt: z.string().optional().nullable(),
 });

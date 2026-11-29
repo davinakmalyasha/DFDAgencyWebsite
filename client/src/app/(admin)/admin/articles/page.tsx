@@ -17,9 +17,9 @@ type Article = {
     slug: string;
     content: string;
     isPublished: boolean;
-    authorName?: string;
+    authorId?: number | null;
     publishedAt?: string;
-    imageUrl?: string;
+    thumbnailUrl?: string | null;
     createdAt: string;
 };
 
@@ -33,7 +33,7 @@ export default function ArticlesPage() {
     const fetchArticles = async () => {
         try {
             setLoading(true);
-            const res = await api.get('/articles?limit=50');
+            const res = await api.get('/articles?limit=50&includeUnpublished=true');
             if (res.data.success) {
                 setArticles(res.data.data);
             }
@@ -111,8 +111,8 @@ export default function ArticlesPage() {
                                 <TableRow key={item.id} className="border-b-2 border-foreground/10 hover:bg-muted/30 transition-none">
                                     <TableCell>
                                         <div className="w-12 h-12 bg-muted/50 border-2 border-foreground overflow-hidden flex items-center justify-center">
-                                            {item.imageUrl ? (
-                                                <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+                                            {item.thumbnailUrl ? (
+                                                <img src={item.thumbnailUrl} alt={item.title} className="w-full h-full object-cover" />
                                             ) : (
                                                 <span className="text-[10px] font-bold">N/A</span>
                                             )}
@@ -124,7 +124,7 @@ export default function ArticlesPage() {
                                     </TableCell>
                                     <TableCell>
                                         <span className="px-2 py-1 text-[10px] font-bold uppercase border-2 border-foreground bg-muted/10">
-                                            {item.authorName || 'Agency Editor'}
+                                            {item.authorId ? `Staff #${item.authorId}` : 'Agency Editor'}
                                         </span>
                                     </TableCell>
                                     <TableCell className="font-mono text-xs">

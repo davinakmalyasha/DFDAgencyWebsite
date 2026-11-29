@@ -25,10 +25,10 @@ export default function AdminNotFound() {
             </motion.div>
 
             <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/admin/dashboard">
+                <Link href="/admin">
                     <Button className="h-12 px-8 rounded-none border-2 border-zinc-950 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all bg-zinc-950 text-white font-bold uppercase tracking-widest text-xs">
                         <LayoutDashboard className="w-4 h-4 mr-2" />
-                        Command Center
+                        Admin Home
                     </Button>
                 </Link>
                 <Button 

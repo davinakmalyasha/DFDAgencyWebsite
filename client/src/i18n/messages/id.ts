@@ -376,7 +376,7 @@ export const id: Dictionary = {
             portalBody: 'Milestone, faktur, kontrak, dan hasil kerja muncul di dasbor Anda.',
             openDashboard: 'Buka Dasbor',
             confirmPayment: 'Konfirmasi pembayaran di WhatsApp',
-            sessionNote: 'Anda tetap masuk selama 30 hari di perangkat ini',
+            sessionNote: 'Anda tetap masuk hingga 7 hari di perangkat ini',
             whatsappMessage: 'Halo DFD, saya baru saja membuat pesanan {id} dan siap mengonfirmasi pembayaran.',
         },
     },
@@ -393,7 +393,7 @@ export const id: Dictionary = {
         featureApprovalsBody: 'Tinjau pekerjaan baru dan setujui atau minta revisi seketika.',
         featureFilesTitle: 'Dokumen dalam genggaman',
         featureFilesBody: 'Faktur, kontrak, dan aset final selalu tersedia.',
-        tagSession: 'Sesi aman 30 hari',
+        tagSession: 'Sesi aman hingga 7 hari',
         tagCookies: 'Cookie first-party',
         tagSignIn: 'Email + Google',
         backWebsite: 'Kembali ke website',
@@ -430,7 +430,7 @@ export const id: Dictionary = {
         privacy: 'Kebijakan Privasi',
         orContinue: 'atau lanjutkan dengan',
         sessionNote:
-            'Anda tetap masuk selama 30 hari di perangkat ini. Sesi diperbarui selama Anda aktif.',
+            'Anda tetap masuk hingga 7 hari di perangkat ini. Sesi diperbarui selama Anda aktif.',
         verifyTitle: 'Periksa kotak masuk Anda.',
         verifySentPrefix: 'Kami mengirim kode 6 digit ke',
         verifySentSuffix: 'Masukkan kode di bawah untuk melanjutkan.',
@@ -479,7 +479,7 @@ export const id: Dictionary = {
             signOutFailed: 'Gagal keluar',
         },
         footer: {
-            secureSession: 'Sesi aman · 30 hari',
+            secureSession: 'Sesi aman · hingga 7 hari',
             needHelp: 'Butuh bantuan?',
         },
         dashboard: {
@@ -629,7 +629,7 @@ export const id: Dictionary = {
             eyebrow: 'Akun',
             title: 'Profil & keamanan',
             description:
-                'Detail akun dan pengaturan masuk Anda. Sesi tetap aktif selama 30 hari dan diperbarui saat Anda menggunakan portal.',
+                'Detail akun dan pengaturan masuk Anda. Sesi tetap aktif hingga 7 hari dan diperbarui saat Anda menggunakan portal.',
             clientAccount: 'Akun klien',
             username: 'Username',
             email: 'Email',
@@ -637,7 +637,7 @@ export const id: Dictionary = {
             client: 'Klien',
             sessionActive: 'Sesi aktif.',
             sessionActiveDescription:
-                'Anda tetap masuk selama 30 hari, dan sesi diperbarui saat Anda aktif.',
+                'Anda tetap masuk hingga 7 hari, dan sesi diperbarui saat Anda aktif.',
             signOutDevice: 'Keluar dari perangkat ini',
             changeDetailsTitle: 'Perlu mengubah detail Anda?',
             changeDetailsDescription:

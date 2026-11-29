@@ -6,6 +6,7 @@ import {
     localizeNextPath,
     type Locale,
 } from '@/i18n/config';
+import { resolveAuthenticatedDestination } from '@/lib/access';
 
 /**
  * Locale-aware entry point for "Get Started / Start a Project".
@@ -25,7 +26,11 @@ export async function GET(
     const claims = token && !isExpired(token) ? decodeClaims(token) : null;
 
     if (claims) {
-        const destination = next || (claims.role === 'CLIENT' ? localePath(locale, '/client/dashboard') : '/admin/dashboard');
+        const destination = resolveAuthenticatedDestination(
+            claims.role,
+            next,
+            localePath(locale, '/client/dashboard')
+        );
         return redirect(request, destination);
     }
 

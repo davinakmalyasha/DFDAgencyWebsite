@@ -7,10 +7,14 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
 import { AuthGate } from "@/components/auth/AuthGate";
+import { useSession } from "@/components/providers/SessionProvider";
+import { canAccessAdminRoute } from "@/lib/access";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
+    const { user } = useSession();
     const isLoginPage = pathname === '/admin/login';
+    const canUseCopilot = canAccessAdminRoute(user?.role, '/admin/dashboard');
 
     if (isLoginPage) {
         return <>{children}</>;
@@ -43,7 +47,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                         <span className="hidden md:inline font-mono text-[10px] lg:text-xs uppercase font-bold tracking-widest text-foreground/50">
                             Secure Connection Established
                         </span>
-                        <CopilotDrawer />
+                        {canUseCopilot && <CopilotDrawer />}
                     </div>
                 </div>
                 <div className="p-4 lg:p-8 flex-1">

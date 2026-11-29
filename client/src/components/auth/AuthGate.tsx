@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useSession } from '@/components/providers/SessionProvider';
+import { canAccessAdminRoute, getAuthenticatedHomeRoute } from '@/lib/access';
 
 interface AuthGateProps {
     children: React.ReactNode;
@@ -20,6 +21,9 @@ export function AuthGate({ children, loginPath, adminOnly = false }: AuthGatePro
     const { user, loading } = useSession();
     const router = useRouter();
     const pathname = usePathname();
+    const unauthorized = Boolean(
+        user && adminOnly && !canAccessAdminRoute(user.role, pathname)
+    );
 
     useEffect(() => {
         if (loading) return;
@@ -29,10 +33,10 @@ export function AuthGate({ children, loginPath, adminOnly = false }: AuthGatePro
             router.replace(`${loginPath}?next=${next}`);
             return;
         }
-        if (adminOnly && user.role === 'CLIENT') {
-            router.replace('/client/dashboard');
+        if (unauthorized) {
+            router.replace(getAuthenticatedHomeRoute(user.role, '/client/dashboard'));
         }
-    }, [loading, user, adminOnly, loginPath, pathname, router]);
+    }, [loading, user, unauthorized, loginPath, pathname, router]);
 
     if (loading) {
         return (
@@ -41,7 +45,7 @@ export function AuthGate({ children, loginPath, adminOnly = false }: AuthGatePro
             </div>
         );
     }
-    if (!user || (adminOnly && user.role === 'CLIENT')) return null;
+    if (!user || unauthorized) return null;
 
     return <>{children}</>;
 }

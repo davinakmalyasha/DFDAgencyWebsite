@@ -9,12 +9,15 @@ import { useSession } from "@/components/providers/SessionProvider";
 import { useDictionary, useLocale } from "@/i18n/provider";
 import { localePath } from "@/i18n/config";
 import { SITE_URL } from "@/lib/site";
+import { getAuthenticatedHomeRoute } from "@/lib/access";
 
 export function HeroSection() {
     const { user } = useSession();
     const locale = useLocale();
     const dict = useDictionary();
-    const dashboard = user?.role === "SUPERADMIN" || user?.role === "EDITOR" ? "/admin/dashboard" : localePath(locale, "/client/dashboard");
+    const dashboard = user
+        ? getAuthenticatedHomeRoute(user.role, localePath(locale, "/client/dashboard"))
+        : localePath(locale, "/client/dashboard");
     const sectionRef = useRef<HTMLElement>(null);
     const { scrollYProgress } = useScroll({
         target: sectionRef,

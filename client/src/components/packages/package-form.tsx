@@ -27,10 +27,8 @@ export function PackageForm({
             name: '',
             slug: '',
             price: 0,
-            originalPrice: undefined,
-            description: '',
+            discountPrice: undefined,
             features: [''], // Start with one empty feature
-            isPopular: false,
             isActive: true,
         },
     });
@@ -47,7 +45,7 @@ export function PackageForm({
 
         try {
             if (initialData?.id) {
-                await api.put(`/packages/${initialData.id}`, pData);
+                await api.patch(`/packages/${initialData.id}`, pData);
                 toast.success('Package Updated Successfully');
             } else {
                 await api.post('/packages', pData);
@@ -110,10 +108,10 @@ export function PackageForm({
                     />
                     <FormField
                         control={form.control}
-                        name="originalPrice"
+                        name="discountPrice"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel className="font-bold uppercase tracking-wider text-xs">Original Price (IDR)</FormLabel>
+                                <FormLabel className="font-bold uppercase tracking-wider text-xs">Discount Price (IDR)</FormLabel>
                                 <FormControl>
                                     <Input type="number" placeholder="Optional" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} value={field.value || ''} onChange={e => field.onChange(e.target.value ? Number(e.target.value) : undefined)} />
                                 </FormControl>
@@ -122,20 +120,6 @@ export function PackageForm({
                         )}
                     />
                 </div>
-
-                <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel className="font-bold uppercase tracking-wider text-xs">Description</FormLabel>
-                            <FormControl>
-                                <Input placeholder="Brief description visible on cards" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} value={field.value || ''} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
 
                 <div className="space-y-2">
                     <label className="font-bold uppercase tracking-wider text-xs">Features List</label>
@@ -169,28 +153,7 @@ export function PackageForm({
                     </Button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 pt-4 border-t-2 border-foreground/10">
-                    <FormField
-                        control={form.control}
-                        name="isPopular"
-                        render={({ field }) => (
-                            <FormItem className="flex flex-row items-start space-x-3 space-y-0 p-4 border-2 border-foreground bg-muted/20">
-                                <FormControl>
-                                    <Checkbox
-                                        checked={field.value}
-                                        onCheckedChange={field.onChange}
-                                        className="rounded-none border-foreground data-[state=checked]:bg-foreground"
-                                    />
-                                </FormControl>
-                                <div className="space-y-1 leading-none">
-                                    <FormLabel className="font-bold uppercase tracking-wider text-xs cursor-pointer">
-                                        Highlight as Popular
-                                    </FormLabel>
-                                </div>
-                            </FormItem>
-                        )}
-                    />
-
+                <div className="pt-4 border-t-2 border-foreground/10">
                     <FormField
                         control={form.control}
                         name="isActive"

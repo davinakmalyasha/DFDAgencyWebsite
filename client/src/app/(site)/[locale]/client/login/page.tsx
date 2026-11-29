@@ -6,9 +6,19 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import api from '@/lib/axios';
+import {
+    buildLoginVerifyPayload,
+    buildSignupResendPayload,
+    buildSignupVerifyPayload,
+    readLoginOtpChallenge,
+    readSignupOtpChallenge,
+    type LoginOtpChallenge,
+    type SignupOtpChallenge,
+} from '@/lib/auth-contract';
+import { resolveAuthenticatedDestination } from '@/lib/access';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { useDictionary, useLocale } from '@/i18n/provider';
 import { localePath, localizeNextPath } from '@/i18n/config';
@@ -31,7 +41,9 @@ import { cn } from '@/lib/utils';
 type LoginValues = { identity: string; password: string };
 type RegisterValues = { name: string; email: string; password: string; confirmPassword: string };
 type OtpValues = { code: string };
-type OtpStep = { kind: 'login' | 'signup'; id: number; email: string };
+type OtpStep =
+    | { kind: 'login'; challenge: LoginOtpChallenge }
+    | { kind: 'signup'; challenge: SignupOtpChallenge };
 
 type ApiFailure = {
     response?: {
@@ -65,11 +77,6 @@ declare global {
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
 const WHATSAPP = 'https://wa.me/62895324350359?text=Hi%20DFD%2C%20I%20need%20help%20with%20my%20client%20account';
-
-function destinationFor(role: string, next: string | null) {
-    if (role === 'SUPERADMIN' || role === 'EDITOR') return '/admin/dashboard';
-    return next || '/client/dashboard';
-}
 
 function LoginFallback() {
     return (
@@ -143,7 +150,7 @@ function LoginContent() {
 
     const finish = useCallback((role: string) => {
         const fallback = localePath(locale, '/client/dashboard');
-        const destination = destinationFor(role, next || fallback);
+        const destination = resolveAuthenticatedDestination(role, next, fallback);
         window.location.assign(destination);
     }, [locale, next]);
 
@@ -228,8 +235,14 @@ function LoginContent() {
         try {
             const r = await api.post('/auth/login', data);
             if (r.data.success) {
-                if (r.data.data?.otpRequired) {
-                    setOtp({ kind: 'login', id: r.data.data.userId, email: r.data.data.email || '' });
+                if (r.data.data?.otpRequired || r.data.data?.otpToken) {
+                    const challenge = readLoginOtpChallenge(r.data.data);
+                    if (!challenge) {
+                        toast.error(t.errors.verification, { description: t.errors.tryAgain });
+                        return;
+                    }
+                    otpForm.reset();
+                    setOtp({ kind: 'login', challenge });
                     setMode('signin');
                     toast.success(t.codeSentToast);
                 } else {
@@ -252,7 +265,13 @@ function LoginContent() {
                 password: data.password,
             });
             if (r.data.success) {
-                setOtp({ kind: 'signup', id: r.data.data.signupId, email: r.data.data.email || '' });
+                const challenge = readSignupOtpChallenge(r.data.data);
+                if (!challenge) {
+                    toast.error(t.errors.register, { description: t.errors.tryAgain });
+                    return;
+                }
+                otpForm.reset();
+                setOtp({ kind: 'signup', challenge });
                 setResendIn(30);
                 toast.success(t.codeSentToast);
             }
@@ -273,19 +292,25 @@ function LoginContent() {
 
     async function onVerify(data: OtpValues) {
         if (!otp) return;
+        const path = otp.kind === 'login' ? '/auth/login/verify' : '/auth/register/verify';
+        const payload = otp.kind === 'login'
+            ? buildLoginVerifyPayload(otp.challenge, data.code)
+            : buildSignupVerifyPayload(otp.challenge, data.code);
+        if (!payload) return;
+
         setLoading(true);
+        otpForm.clearErrors('code');
         try {
-            const path = otp.kind === 'login' ? '/auth/login/verify' : '/auth/register/verify';
-            const body = otp.kind === 'login'
-                ? { userId: otp.id, code: data.code }
-                : { signupId: otp.id, code: data.code };
-            const r = await api.post(path, body);
+            const r = await api.post(path, payload);
             if (r.data.success) {
                 toast.success(otp.kind === 'login' ? t.signedInToast : t.accountCreatedToast);
                 finish(r.data.data.user.role);
             }
-        } catch {
-            toast.error(t.errors.verification);
+        } catch (error) {
+            const failure = error as ApiFailure;
+            const message = failure.response?.data?.message || t.errors.verification;
+            otpForm.setError('code', { type: 'server', message });
+            otpForm.setFocus('code');
         } finally {
             setLoading(false);
         }
@@ -293,8 +318,11 @@ function LoginContent() {
 
     async function resendSignup() {
         if (!otp || otp.kind !== 'signup' || resendIn > 0) return;
+        const payload = buildSignupResendPayload(otp.challenge);
+        if (!payload) return;
+
         try {
-            await api.post('/auth/register/resend', { signupId: otp.id });
+            await api.post('/auth/register/resend', payload);
             setResendIn(30);
             toast.success(t.newCodeToast);
         } catch {
@@ -437,24 +465,37 @@ function LoginContent() {
                                 <span className="grid h-12 w-12 place-items-center rounded-2xl bg-zinc-950 text-white">
                                     <Sparkles className="h-5 w-5" />
                                 </span>
-                                <h1 className="mt-5 text-3xl font-black tracking-tighter">{t.verifyTitle}</h1>
+                                <h1 id="client-otp-title" className="mt-5 text-3xl font-black tracking-tighter">{t.verifyTitle}</h1>
                                 <p className="mt-2 text-sm leading-relaxed text-zinc-500">
                                     {t.verifySentPrefix}{' '}
-                                    <span className="font-semibold text-zinc-800">{otp.email}</span>.{' '}
+                                    <span className="font-semibold text-zinc-800">{otp.challenge.email}</span>.{' '}
                                     {t.verifySentSuffix}
                                 </p>
 
                                 <Form {...otpForm}>
-                                    <form onSubmit={otpForm.handleSubmit(onVerify)} className="mt-7 space-y-4">
+                                    <form
+                                        onSubmit={otpForm.handleSubmit(onVerify)}
+                                        className="mt-7 space-y-4"
+                                        aria-labelledby="client-otp-title"
+                                        noValidate
+                                    >
                                         <FormField control={otpForm.control} name="code" render={({ field }) => (
                                             <FormItem>
                                                 <FieldLabel>{t.verificationCode}</FieldLabel>
+                                                <FormDescription>{v.otp}</FormDescription>
                                                 <FormControl>
                                                     <Input
+                                                        type="text"
                                                         placeholder="000000"
                                                         inputMode="numeric"
-                                                        maxLength={6}
                                                         autoComplete="one-time-code"
+                                                        autoCorrect="off"
+                                                        autoCapitalize="none"
+                                                        spellCheck={false}
+                                                        enterKeyHint="done"
+                                                        required
+                                                        pattern="[0-9]{6}"
+                                                        maxLength={6}
                                                         className="h-14 rounded-2xl border-zinc-200 bg-white text-center text-2xl font-bold tracking-[0.45em] shadow-none focus-visible:ring-zinc-950/20"
                                                         {...field}
                                                     />
@@ -462,6 +503,9 @@ function LoginContent() {
                                                 <FormMessage />
                                             </FormItem>
                                         )} />
+                                        <p aria-live="polite" aria-atomic="true" className="sr-only">
+                                            {otpForm.formState.errors.code?.message || ''}
+                                        </p>
                                         <Button type="submit" disabled={loading} className={primaryButtonClass}>
                                             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                                             {loading ? t.verifying : t.verify}

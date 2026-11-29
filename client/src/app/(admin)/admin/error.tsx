@@ -63,7 +63,7 @@ export default function AdminError({
                         asChild
                         className="h-12 px-8 rounded-none border-2 border-zinc-950 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold uppercase tracking-widest text-xs flex-1"
                     >
-                        <a href="/admin/dashboard">
+                        <a href="/admin">
                             <Home className="w-4 h-4 mr-2" />
                             Return to Base
                         </a>

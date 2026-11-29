@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import api from "@/lib/axios";
 import { toast } from "sonner";
+import { useSession } from "@/components/providers/SessionProvider";
+import { filterAdminNavigation } from "@/lib/access";
 
 const navigation = [
     { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
@@ -24,6 +26,8 @@ const navigation = [
 
 export function AppSidebar({ className }: { className?: string }) {
     const pathname = usePathname();
+    const { user } = useSession();
+    const visibleNavigation = filterAdminNavigation(user?.role, navigation);
 
     const handleLogout = async () => {
         try {
@@ -54,7 +58,7 @@ export function AppSidebar({ className }: { className?: string }) {
                     <p className="text-xs font-bold tracking-wider text-foreground/70 uppercase">Navigation</p>
                 </div>
                 <nav className="flex flex-col gap-1 px-2">
-                    {navigation.map((item) => {
+                    {visibleNavigation.map((item) => {
                         const isActive = pathname.startsWith(item.href);
                         return (
                             <Link

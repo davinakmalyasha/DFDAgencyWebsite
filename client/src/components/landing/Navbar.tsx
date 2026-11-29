@@ -11,6 +11,7 @@ import { useDictionary, useLocale } from "@/i18n/provider";
 import { localePath } from "@/i18n/config";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useSession } from "@/components/providers/SessionProvider";
+import { getAuthenticatedHomeRoute } from "@/lib/access";
 
 const LINKS = [
     { href: '#services', key: 'services' },
@@ -28,8 +29,8 @@ export function Navbar() {
     const locale = useLocale();
     const dict = useDictionary();
 
-    const dashboard = user?.role === "SUPERADMIN" || user?.role === "EDITOR"
-        ? "/admin/dashboard"
+    const dashboard = user
+        ? getAuthenticatedHomeRoute(user.role, localePath(locale, "/client/dashboard"))
         : localePath(locale, "/client/dashboard");
 
     useMotionValueEvent(scrollY, "change", (latest) => {

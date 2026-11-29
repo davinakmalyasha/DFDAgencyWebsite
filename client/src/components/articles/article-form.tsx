@@ -32,9 +32,8 @@ export function ArticleForm({
             title: '',
             slug: '',
             content: '',
-            description: '',
-            imageUrl: '',
-            authorName: '',
+            seoDescription: '',
+            thumbnailUrl: '',
             isPublished: false,
         },
     });
@@ -56,7 +55,7 @@ export function ArticleForm({
             if (res.data.success) {
                 const { title: aiTitle, description, content } = res.data.data;
                 if (aiTitle) form.setValue('title', aiTitle);
-                if (description) form.setValue('description', description);
+                if (description) form.setValue('seoDescription', description);
                 if (content) form.setValue('content', content);
                 toast.success('Magic Content generated! ✨');
             }
@@ -71,9 +70,8 @@ export function ArticleForm({
         setIsLoading(true);
         const payload = {
             ...data,
-            imageUrl: data.imageUrl || null,
-            description: data.description || null,
-            authorName: data.authorName || null
+            thumbnailUrl: data.thumbnailUrl || null,
+            seoDescription: data.seoDescription || null,
         };
 
         try {
@@ -99,7 +97,7 @@ export function ArticleForm({
             <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-6">
 
                 <FormField control={form.control as any}
-                    name="imageUrl"
+                    name="thumbnailUrl"
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel className="font-bold uppercase tracking-wider text-xs">Article Cover (Optional)</FormLabel>
@@ -144,35 +142,21 @@ export function ArticleForm({
                     )}
                 />
 
-                <div className="grid grid-cols-2 gap-4">
-                    <FormField control={form.control as any}
-                        name="slug"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel className="font-bold uppercase tracking-wider text-xs">URL Slug</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g. how-to-build-app" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField control={form.control as any}
-                        name="authorName"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel className="font-bold uppercase tracking-wider text-xs">Author Name</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="Anonymous if empty" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} value={field.value || ''} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                </div>
+                <FormField control={form.control as any}
+                    name="slug"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel className="font-bold uppercase tracking-wider text-xs">URL Slug</FormLabel>
+                            <FormControl>
+                                <Input placeholder="e.g. how-to-build-app" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
 
                 <FormField control={form.control as any}
-                    name="description"
+                    name="seoDescription"
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel className="font-bold uppercase tracking-wider text-xs">SEO Meta Description</FormLabel>
