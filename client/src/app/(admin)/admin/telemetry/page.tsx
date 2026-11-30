@@ -47,6 +47,19 @@ interface DayPoint {
     revenuePaid: number;
     audit: number;
     records?: number;
+    requests: number;
+    errors: number;
+}
+
+interface RequestSample {
+    at: string;
+    project: string;
+    method: string;
+    path: string;
+    status: number;
+    durationMs: number;
+    requestId?: string;
+    source: 'live' | 'stored';
 }
 
 interface DetailData {
@@ -114,6 +127,8 @@ export default function TelemetryPage() {
     const [searchAction, setSearchAction] = useState('');
     const [slo, setSlo] = useState<{ classes: SloClass[]; notes?: string[] } | null>(null);
     const [sloError, setSloError] = useState<string | null>(null);
+    const [samples, setSamples] = useState<RequestSample[]>([]);
+    const [loadingSamples, setLoadingSamples] = useState(false);
 
     const fetchOverview = useCallback(async () => {
         try {
@@ -169,6 +184,19 @@ export default function TelemetryPage() {
         }
     }, []);
 
+    const fetchSamples = useCallback(async (slug: string) => {
+        try {
+            setLoadingSamples(true);
+            const res = await api.get(`/telemetry/projects/${slug}/requests?limit=50`);
+            if (res.data.success) setSamples(res.data.data.samples);
+        } catch (err: unknown) {
+            const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Network error';
+            toast.error('Failed to load request log', { description: message });
+        } finally {
+            setLoadingSamples(false);
+        }
+    }, []);
+
     useEffect(() => {
         void (async () => {
             await fetchOverview();
@@ -177,11 +205,14 @@ export default function TelemetryPage() {
 
     useEffect(() => {
         void (async () => {
-            if (tab === 'project') await fetchDetail(selectedSlug, days);
+            if (tab === 'project') {
+                await fetchDetail(selectedSlug, days);
+                await fetchSamples(selectedSlug);
+            }
             if (tab === 'audit' && logs.length === 0) await fetchLogs();
             if (tab === 'slo' && !slo && !sloError) await fetchSlo();
         })();
-    }, [tab, selectedSlug, days, fetchDetail, fetchLogs, fetchSlo, logs.length, slo, sloError]);
+    }, [tab, selectedSlug, days, fetchDetail, fetchSamples, fetchLogs, fetchSlo, logs.length, slo, sloError]);
 
     const pickProject = (slug: string) => {
         setSelectedSlug(slug);
@@ -358,6 +389,70 @@ export default function TelemetryPage() {
                                     </CardContent>
                                 </Card>
                             </div>
+                            <Card className="rounded-none border-2 border-foreground shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+                                <CardHeader className="border-b-2 border-foreground bg-muted/20">
+                                    <CardTitle className="font-black uppercase tracking-tight">API traffic — backend requests</CardTitle>
+                                    <CardDescription className="font-bold text-xs uppercase">Every classified backend call per day. Page views never reach the backend.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="pt-6">
+                                    <div className="h-[260px] w-full">
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <AreaChart data={detail.series} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                                                <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.3} />
+                                                <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fontSize: 10, fontWeight: 700 }} minTickGap={30} />
+                                                <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fontWeight: 700 }} />
+                                                <RechartsTooltip contentStyle={tooltipStyle} />
+                                                <Area type="monotone" dataKey="requests" stroke="#000" strokeWidth={3} fill="#000" fillOpacity={0.15} name="Requests" />
+                                                <Area type="monotone" dataKey="errors" stroke="#ef4444" strokeWidth={3} fill="#ef4444" fillOpacity={0.25} name="Errors (5xx)" />
+                                            </AreaChart>
+                                        </ResponsiveContainer>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                            <Card className="rounded-none border-2 border-foreground shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
+                                <CardHeader className="border-b-2 border-foreground bg-muted/20">
+                                    <CardTitle className="font-black uppercase tracking-tight">Request log</CardTitle>
+                                    <CardDescription className="font-bold text-xs uppercase">Live rows come from this instance&apos;s tail; stored rows are durable 5xx samples (90 days)</CardDescription>
+                                </CardHeader>
+                                <CardContent className="pt-6">
+                                    {loadingSamples && samples.length === 0 ? (
+                                        <p className="font-black uppercase tracking-widest text-muted-foreground">LOADING REQUESTS...</p>
+                                    ) : samples.length === 0 ? (
+                                        <p className="font-bold text-muted-foreground">No requests recorded yet — traffic to this project lands here.</p>
+                                    ) : (
+                                        <div className="overflow-x-auto">
+                                            <Table className="min-w-[800px]">
+                                                <TableHeader>
+                                                    <TableRow className="bg-foreground/5 border-b-2 border-foreground">
+                                                        <TableHead className="font-black uppercase text-xs">Time</TableHead>
+                                                        <TableHead className="font-black uppercase text-xs">Method</TableHead>
+                                                        <TableHead className="font-black uppercase text-xs">Path</TableHead>
+                                                        <TableHead className="font-black uppercase text-xs">Status</TableHead>
+                                                        <TableHead className="font-black uppercase text-xs">Duration</TableHead>
+                                                        <TableHead className="font-black uppercase text-xs">Source</TableHead>
+                                                    </TableRow>
+                                                </TableHeader>
+                                                <TableBody>
+                                                    {samples.map((s, i) => (
+                                                        <TableRow key={`${s.at}-${i}`} title={s.requestId ? `request_id: ${s.requestId}` : undefined}>
+                                                            <TableCell className="font-mono text-xs whitespace-nowrap">{new Date(s.at).toLocaleString('id-ID', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</TableCell>
+                                                            <TableCell className="font-black text-xs">{s.method}</TableCell>
+                                                            <TableCell className="font-mono text-xs max-w-[320px] truncate" title={s.path}>{s.path}</TableCell>
+                                                            <TableCell>
+                                                                <span className={`inline-block px-2 py-0.5 text-[10px] font-black border ${s.status >= 500 ? 'bg-red-100 text-red-800 border-red-300' : s.status >= 400 ? 'bg-yellow-100 text-yellow-800 border-yellow-300' : 'bg-green-100 text-green-800 border-green-300'}`}>
+                                                                    {s.status}
+                                                                </span>
+                                                            </TableCell>
+                                                            <TableCell className="font-mono text-xs">{s.durationMs}ms</TableCell>
+                                                            <TableCell className="text-[10px] font-black uppercase text-muted-foreground">{s.source}</TableCell>
+                                                        </TableRow>
+                                                    ))}
+                                                </TableBody>
+                                            </Table>
+                                        </div>
+                                    )}
+                                </CardContent>
+                            </Card>
                         </>
                     ) : (
                         <div className="p-12 text-center font-bold text-muted-foreground">Pick a project above.</div>
