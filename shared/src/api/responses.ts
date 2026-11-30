@@ -101,6 +101,7 @@ export const projectEntitySchema = z.object({
     testimonialAuthor: z.string().nullable().optional(),
     maintenanceStatus: z.string(),
     domainExpiryDate: z.string().or(z.date()).nullable().optional(),
+    completionDate: z.string().or(z.date()).nullable().optional(),
     seoTitle: z.string().nullable().optional(),
     seoDescription: z.string().nullable().optional(),
     viewsCount: z.number().int().optional(),

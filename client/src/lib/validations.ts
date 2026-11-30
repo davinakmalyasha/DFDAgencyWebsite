@@ -51,6 +51,7 @@ export const ProjectSchema = z.object({
     testimonialAuthor: z.string().optional().nullable(),
     maintenanceStatus: z.enum(['ACTIVE', 'INACTIVE', 'CLIENT_MANAGED']).default('CLIENT_MANAGED'),
     domainExpiryDate: z.string().optional().nullable(),
+    completionDate: z.string().optional().nullable(),
     isFeatured: z.boolean().default(false),
 });
 

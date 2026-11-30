@@ -51,16 +51,19 @@ export function packageNameForPromo(
 }
 
 /**
- * The projects API currently has no completionDate column. Prefer one when the
- * API starts returning it, then fall back to the real created/updated years.
+ * Prefer the API's completionDate, then the real created/updated years.
  */
 export function projectDisplayYear(project: {
-    completionDate?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
+    completionDate?: string | Date | null;
+    createdAt?: string | Date | null;
+    updatedAt?: string | Date | null;
 }): string {
     for (const raw of [project.completionDate, project.createdAt, project.updatedAt]) {
         if (!raw) continue;
+        if (raw instanceof Date) {
+            if (!Number.isNaN(raw.getTime())) return String(raw.getFullYear());
+            continue;
+        }
         const prefix = /^(\d{4})/.exec(raw);
         if (prefix) return prefix[1];
         const date = new Date(raw);

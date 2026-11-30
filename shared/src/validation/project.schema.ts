@@ -13,6 +13,7 @@ export const projectSchema = z.object({
     testimonialAuthor: z.string().nullable().optional(),
     maintenanceStatus: z.enum(['ACTIVE', 'INACTIVE', 'CLIENT_MANAGED']).default('CLIENT_MANAGED'),
     domainExpiryDate: z.string().datetime().nullable().optional(),
+    completionDate: z.string().datetime().nullable().optional(),
     seoTitle: z.string().nullable().optional(),
     seoDescription: z.string().nullable().optional(),
     isFeatured: z.boolean().default(false),

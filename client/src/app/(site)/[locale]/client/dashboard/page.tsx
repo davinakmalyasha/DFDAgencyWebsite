@@ -345,8 +345,9 @@ export default function ClientDashboardPage() {
             ]);
             const list: PortalOrder[] = ordersRes.data.data || [];
 
-            // The orders endpoint does not include milestones today, so fetch
-            // them for the newest N orders only. Older orders load on demand.
+            // The orders endpoint now embeds client-visible milestones, so
+            // most orders need no extra request. Fetch only orders missing
+            // embedded milestones (old cache or paged-out rows).
             const plan = planMilestoneLoad(list.map((order) => order.id));
             const embedded: Record<string, Milestone[]> = {};
             for (const order of list) {

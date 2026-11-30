@@ -103,9 +103,9 @@ export interface PortfolioProject {
     title: string;
     slug: string;
     category: string;
-    completionDate?: string | null;
-    createdAt?: string | null;
-    updatedAt?: string | null;
+    completionDate?: string | Date | null;
+    createdAt?: string | Date | null;
+    updatedAt?: string | Date | null;
     thumbnailUrl?: string | null;
 }
 
@@ -120,9 +120,8 @@ export function PortfolioMasonry({ projects = [] }: { projects?: PortfolioProjec
             slug: p.slug,
             category: p.category,
             thumbnailUrl: p.thumbnailUrl ?? undefined,
-            // TODO: the public projects API does not expose completionDate yet.
-            // Once it does, it wins automatically; otherwise use the real
-            // createdAt/updatedAt year instead of pretending it is this year.
+            // completionDate now comes from the public API; fall back to
+            // createdAt/updatedAt only when it is absent.
             year: projectDisplayYear(p),
             aspect: "aspect-square", // Default aspect
             color: "bg-zinc-300",

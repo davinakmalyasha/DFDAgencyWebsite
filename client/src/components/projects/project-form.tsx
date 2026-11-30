@@ -81,10 +81,17 @@ export function ProjectForm({
 
     async function onSubmit(data: ProjectInput) {
         setIsLoading(true);
+        const toISODate = (v: unknown) => {
+            if (typeof v !== 'string' || !v) return null;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return new Date(`${v}T00:00:00Z`).toISOString();
+            const d = new Date(v);
+            return Number.isNaN(d.getTime()) ? null : d.toISOString();
+        };
         const payload = {
             ...data,
             techStack: data.techStack.filter(t => t.trim() !== ''),
             thumbnailUrl: data.thumbnailUrl || null,
+            completionDate: toISODate((data as { completionDate?: unknown }).completionDate),
         };
 
         try {
@@ -251,6 +258,20 @@ export function ProjectForm({
                             </FormItem>
                         )}
                     />
+                    <FormField control={form.control}
+                        name="completionDate"
+                        render={({ field }) => (
+                            <FormItem>
+                                <label className="font-bold uppercase tracking-wider text-xs">Completion Date</label>
+                                <FormControl>
+                                    <Input type="date" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} value={field.value || ''} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <FormField control={form.control}
                         name="isFeatured"
                         render={({ field }) => (
