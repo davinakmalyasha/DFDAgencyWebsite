@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,6 +21,12 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
+
+interface GoogleCredentialResponse {
+    credential?: string;
+}
+
 type LoginFormValues = z.infer<typeof loginSchema>;
 type OtpFormValues = z.infer<typeof otpSchema>;
 
@@ -30,6 +36,26 @@ function AdminFallback() {
             <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
         </div>
     );
+}
+
+declare global {
+    interface Window {
+        google?: {
+            accounts: {
+                id: {
+                    initialize: (options: {
+                        client_id: string;
+                        callback: (response: GoogleCredentialResponse) => void;
+                        ux_mode?: string;
+                    }) => void;
+                    renderButton: (
+                        element: HTMLElement,
+                        options: { theme?: string; size?: string; width?: number; text?: string }
+                    ) => void;
+                };
+            };
+        };
+    }
 }
 
 function AdminLoginContent() {
@@ -51,11 +77,86 @@ function AdminLoginContent() {
         defaultValues: { code: '' },
     });
 
-    function finish(role: string) {
+    const finish = useCallback((role: string) => {
         window.location.assign(
             resolveAuthenticatedDestination(role, next, '/client/dashboard')
         );
-    }
+    }, [next]);
+
+    const onGoogle = useCallback(async (resp: GoogleCredentialResponse) => {
+        if (!resp?.credential) return;
+        setIsLoading(true);
+        try {
+            const response = await api.post('/auth/google', { idToken: resp.credential });
+            if (response.data.success) {
+                if (response.data.data?.otpRequired || response.data.data?.otpToken) {
+                    const challenge = readLoginOtpChallenge(response.data.data);
+                    if (!challenge) {
+                        toast.error('Verification Failed', {
+                            description: 'The server did not return a valid verification challenge.',
+                        });
+                        return;
+                    }
+                    otpForm.reset();
+                    setOtp(challenge);
+                    toast.success('Verification code sent to your email');
+                } else {
+                    finish(response.data.data.user.role);
+                }
+            }
+        } catch (error) {
+            const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message;
+            toast.error('Google sign-in failed', {
+                description: message || 'Use your staff email’s Google account, or continue with password.',
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    }, [finish, otpForm]);
+
+    const googleBtn = useRef<HTMLDivElement | null>(null);
+    const googleHandler = useRef(onGoogle);
+    useEffect(() => {
+        googleHandler.current = onGoogle;
+    }, [onGoogle]);
+
+    useEffect(() => {
+        if (!GOOGLE_CLIENT_ID || !googleBtn.current) return;
+        const render = () => {
+            if (!window.google || !googleBtn.current) return;
+            try {
+                window.google.accounts.id.initialize({
+                    client_id: GOOGLE_CLIENT_ID,
+                    callback: (resp: GoogleCredentialResponse) => googleHandler.current(resp),
+                    ux_mode: 'popup',
+                });
+                window.google.accounts.id.renderButton(googleBtn.current, {
+                    theme: 'outline',
+                    size: 'large',
+                    width: Math.min(320, Math.max(240, window.innerWidth - 88)),
+                    text: 'continue_with',
+                });
+            } catch {
+                /* GIS unavailable — password login still works */
+            }
+        };
+        if (window.google) {
+            render();
+            return;
+        }
+        const existing = document.querySelector('script[data-gsi]') as HTMLScriptElement | null;
+        if (existing) {
+            existing.addEventListener('load', render, { once: true });
+            return () => existing.removeEventListener('load', render);
+        }
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.dataset.gsi = 'true';
+        script.addEventListener('load', render, { once: true });
+        document.head.appendChild(script);
+    }, []);
 
     async function onSubmit(data: LoginFormValues) {
         setIsLoading(true);
@@ -219,8 +320,21 @@ function AdminLoginContent() {
                                     {isLoading ? 'Authenticating...' : 'Engage'}
                                 </Button>
                                 <p className="text-[10px] text-center text-muted-foreground">
-                                    Staff only. Password + email code. Sessions last up to 7 days.
+                                    Staff only. Password + email code. Sessions last up to 90 days.
                                 </p>
+                                {GOOGLE_CLIENT_ID && (
+                                    <>
+                                        <div className="flex items-center gap-3" aria-hidden="true">
+                                            <span className="h-px flex-1 bg-foreground/20" />
+                                            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">or</span>
+                                            <span className="h-px flex-1 bg-foreground/20" />
+                                        </div>
+                                        <div ref={googleBtn} className="flex justify-center" />
+                                        <p className="text-[10px] text-center text-muted-foreground">
+                                            Google sign-in uses your staff email. SUPERADMIN still enters the email code.
+                                        </p>
+                                    </>
+                                )}
                             </form>
                         </Form>
                     )}
