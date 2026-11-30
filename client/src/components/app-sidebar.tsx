@@ -1,6 +1,6 @@
 'use client';
 
-import { LayoutDashboard, Users, MessageSquare, Briefcase, FileText, Settings, KeySquare, LogOut, Globe, ShieldAlert, Smartphone, Megaphone } from "lucide-react";
+import { LayoutDashboard, Users, MessageSquare, Briefcase, FileText, Settings, KeySquare, LogOut, Globe, Activity, Smartphone, Megaphone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import api from "@/lib/axios";
@@ -20,7 +20,7 @@ const navigation = [
     { name: 'Clients', href: '/admin/clients', icon: Users },
     { name: 'Requests', href: '/admin/requests', icon: MessageSquare },
     { name: 'Settings', href: '/admin/settings', icon: Settings },
-    { name: 'System Logs', href: '/admin/logs', icon: ShieldAlert },
+    { name: 'Telemetry', href: '/admin/telemetry', icon: Activity },
     { name: 'WA Session', href: '/admin/whatsapp', icon: Smartphone },
 ];
 
