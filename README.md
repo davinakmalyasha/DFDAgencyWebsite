@@ -23,8 +23,9 @@ client/                 Next.js application
     client/             client login, dashboard, profile
     order/              order flow and success page
     p/[slug]/           public case studies
+    articles/           public articles list + detail
     terms/ privacy/     legal pages
-    start/              locale-aware smart entry
+    start/              locale-aware smart entry (route handler, redirects to login/dashboard)
   src/app/(admin)/admin Admin back office (English, /admin)
   src/components/       landing, order, portal, chat and UI components
   src/i18n/             dictionaries, locale config and provider
@@ -72,11 +73,11 @@ secrets.
 ## Commands
 
 ```bash
-npm run dev       # client dev server
+npm run dev       # client dev server (run from repo root; workspaces)
 npm run build     # production build
-npm start         # serve the production build
-npx tsc --noEmit  # typecheck
-npx eslint src    # lint
+npm start         # serve the production build (run from client/)
+npx tsc --noEmit  # typecheck (run from client/)
+npx eslint src    # lint (run from client/)
 ```
 
 ## Deployment

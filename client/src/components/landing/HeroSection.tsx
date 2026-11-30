@@ -185,7 +185,7 @@ export function HeroSection() {
                         >
                             {/* The main dark placeholder box */}
                             <div className="absolute top-0 right-0 w-[90%] h-full bg-[#1A1A1A] rounded-2xl overflow-hidden shadow-[0_10px_40px_rgba(0,0,0,0.3)] transition-shadow duration-300 group-hover:shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
-                                {/* Subtle gradient/lines illusion if needed, we'll keep it solid dark for now as requested */}
+                                {/* Subtle gradient overlay for depth */}
                                 <div className="absolute inset-0 bg-gradient-to-br from-[#2a2a2a] to-[#0a0a0a] opacity-50"></div>
 
                                 {/* Placeholder vertical lines mimicking the design animated */}
