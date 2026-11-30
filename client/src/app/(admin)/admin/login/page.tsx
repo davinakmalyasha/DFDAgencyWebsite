@@ -30,6 +30,31 @@ interface GoogleCredentialResponse {
 type LoginFormValues = z.infer<typeof loginSchema>;
 type OtpFormValues = z.infer<typeof otpSchema>;
 
+/**
+ * Backend error codes are safe to show decisions on (the message itself
+ * stays server-authored for 4xx). 500 stays generic on purpose — internals
+ * never leave the server logs — but the copy says whose fault it is and
+ * what to do next instead of "Internal Server Error".
+ */
+function googleErrorMessage(status: number | undefined, code: unknown, fallback: string | undefined): string {
+    if (code === 'SIGNUP_DISABLED') {
+        return 'This Google account has no staff or client record yet. Ask an admin to create one, or continue with password.';
+    }
+    if (code === 'GOOGLE_DISABLED') {
+        return 'Google login is not switched on for this site yet. Continue with password.';
+    }
+    if (code === 'GOOGLE_UNVERIFIED') {
+        return 'Google reports this email address is not verified. Verify it with Google and try again.';
+    }
+    if (status === 429) {
+        return 'Too many attempts. Wait a minute and try again.';
+    }
+    if (status === 400 || status === 403) {
+        return fallback || 'Google refused this sign-in. Check you picked your staff email, or continue with password.';
+    }
+    return 'Our server hit an error — not your account or password. Try again in a minute, or continue with password.';
+}
+
 function AdminFallback() {
     return (
         <div className="min-h-screen flex items-center justify-center bg-background">
@@ -105,9 +130,10 @@ function AdminLoginContent() {
                 }
             }
         } catch (error) {
-            const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message;
+            const status = (error as { response?: { status?: number } }).response?.status;
+            const data = (error as { response?: { data?: { message?: string; error?: unknown } } }).response?.data;
             toast.error('Google sign-in failed', {
-                description: message || 'Use your staff email’s Google account, or continue with password.',
+                description: googleErrorMessage(status, data?.error, data?.message),
             });
         } finally {
             setIsLoading(false);
