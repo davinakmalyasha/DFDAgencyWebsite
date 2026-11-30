@@ -40,7 +40,7 @@ prisma/dev.db-journal
 
 # Project specific
 public/uploads/
-logs/
+/logs/
 *.log
 
 # WhatsApp session data (CRITICAL - contains auth tokens)
