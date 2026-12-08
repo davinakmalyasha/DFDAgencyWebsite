@@ -3,7 +3,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
-  CHAT_ENABLED,
   offlineAnswer,
   type ChatMessageModel,
 } from '@/lib/chat.contract';
@@ -76,21 +75,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       if (!text || typing) return;
       push({ id: `u-${Date.now()}`, role: 'user', text, at: Date.now() });
       setTyping(true);
-      // Offline-first: deterministic local answer. When the external backend
-      // is wired, this is where POST /chat/intent goes — behind the same
-      // typing indicator, so the UI does not change.
+      // Deterministic local answer only — no external chat backend.
       window.setTimeout(() => {
         const answer = offlineAnswer(text, dict.chat.offline);
-        if (CHAT_ENABLED) {
-          push({
-            id: `b-${Date.now()}`,
-            role: 'bot',
-            text: `${dict.chat.welcome} ${answer}`,
-            at: Date.now(),
-          });
-        } else {
-          push({ id: `b-${Date.now()}`, role: 'bot', text: answer, at: Date.now() });
-        }
+        push({ id: `b-${Date.now()}`, role: 'bot', text: answer, at: Date.now() });
         setTyping(false);
       }, 600);
     },

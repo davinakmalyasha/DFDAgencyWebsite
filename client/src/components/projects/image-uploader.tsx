@@ -41,7 +41,7 @@ export function ImageUploader({ value, onChange, onError }: ImageUploaderProps) 
                 }
             });
             if (res.data.success) {
-                toast.success('Image Uploaded to Cloudinary');
+                toast.success('Image uploaded');
                 onChange(res.data.data.url);
             }
         } catch (error) {

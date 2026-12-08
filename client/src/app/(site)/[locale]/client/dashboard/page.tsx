@@ -26,6 +26,7 @@ import {
     type ClientRequestErrorCode,
 } from '@/lib/portal-rules';
 import { toast } from 'sonner';
+import { useWhatsappHref } from '@/hooks/use-whatsapp';
 import type { ClientRequest, Milestone, Order } from '@dfd/shared';
 import {
     AlertCircle,
@@ -55,8 +56,6 @@ import {
     ThumbsDown,
     ThumbsUp,
 } from 'lucide-react';
-
-const WHATSAPP = 'https://wa.me/62895324350359?text=Hi%20DFD%2C%20I%27d%20like%20to%20start%20a%20project';
 
 type PortalOrder = Order & {
     packageName?: string;
@@ -299,6 +298,7 @@ function DashboardSkeleton() {
 }
 
 export default function ClientDashboardPage() {
+    const WHATSAPP = useWhatsappHref("Hi DFD, I'd like to start a project");
     const { user } = useSession();
     const { formatPrice } = useCurrency();
     const locale = useLocale();

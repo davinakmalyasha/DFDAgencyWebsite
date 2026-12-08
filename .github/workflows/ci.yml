@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          # No npm cache: the root lockfile is gitignored by design, so there
+          # is no lockfile for setup-node to hash.
+
+      # The root lockfile is gitignored by design, so there is no lockfile for
+      # `npm ci` to consume at the root; install the workspaces directly.
+      - name: Install (client workspace)
+        run: npm install --workspace client --ignore-scripts=false
+
+      - name: Lint
+        run: npm --workspace client run lint
+
+      - name: Typecheck
+        run: npm --workspace client run typecheck
+
+      - name: Test
+        run: npm --workspace client run test
+
+      # Production API origin is pinned in client/api-origin.mjs; setting the
+      # same explicit value keeps the build honest without Vercel env vars.
+      - name: Build
+        env:
+          NEXT_PUBLIC_API_URL: https://agents-proxy-nine.vercel.app/api/v1
+        run: npm --workspace client run build

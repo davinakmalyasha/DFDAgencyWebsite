@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { useWhatsappHref } from '@/hooks/use-whatsapp';
 import {
     ArrowUpRight,
     Eye,
@@ -21,8 +22,6 @@ import {
     ShieldCheck,
     UserRound,
 } from 'lucide-react';
-
-const WHATSAPP = 'https://wa.me/62895324350359?text=Hi%20DFD%2C%20I%20need%20help%20with%20my%20client%20account';
 
 function initials(name?: string | null) {
     if (!name) return 'DF';
@@ -91,6 +90,7 @@ export default function ProfilePage() {
     const locale = useLocale();
     const dict = useDictionary();
     const t = dict.portal.profile;
+    const WHATSAPP = useWhatsappHref('Hi DFD, I need help with my client account');
     const showPassword = locale === 'id' ? 'Tampilkan kata sandi' : 'Show password';
     const hidePassword = locale === 'id' ? 'Sembunyikan kata sandi' : 'Hide password';
     const [currentPassword, setCurrentPassword] = useState('');

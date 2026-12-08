@@ -3,13 +3,15 @@
 import { ReactLenis } from 'lenis/react'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
+import { stripLocale } from '@/i18n/config'
 
-// Routes where smooth scrolling should be disabled
+// Routes where smooth scrolling should be disabled (locale-stripped paths)
 const DISABLED_ROUTES = ['/order', '/admin', '/client']
 
 export function SmoothScrolling({ children }: { children: ReactNode }) {
     const pathname = usePathname()
-    const isDisabled = DISABLED_ROUTES.some((route) => pathname.startsWith(route))
+    const path = stripLocale(pathname || '/')
+    const isDisabled = DISABLED_ROUTES.some((route) => path === route || path.startsWith(`${route}/`))
 
     if (isDisabled) {
         return <>{children}</>

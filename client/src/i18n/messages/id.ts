@@ -396,7 +396,7 @@ export const id: Dictionary = {
             custom: 'Kustom',
             paymentNote: '*Pembayaran diproses dalam IDR',
             paymentNoteUsd: '*Pembayaran diproses dalam IDR (~$1 = {rate} Rp)',
-            secure: 'Checkout aman',
+            secure: 'Pesan sekarang — bayar via transfer bank, dikonfirmasi via WhatsApp',
             response: 'Kami membalas dalam satu hari kerja',
         },
         packageCard: {
@@ -452,6 +452,20 @@ export const id: Dictionary = {
         password: 'Kata sandi',
         passwordPlaceholder: '••••••••',
         forgot: 'Lupa kata sandi?',
+        forgotTitle: 'Atur ulang kata sandi Anda',
+        forgotBody: 'Masukkan email akun Anda dan kami akan mengirim tautan untuk mengatur ulang.',
+        forgotSend: 'Kirim tautan atur ulang',
+        forgotSending: 'Mengirim…',
+        forgotSent:
+            'Jika akun dengan email tersebut ada, tautan atur ulang sedang dikirim. Periksa email Anda.',
+        resetTitle: 'Atur kata sandi baru',
+        resetBody: 'Pilih kata sandi baru untuk akun Anda.',
+        resetSubmit: 'Atur ulang kata sandi',
+        resetSubmitting: 'Mengatur ulang…',
+        resetSuccess: 'Kata sandi diperbarui. Anda bisa masuk dengan kata sandi baru.',
+        resetFailed:
+            'Tautan atur ulang ini tidak valid atau kedaluwarsa. Minta yang baru dari halaman masuk.',
+        resetNoToken: 'Halaman ini memerlukan tautan atur ulang dari email Anda.',
         signIn: 'Masuk',
         signingIn: 'Sedang masuk…',
         fullName: 'Nama lengkap',
@@ -746,7 +760,7 @@ export const id: Dictionary = {
     },
     chat: {
         title: 'DFD Concierge',
-        online: 'Online — balas secepatnya',
+        online: 'Bantuan instan — jawaban otomatis, bukan agen langsung',
         welcome:
             'Halo, saya DFD Concierge. Tanyakan tentang paket, harga, atau portal proyek Anda — atau langsung bicara dengan tim kami.',
         quickReplies: ['Paket', 'Harga', 'Proyek saya', 'Bicara dengan tim'],

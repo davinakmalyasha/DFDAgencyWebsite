@@ -13,7 +13,7 @@ import { ArticlesSection } from "@/components/landing/ArticlesSection";
 import { PublicService } from "@/services/public.service";
 import { getDictionary } from "@/i18n/messages";
 import { defaultLocale, isLocale, localePath, type Locale } from "@/i18n/config";
-import { FALLBACK_CONTACT, whatsappHref } from "@/lib/public-content";
+import { resolveWhatsappHref } from "@/lib/public-content";
 import type { Article, Package, Project, Promo, SiteSettings } from "@dfd/shared";
 
 // Lazy load heavy components below the fold
@@ -81,10 +81,7 @@ export default async function Home({ params }: PageProps) {
     settings = settingsResult.value;
   }
 
-  const whatsapp =
-    whatsappHref(settings?.whatsappNumber) ||
-    whatsappHref(FALLBACK_CONTACT.whatsappNumber) ||
-    "https://wa.me/62895324350359";
+  const whatsapp = resolveWhatsappHref(settings?.whatsappNumber);
 
   return (
     <main className="min-h-screen bg-zinc-50 font-sans selection:bg-zinc-950 selection:text-white">
@@ -98,7 +95,7 @@ export default async function Home({ params }: PageProps) {
         <FeaturesSection />
       </div>
       <div id="pricing">
-        <PricingSection packages={packagesData} unavailable={packagesFailed} />
+        <PricingSection packages={packagesData} unavailable={packagesFailed} whatsappNumber={settings?.whatsappNumber} />
       </div>
       <ComparisonTable />
       <div id="workflow">
@@ -147,11 +144,11 @@ export default async function Home({ params }: PageProps) {
       </div>
       <ArticlesSection articles={articles} />
       <div id="faq">
-        <FaqAccordion />
+        <FaqAccordion whatsappNumber={settings?.whatsappNumber} />
       </div>
-      <FinalCta />
+      <FinalCta whatsappNumber={settings?.whatsappNumber} />
       <Footer settings={settings} />
-      <FloatingCTA />
+      <FloatingCTA whatsappNumber={settings?.whatsappNumber} />
       <CustomCursor />
     </main>
   );

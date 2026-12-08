@@ -3,6 +3,7 @@ import { PublicService } from '@/services/public.service';
 import { ShareButtons } from '@/components/landing/ShareButtons';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Globe, Calendar, Layers, Quote, RefreshCw } from 'lucide-react';
 import type { Project } from '@dfd/shared';
 import { getDictionary } from '@/i18n/messages';
@@ -121,9 +122,15 @@ export default async function ProjectPublicPage({ params }: PageProps) {
                 </header>
 
                 {project.thumbnailUrl && (
-                    <div className="border-2 border-foreground shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={project.thumbnailUrl} alt={project.title} className="w-full h-auto" />
+                    <div className="relative aspect-[16/9] border-2 border-foreground shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+                        <Image
+                            src={project.thumbnailUrl}
+                            alt={project.title}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 896px"
+                            className="object-cover"
+                            priority
+                        />
                     </div>
                 )}
 

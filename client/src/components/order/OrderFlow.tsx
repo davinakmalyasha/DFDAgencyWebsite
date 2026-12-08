@@ -18,6 +18,8 @@ import {
     type SubmissionKeyState,
 } from "@/lib/portal-rules";
 import { toast } from "sonner";
+import { useWhatsappNumber } from "@/hooks/use-whatsapp";
+import { resolveWhatsappHref } from "@/lib/public-content";
 
 // ─── Types ──────────────────────────────────────────────────────────────
 
@@ -108,6 +110,7 @@ export function OrderFlow({ packages, packagesUnavailable = false }: OrderFlowPr
     );
     const preselectedId = preselectedPkg?.id ?? null;
     const { user } = useSession();
+    const waNumber = useWhatsappNumber();
 
     const [step, setStep] = useState(1);
     const [direction, setDirection] = useState(0);
@@ -237,7 +240,6 @@ export function OrderFlow({ packages, packagesUnavailable = false }: OrderFlowPr
             const fullWhatsapp = form.countryCode + form.whatsapp.replace(/^0+/, "");
             const priceMatch = Number(selectedPackage?.discountPrice || selectedPackage?.price);
             const isCustom = priceMatch === 0;
-            const waNumber = "62895324350359";
             const localizedName = packageName(selectedPackage);
 
             // Custom work is a WhatsApp consultation, not a checkout. Capture
@@ -252,7 +254,7 @@ export function OrderFlow({ packages, packagesUnavailable = false }: OrderFlowPr
                 if (!lead?.success) throw new Error(t.errors.inquiry);
                 submissionKeyRef.current = null;
                 const message = `*CUSTOM PROJECT INQUIRY* 🤝\n\n*Package:* ${localizedName}\n*Client:* ${name}\n*WA:* ${fullWhatsapp}\n*Company:* ${form.businessName || "-"}\n\n*Brief:* ${brief}\n\nI would like to consult directly regarding a custom quote for my project.`;
-                window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, "_blank");
+                window.open(resolveWhatsappHref(waNumber, message), "_blank");
                 toast.success(t.customInquirySent);
                 return;
             }
@@ -291,7 +293,7 @@ export function OrderFlow({ packages, packagesUnavailable = false }: OrderFlowPr
                 submissionKeyRef.current = null;
                 const portal = `${window.location.origin}${localePath(locale, '/client/dashboard')}`;
                 const message = `*NEW PROJECT ORDER* 🚀\n\n*Package:* ${localizedName}\n*Client:* ${name}\n*WA:* ${fullWhatsapp}\n*Company:* ${form.businessName || "-"}\n\n*Brief:* ${brief}\n\n*Order ID:* ${res.data.id}\n*Portal:* ${portal}\n\nI am ready to proceed with payment.`;
-                window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, "_blank");
+                window.open(resolveWhatsappHref(waNumber, message), "_blank");
                 window.setTimeout(() => {
                     if (res.data?.id) {
                         window.location.href = localePath(locale, `/order/success/${res.data.id}`);
@@ -309,7 +311,7 @@ export function OrderFlow({ packages, packagesUnavailable = false }: OrderFlowPr
             inFlightRef.current = false;
             setIsSubmitting(false);
         }
-    }, [form, selectedPackage, validateStep2, t, locale, packageName]);
+    }, [form, selectedPackage, validateStep2, t, locale, packageName, waNumber]);
 
     // ─── Navigation ─────────────────────────────────────────────────────
 

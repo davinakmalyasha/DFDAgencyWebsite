@@ -21,6 +21,8 @@ const AUTH_PATHS = [
     '/auth/register/verify',
     '/auth/register/resend',
     '/auth/change-password',
+    '/auth/password/forgot',
+    '/auth/password/reset',
     '/auth/logout',
 ];
 

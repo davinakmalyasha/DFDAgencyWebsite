@@ -389,7 +389,7 @@ export const en = {
             custom: 'Custom',
             paymentNote: '*Payments processed in IDR',
             paymentNoteUsd: '*Payments processed in IDR (~$1 = {rate} Rp)',
-            secure: 'Secure checkout',
+            secure: 'Order now — pay by bank transfer, confirmed via WhatsApp',
             response: 'We reply within one business day',
         },
         packageCard: {
@@ -445,6 +445,20 @@ export const en = {
         password: 'Password',
         passwordPlaceholder: '••••••••',
         forgot: 'Forgot your password?',
+        forgotTitle: 'Reset your password',
+        forgotBody: 'Enter your account email and we will send you a reset link.',
+        forgotSend: 'Send reset link',
+        forgotSending: 'Sending…',
+        forgotSent:
+            'If an account exists for that email, a reset link is on its way. Check your email.',
+        resetTitle: 'Set a new password',
+        resetBody: 'Choose a new password for your account.',
+        resetSubmit: 'Reset password',
+        resetSubmitting: 'Resetting…',
+        resetSuccess: 'Password updated. You can sign in with your new password.',
+        resetFailed:
+            'This reset link is invalid or expired. Request a new one from the sign-in page.',
+        resetNoToken: 'This page needs a reset link from your email.',
         signIn: 'Sign in',
         signingIn: 'Signing in…',
         fullName: 'Full name',
@@ -738,7 +752,7 @@ export const en = {
     },
     chat: {
         title: 'DFD Concierge',
-        online: 'Online — replies in a moment',
+        online: 'Instant help — automated answers, no live agent',
         welcome:
             'Hi, DFD Concierge here. Ask about packages, pricing, or your project portal — or talk to a human anytime.',
         quickReplies: ['Packages', 'Pricing', 'My project', 'Talk to human'],

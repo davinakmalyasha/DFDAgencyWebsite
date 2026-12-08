@@ -63,8 +63,7 @@ export function ChatPanel() {
           </span>
           <div>
             <p className="text-sm font-semibold leading-tight tracking-tight">{dict.chat.title}</p>
-            <p className="flex items-center gap-1.5 text-[11px] leading-tight text-zinc-500">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
+            <p className="text-[11px] leading-tight text-zinc-500">
               {dict.chat.online}
             </p>
           </div>
