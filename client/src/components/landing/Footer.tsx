@@ -7,7 +7,7 @@ import { GithubIcon, InstagramIcon, LinkedinIcon } from "./BrandIcons";
 import { motion } from "framer-motion";
 import { useDictionary, useLocale } from "@/i18n/provider";
 import { localePath } from "@/i18n/config";
-import { FALLBACK_CONTACT, safeHttpUrl, whatsappHref } from "@/lib/public-content";
+import { FALLBACK_CONTACT, safeHttpUrl, resolveWhatsappHref } from "@/lib/public-content";
 import type { SiteSettings } from "@dfd/shared";
 
 interface FooterProps {
@@ -20,9 +20,7 @@ export function Footer({ settings }: FooterProps) {
     const locale = useLocale();
     const home = localePath(locale, '/');
 
-    const whatsapp =
-        whatsappHref(settings?.whatsappNumber) ||
-        whatsappHref(FALLBACK_CONTACT.whatsappNumber)!;
+    const whatsapp = resolveWhatsappHref(settings?.whatsappNumber);
     const email = settings?.emailContact?.trim() || FALLBACK_CONTACT.email;
     const address = settings?.officeAddress?.trim() || FALLBACK_CONTACT.address;
     const instagram = safeHttpUrl(settings?.instagramLink);

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from "
 import { motion, useAnimation } from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { useDictionary, useLocale } from "@/i18n/provider";
+import { useWhatsappNumber } from "@/hooks/use-whatsapp";
+import { resolveWhatsappHref } from "@/lib/public-content";
 
 /**
  * Animation states for the floating CTA button.
@@ -18,10 +20,12 @@ const subscribeToClient = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
-export function FloatingCTA() {
+export function FloatingCTA({ whatsappNumber }: { whatsappNumber?: string | null }) {
     const dict = useDictionary();
     const locale = useLocale();
-    const whatsappText = encodeURIComponent(
+    const whatsappNumberValue = useWhatsappNumber(whatsappNumber);
+    const whatsappHref = resolveWhatsappHref(
+        whatsappNumberValue,
         locale === 'id' ? 'Halo, saya tertarik dengan layanan DFD.' : 'Hey im interested'
     );
     const isMounted = useSyncExternalStore(subscribeToClient, getClientSnapshot, getServerSnapshot);
@@ -162,7 +166,7 @@ export function FloatingCTA() {
 
     return (
         <motion.a
-            href={`https://wa.me/62895324350359?text=${whatsappText}`}
+            href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
             animate={controls}

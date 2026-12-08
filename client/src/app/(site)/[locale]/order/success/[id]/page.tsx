@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import confetti from 'canvas-confetti';
 import { useDictionary, useLocale, interpolate } from '@/i18n/provider';
 import { localePath } from '@/i18n/config';
+import { useWhatsappHref } from '@/hooks/use-whatsapp';
 
 export default function OrderSuccessPage() {
     const params = useParams();
@@ -16,6 +17,7 @@ export default function OrderSuccessPage() {
     const dict = useDictionary();
     const t = dict.order.success;
     const id = params.id as string;
+    const whatsappHref = useWhatsappHref(interpolate(t.whatsappMessage, { id: id.slice(0, 8) }));
 
     useEffect(() => {
         const duration = 3 * 1000;
@@ -97,9 +99,7 @@ export default function OrderSuccessPage() {
                                 <ArrowRight className="w-5 h-5 ml-2" />
                             </Button>
                             <a
-                                href={`https://wa.me/62895324350359?text=${encodeURIComponent(
-                                    interpolate(t.whatsappMessage, { id: id.slice(0, 8) })
-                                )}`}
+                                href={whatsappHref}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="block w-full py-3 rounded-2xl border-2 border-zinc-200 text-sm font-bold text-zinc-700 hover:border-zinc-900 transition-colors"

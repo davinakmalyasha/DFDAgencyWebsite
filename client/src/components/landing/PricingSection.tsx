@@ -8,6 +8,8 @@ import { CurrencyToggle } from "@/components/ui/CurrencyToggle";
 import { useCurrency } from "@/hooks/useCurrency";
 import { useDictionary, useLocale } from "@/i18n/provider";
 import { localePath } from "@/i18n/config";
+import { useWhatsappNumber } from "@/hooks/use-whatsapp";
+import { resolveWhatsappHref } from "@/lib/public-content";
 
 export interface PricingPackage {
     id?: number | string;
@@ -31,10 +33,12 @@ function featureName(feature: unknown): string {
 export function PricingSection({
     packages = [],
     unavailable = false,
+    whatsappNumber,
 }: {
     packages?: PricingPackage[];
     /** The public catalog request failed; never pretend the list is empty. */
     unavailable?: boolean;
+    whatsappNumber?: string | null;
 }) {
     const dict = useDictionary();
     const locale = useLocale();
@@ -45,6 +49,7 @@ export function PricingSection({
     });
 
     const router = useRouter();
+    const whatsappNumberValue = useWhatsappNumber(whatsappNumber);
     const [loadingId, setLoadingId] = useState<string | null>(null);
 
     // Animate background from zinc-50 (#fafafa) to near-black (#09090b)
@@ -52,18 +57,13 @@ export function PricingSection({
     // Animate header text from black (#09090b) to white (#ffffff)
     const textColor = useTransform(scrollYProgress, [0, 1], ["#09090b", "#ffffff"]);
 
-    const handlePlanSelect = (planSlug: string, custom: boolean, planName: string) => {
-        if (custom) {
-            const text = encodeURIComponent(
-                locale === 'id'
-                    ? `Halo DFD, saya ingin membahas proyek custom (${planName}).`
-                    : `Hi DFD, I'd like to talk about a custom project (${planName}).`
-            );
-            window.open(`https://wa.me/62895324350359?text=${text}`, '_blank');
-            return;
-        }
+    const handlePlanSelect = (planSlug: string) => {
+        // Custom plans go through the order flow first: it captures the lead
+        // (POST /leads) before handing off to a human on WhatsApp, instead of
+        // opening a chat with no record.
         setLoadingId(planSlug);
-        const next = encodeURIComponent(localePath(locale, `/order?package=${planSlug}`));
+        const target = planSlug || 'custom';
+        const next = encodeURIComponent(localePath(locale, `/order?package=${target}`));
         router.push(`${localePath(locale, '/start')}?next=${next}`);
     };
 
@@ -109,7 +109,7 @@ export function PricingSection({
                                 {dict.publicErrors.retry}
                             </button>
                             <a
-                                href="https://wa.me/62895324350359"
+                                href={resolveWhatsappHref(whatsappNumberValue)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex h-10 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-5 text-[13px] font-semibold text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50"
@@ -200,7 +200,7 @@ export function PricingSection({
                                 </div>
 
                                 <button
-                                    onClick={() => handlePlanSelect(slug, isCustom, String(plan.name || ''))}
+                                    onClick={() => handlePlanSelect(slug)}
                                     disabled={loadingId !== null}
                                     className={`w-full py-4 rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2 ${isFeatured
                                         ? "bg-zinc-950 text-white hover:bg-zinc-800 hover:scale-105 shadow-xl"

@@ -19,6 +19,8 @@ import {
     type Locale,
 } from '@/i18n/config';
 import { SITE_URL } from '@/lib/site';
+import { PublicService } from '@/services/public.service';
+import Script from 'next/script';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
     subsets: ['latin'],
@@ -93,6 +95,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
     if (!isLocale(raw)) notFound();
     const locale = raw;
 
+    // Analytics IDs come from the public settings API only. Absent/invalid
+    // values render nothing — never hardcode an ID here.
+    const settings = await PublicService.getSettingsSafe();
+    const gaIdRaw = settings?.googleAnalyticsId?.trim() || '';
+    const gaId = /^[A-Za-z0-9-_]+$/.test(gaIdRaw) ? gaIdRaw : '';
+    const pixelIdRaw = settings?.metaPixelId?.trim() || '';
+    const pixelId = /^\d+$/.test(pixelIdRaw) ? pixelIdRaw : '';
+
     return (
         <html lang={locale}>
             <head>
@@ -101,6 +111,38 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
             </head>
             <body className={`${plusJakartaSans.variable} font-sans antialiased bg-zinc-50 text-zinc-950`}>
+                {gaId && (
+                    <>
+                        <Script
+                            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+                            strategy="afterInteractive"
+                        />
+                        <Script id="google-analytics" strategy="afterInteractive">
+                            {`
+                                window.dataLayer = window.dataLayer || [];
+                                function gtag(){dataLayer.push(arguments);}
+                                gtag('js', new Date());
+                                gtag('config', '${gaId}');
+                            `}
+                        </Script>
+                    </>
+                )}
+                {pixelId && (
+                    <Script id="meta-pixel" strategy="afterInteractive">
+                        {`
+                            !function(f,b,e,v,n,t,s)
+                            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+                            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+                            n.queue=[];t=b.createElement(e);t.async=!0;
+                            t.src=v;s=b.getElementsByTagName(e)[0];
+                            s.parentNode.insertBefore(t,s)}(window, document,'script',
+                            'https://connect.facebook.net/en_US/fbevents.js');
+                            fbq('init', '${pixelId}');
+                            fbq('track', 'PageView');
+                        `}
+                    </Script>
+                )}
                 <LocaleProvider locale={locale}>
                     <SessionProvider>
                         <SmoothScrolling>

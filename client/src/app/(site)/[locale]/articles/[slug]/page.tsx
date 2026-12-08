@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, CalendarDays, Eye, RefreshCw } from 'lucide-react';
@@ -147,12 +148,14 @@ export default async function ArticlePage({ params }: PageProps) {
                 </header>
 
                 {article.thumbnailUrl && (
-                    <div className="mt-8 overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-100">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                    <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-3xl border border-zinc-200 bg-zinc-100">
+                        <Image
                             src={article.thumbnailUrl}
                             alt={article.title}
-                            className="h-auto w-full object-cover"
+                            fill
+                            sizes="(max-width: 768px) 90vw, 768px"
+                            className="object-cover"
+                            priority
                         />
                     </div>
                 )}

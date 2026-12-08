@@ -37,6 +37,7 @@ import {
     Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useWhatsappHref } from '@/hooks/use-whatsapp';
 
 type LoginValues = { identity: string; password: string };
 type RegisterValues = { name: string; email: string; password: string; confirmPassword: string };
@@ -76,7 +77,6 @@ declare global {
 }
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
-const WHATSAPP = 'https://wa.me/62895324350359?text=Hi%20DFD%2C%20I%20need%20help%20with%20my%20client%20account';
 
 function LoginFallback() {
     return (
@@ -110,6 +110,11 @@ function LoginContent() {
     const [resendIn, setResendIn] = useState(0);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
+    const WHATSAPP = useWhatsappHref('Hi DFD, I need help with my client account');
+    const [showForgot, setShowForgot] = useState(false);
+    const [forgotEmail, setForgotEmail] = useState('');
+    const [forgotSent, setForgotSent] = useState(false);
+    const [forgotLoading, setForgotLoading] = useState(false);
     const googleBtn = useRef<HTMLDivElement>(null);
     const googleHandler = useRef<(resp: GoogleCredentialResponse) => void>(() => {});
     const showPasswordLabel = locale === 'id' ? 'Tampilkan kata sandi' : 'Show password';
@@ -313,6 +318,25 @@ function LoginContent() {
             otpForm.setFocus('code');
         } finally {
             setLoading(false);
+        }
+    }
+
+    async function onForgotSubmit() {
+        const email = forgotEmail.trim();
+        if (!/.+@.+\..+/.test(email)) {
+            toast.error(v.emailInvalid);
+            return;
+        }
+        setForgotLoading(true);
+        try {
+            // The backend answers identically whether or not the account
+            // exists, so the neutral message below never leaks membership.
+            await api.post('/auth/password/forgot', { email });
+            setForgotSent(true);
+        } catch {
+            toast.error(t.errors.tryAgain);
+        } finally {
+            setForgotLoading(false);
         }
     }
 
@@ -623,17 +647,54 @@ function LoginContent() {
                                                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                                                 {loading ? t.signingIn : t.signIn}
                                             </Button>
-                                            <p className="text-center text-[11px] text-zinc-400">
-                                                {t.forgot}{' '}
-                                                <a
-                                                    href={WHATSAPP}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="font-semibold text-zinc-700 underline underline-offset-2"
-                                                >
-                                                    {t.messageWhatsapp}
-                                                </a>
-                                            </p>
+                                            {forgotSent ? (
+                                                <p className="rounded-xl bg-zinc-50 px-3.5 py-2.5 text-center text-[11px] leading-relaxed text-zinc-600" role="status">
+                                                    {t.forgotSent}
+                                                </p>
+                                            ) : showForgot ? (
+                                                <div className="space-y-3">
+                                                    <p className="text-center text-xs font-semibold text-zinc-800">{t.forgotTitle}</p>
+                                                    <p className="text-center text-[11px] leading-relaxed text-zinc-500">{t.forgotBody}</p>
+                                                    <Input
+                                                        type="email"
+                                                        placeholder={t.emailPlaceholder}
+                                                        autoComplete="email"
+                                                        value={forgotEmail}
+                                                        onChange={(e) => setForgotEmail(e.target.value)}
+                                                        className={inputClass}
+                                                        aria-label={t.email}
+                                                    />
+                                                    <Button type="button" disabled={forgotLoading} onClick={onForgotSubmit} className={primaryButtonClass}>
+                                                        {forgotLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                                                        {forgotLoading ? t.forgotSending : t.forgotSend}
+                                                    </Button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowForgot(false)}
+                                                        className="block w-full text-center text-[11px] font-semibold text-zinc-500 transition-colors hover:text-zinc-950"
+                                                    >
+                                                        {t.backToSignIn}
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <p className="text-center text-[11px] text-zinc-400">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setShowForgot(true)}
+                                                        className="font-semibold text-zinc-700 underline underline-offset-2"
+                                                    >
+                                                        {t.forgot}
+                                                    </button>{' '}
+                                                    <a
+                                                        href={WHATSAPP}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="font-semibold text-zinc-700 underline underline-offset-2"
+                                                    >
+                                                        {t.messageWhatsapp}
+                                                    </a>
+                                                </p>
+                                            )}
                                         </form>
                                     </Form>
                                 ) : (

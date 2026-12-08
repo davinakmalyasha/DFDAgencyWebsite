@@ -7,8 +7,7 @@
 //           reviews, copies, and pastes into the normal composer. A human
 //           always clicks send.
 //
-// Rule-based only. When the external chatbot backend is wired, Ask answers
-// come from POST /chat/intent behind the same UI.
+// Rule-based only, from live dashboard data fetched above.
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bot, X, Copy, Check, ExternalLink } from 'lucide-react';

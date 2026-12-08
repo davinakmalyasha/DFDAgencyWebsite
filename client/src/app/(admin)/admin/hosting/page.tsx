@@ -273,7 +273,7 @@ export default function HostingPage() {
                             <Label className="font-bold uppercase text-xs">Client WhatsApp *</Label>
                             <Input
                                 className="rounded-none border-foreground"
-                                placeholder="62895324350359"
+                                placeholder="62812xxxxxxx"
                                 value={form.clientWhatsapp}
                                 onChange={(e) => setForm({ ...form, clientWhatsapp: e.target.value })}
                             />

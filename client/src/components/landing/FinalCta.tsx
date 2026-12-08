@@ -2,11 +2,15 @@
 
 import { motion } from "framer-motion";
 import { useDictionary, useLocale } from "@/i18n/provider";
+import { useWhatsappNumber } from "@/hooks/use-whatsapp";
+import { resolveWhatsappHref } from "@/lib/public-content";
 
-export function FinalCta() {
+export function FinalCta({ whatsappNumber }: { whatsappNumber?: string | null }) {
     const dict = useDictionary();
     const locale = useLocale();
-    const whatsappText = encodeURIComponent(
+    const whatsappNumberValue = useWhatsappNumber(whatsappNumber);
+    const whatsappHref = resolveWhatsappHref(
+        whatsappNumberValue,
         locale === 'id' ? 'Halo, saya tertarik dengan layanan DFD.' : 'Hey im interested'
     );
     return (
@@ -49,7 +53,7 @@ export function FinalCta() {
                 </motion.p>
 
                 <a 
-                    href={`https://wa.me/62895324350359?text=${whatsappText}`}
+                    href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
                 >

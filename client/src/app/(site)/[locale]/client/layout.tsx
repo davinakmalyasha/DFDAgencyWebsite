@@ -18,6 +18,7 @@ import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { useDictionary, useLocale } from '@/i18n/provider';
 import { localePath } from '@/i18n/config';
 import { cn } from '@/lib/utils';
+import { useWhatsappHref } from '@/hooks/use-whatsapp';
 import {
     ArrowUpRight,
     ChevronDown,
@@ -27,9 +28,6 @@ import {
     Plus,
     UserRound,
 } from 'lucide-react';
-
-const WHATSAPP =
-    'https://wa.me/62895324350359?text=Hi%20DFD%2C%20I%20need%20help%20with%20my%20client%20account';
 
 function initials(name?: string | null) {
     if (!name) return 'DF';
@@ -57,6 +55,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
     ];
     const loginPath = localePath(locale, '/client/login');
     const orderPath = localePath(locale, '/order');
+    const WHATSAPP = useWhatsappHref('Hi DFD, I need help with my client account');
 
     const handleLogout = async () => {
         try {
@@ -74,7 +73,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
         }
     };
 
-    if (pathname.endsWith('/client/login')) {
+    if (pathname.endsWith('/client/login') || pathname.endsWith('/client/reset-password')) {
         return <>{children}</>;
     }
 

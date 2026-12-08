@@ -22,7 +22,8 @@ export interface ArticleLike {
     createdAt?: string | Date | null;
 }
 
-const FALLBACK_WHATSAPP = '62895324350359';
+/** Single fallback number, used only when the settings API omits/fails. */
+export const FALLBACK_WHATSAPP_NUMBER = '62895324350359';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null;
@@ -78,9 +79,24 @@ export function whatsappHref(number: string | null | undefined, message?: string
     return `https://wa.me/${digits}${query}`;
 }
 
+/** Digits-only WhatsApp number: configured value when usable, else fallback. */
+export function resolveWhatsappNumber(number: string | null | undefined): string {
+    const digits = String(number || '').replace(/\D/g, '');
+    return digits.length >= 6 ? digits : FALLBACK_WHATSAPP_NUMBER;
+}
+
+/**
+ * wa.me href from a (possibly settings-provided) number, falling back to
+ * FALLBACK_WHATSAPP_NUMBER. Manual tap-to-chat links stay; only the source
+ * of the number is centralized here.
+ */
+export function resolveWhatsappHref(number: string | null | undefined, message?: string): string {
+    return whatsappHref(resolveWhatsappNumber(number), message) as string;
+}
+
 /** Fallback used only when the settings request fails or omits a field. */
 export const FALLBACK_CONTACT = {
-    whatsappNumber: FALLBACK_WHATSAPP,
+    whatsappNumber: FALLBACK_WHATSAPP_NUMBER,
     email: 'davinyasa06@gmail.com',
     address: 'Jakarta, Indonesia',
     instagramLink: '',

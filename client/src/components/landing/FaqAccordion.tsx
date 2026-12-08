@@ -4,9 +4,11 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDictionary } from "@/i18n/provider";
+import { useWhatsappHref } from "@/hooks/use-whatsapp";
 
-export function FaqAccordion() {
+export function FaqAccordion({ whatsappNumber }: { whatsappNumber?: string | null }) {
     const dict = useDictionary();
+    const whatsappHref = useWhatsappHref('Hi DFD, I have a question', whatsappNumber);
     const faqs = dict.faq.items;
 
     const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -101,7 +103,7 @@ export function FaqAccordion() {
                         <p className="text-xs text-zinc-500">{dict.faq.stillDescription}</p>
                     </div>
                     <a
-                        href="https://wa.me/62895324350359?text=Hi%20DFD%2C%20I%20have%20a%20question"
+                        href={whatsappHref}
                         target="_blank"
                         rel="noreferrer"
                         className="whitespace-nowrap px-6 py-3 bg-zinc-950 text-white text-xs font-bold tracking-widest uppercase rounded-lg hover:bg-zinc-800 transition-colors"

@@ -6,8 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type * as z from 'zod';
 import { ProjectInput, ProjectSchema } from '@/lib/validations';
 import api from '@/lib/axios';
-import { getResponseMessage } from '@/lib/utils';
-import { isServiceUnavailable } from '@/lib/presentation';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,7 +13,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { toast } from 'sonner';
 import { ImageUploader } from './image-uploader';
-import { Sparkles, Loader2 } from 'lucide-react';
 
 export function ProjectForm({
     initialData,
@@ -25,8 +22,6 @@ export function ProjectForm({
     onSuccess: () => void;
 }) {
     const [isLoading, setIsLoading] = useState(false);
-    const [isAiLoading, setIsAiLoading] = useState(false);
-    const [aiUnavailable, setAiUnavailable] = useState(false);
 
     const form = useForm<z.input<typeof ProjectSchema>, unknown, ProjectInput>({
         resolver: zodResolver(ProjectSchema),
@@ -46,38 +41,6 @@ export function ProjectForm({
     });
 
     const techStack = useWatch({ control: form.control, name: 'techStack' });
-
-    const handleAiGenerate = async () => {
-        const title = form.getValues('title');
-        if (!title || title.length < 3) {
-            toast.error('Masukan nama project minimal 3 karakter untuk konteks AI.');
-            return;
-        }
-
-        try {
-            setIsAiLoading(true);
-            const res = await api.post('/ai/generate-copy', {
-                type: 'Portfolio Project',
-                context: title
-            });
-
-            if (res.data.success) {
-                const { title: aiTitle, description } = res.data.data;
-                if (aiTitle) form.setValue('title', aiTitle);
-                if (description) form.setValue('description', description);
-                toast.success('Magic Copy applied! ✨');
-            }
-        } catch (error: unknown) {
-            if (isServiceUnavailable(error)) {
-                setAiUnavailable(true);
-                toast.error('AI copy is not configured', { description: 'The backend has no AI provider key. Write the copy manually or configure the service.' });
-                return;
-            }
-            toast.error('AI Generation failed', { description: getResponseMessage(error) || 'Check your Gemini API Key' });
-        } finally {
-            setIsAiLoading(false);
-        }
-    };
 
     async function onSubmit(data: ProjectInput) {
         setIsLoading(true);
@@ -147,30 +110,7 @@ export function ProjectForm({
                         name="title"
                         render={({ field }) => (
                             <FormItem>
-                                <div className="flex items-center justify-between gap-2">
-                                    <FormLabel className="font-bold uppercase tracking-wider text-xs">Project Title</FormLabel>
-                                    {aiUnavailable ? (
-                                        <span className="text-[10px] font-bold uppercase text-muted-foreground" title="The backend has no AI provider key configured.">
-                                            AI copy unavailable
-                                        </span>
-                                    ) : (
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={handleAiGenerate}
-                                            disabled={isAiLoading}
-                                            className="h-6 px-2 text-[10px] font-black uppercase text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-none border border-blue-600/20"
-                                        >
-                                            {isAiLoading ? (
-                                                <Loader2 className="mr-1 h-3 w-3 animate-spin" />
-                                            ) : (
-                                                <Sparkles className="mr-1 h-3 w-3" />
-                                            )}
-                                            Magic Copy
-                                        </Button>
-                                    )}
-                                </div>
+                                <FormLabel className="font-bold uppercase tracking-wider text-xs">Project Title</FormLabel>
                                 <FormControl>
                                     <Input placeholder="E.g. FinTech App" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} />
                                 </FormControl>
