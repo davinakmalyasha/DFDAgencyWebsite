@@ -32,7 +32,11 @@ export async function loadTypeScript(relativePath) {
             execFileSync(process.execPath, [tscPath, '--project', configPath], { stdio: 'pipe' });
             writeFileSync(join(outputDirectory, 'package.json'), '{"type":"module"}\n');
             const outputPath = join(outputDirectory, `${basename(sourcePath, '.ts')}.js`);
+            // Await the import BEFORE cleanup: import() is lazy, and
+            // deleting the temp dir first races the module load
+            // (ENOENT on Linux CI; Windows timing usually hid it).
             modules.set(sourceUrl.href, import(pathToFileURL(outputPath).href));
+            await modules.get(sourceUrl.href);
         } finally {
             rmSync(outputDirectory, { recursive: true, force: true });
         }
