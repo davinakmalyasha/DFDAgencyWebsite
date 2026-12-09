@@ -75,7 +75,7 @@ export function MilestoneComposer({ orderId, onCreated }: Props) {
         return (
             <Button
                 onClick={() => setOpen(true)}
-                className="w-full rounded-none border-2 border-foreground bg-foreground text-background font-bold uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all"
+                className="w-full rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium"
             >
                 <Plus className="w-4 h-4 mr-2" />
                 Post Deliverable
@@ -84,70 +84,70 @@ export function MilestoneComposer({ orderId, onCreated }: Props) {
     }
 
     return (
-        <Card className="border-2 border-foreground rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-            <CardHeader className="border-b-2 border-foreground bg-foreground text-background py-3">
-                <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center justify-between">
+        <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+            <CardHeader className="border-b border-zinc-200 py-3">
+                <CardTitle className="text-sm font-semibold text-zinc-900 flex items-center justify-between">
                     <span className="flex items-center gap-2"><Package className="w-4 h-4" /> New Deliverable</span>
                     <button onClick={() => setOpen(false)} className="hover:opacity-70"><X className="w-4 h-4" /></button>
                 </CardTitle>
             </CardHeader>
             <CardContent className="p-4 space-y-3">
                 <div>
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Title</Label>
+                    <Label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Title</Label>
                     <Input
                         placeholder="e.g. Logo v2 — bolder direction"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
-                        className="rounded-none border-2 border-foreground mt-1"
+                        className="rounded-lg border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none mt-1"
                     />
                 </div>
                 <div>
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Description (optional)</Label>
+                    <Label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Description (optional)</Label>
                     <Textarea
                         placeholder="What's in this deliverable? Anything specific to look at?"
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
-                        className="rounded-none border-2 border-foreground min-h-[70px] mt-1"
+                        className="rounded-lg border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none min-h-[70px] mt-1"
                     />
                 </div>
                 <div>
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Cover / Preview URL (optional)</Label>
+                    <Label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Cover / Preview URL (optional)</Label>
                     <Input
                         placeholder="https://... image or Figma link"
                         value={coverUrl}
                         onChange={(e) => setCoverUrl(e.target.value)}
-                        className="rounded-none border-2 border-foreground mt-1"
+                        className="rounded-lg border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none mt-1"
                     />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                     <div>
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Category</Label>
+                        <Label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Category</Label>
                         <Select value={category} onValueChange={setCategory}>
-                            <SelectTrigger className="rounded-none border-2 border-foreground mt-1"><SelectValue /></SelectTrigger>
-                            <SelectContent className="rounded-none border-2 border-foreground">
+                            <SelectTrigger className="rounded-lg border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none mt-1"><SelectValue /></SelectTrigger>
+                            <SelectContent className="rounded-lg border border-zinc-200">
                                 {CATEGORIES.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
                             </SelectContent>
                         </Select>
                     </div>
                     <div>
-                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Status</Label>
+                        <Label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Status</Label>
                         <Select value={status} onValueChange={setStatus}>
-                            <SelectTrigger className="rounded-none border-2 border-foreground mt-1"><SelectValue /></SelectTrigger>
-                            <SelectContent className="rounded-none border-2 border-foreground">
+                            <SelectTrigger className="rounded-lg border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none mt-1"><SelectValue /></SelectTrigger>
+                            <SelectContent className="rounded-lg border border-zinc-200">
                                 {STATUSES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
                             </SelectContent>
                         </Select>
                     </div>
                 </div>
-                <div className="flex items-center justify-between border-t-2 border-dashed border-foreground/20 pt-3">
+                <div className="flex items-center justify-between border-t border-dashed border-zinc-200 pt-3">
                     <div className="flex items-center gap-2">
                         <Switch id="ms-notify" checked={notifyClient} onCheckedChange={setNotifyClient} />
-                        <Label htmlFor="ms-notify" className="text-xs font-bold uppercase cursor-pointer">Notify Client</Label>
+                        <Label htmlFor="ms-notify" className="text-xs font-medium cursor-pointer">Notify Client</Label>
                     </div>
                     {notifyClient && (
                         <Select value={channel} onValueChange={(v) => setChannel(v as NotifyChannel)}>
-                            <SelectTrigger className="rounded-none border-2 border-foreground w-[140px] h-8 text-xs"><SelectValue /></SelectTrigger>
-                            <SelectContent className="rounded-none border-2 border-foreground">
+                            <SelectTrigger className="rounded-lg border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none w-[140px] h-8 text-xs"><SelectValue /></SelectTrigger>
+                            <SelectContent className="rounded-lg border border-zinc-200">
                                 <SelectItem value="WHATSAPP">WhatsApp</SelectItem>
                                 <SelectItem value="TELEGRAM">Telegram</SelectItem>
                                 <SelectItem value="BOTH">Both</SelectItem>
@@ -161,7 +161,7 @@ export function MilestoneComposer({ orderId, onCreated }: Props) {
                         onClick={() => submit(false)}
                         disabled={loading}
                         variant="outline"
-                        className="flex-1 rounded-none border-2 border-foreground font-bold uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
+                        className="flex-1 rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 font-medium"
                     >
                         {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                         Post Only
@@ -169,7 +169,7 @@ export function MilestoneComposer({ orderId, onCreated }: Props) {
                     <Button
                         onClick={() => submit(true)}
                         disabled={loading}
-                        className="flex-1 rounded-none border-2 border-foreground bg-green-600 text-white font-bold uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:bg-green-700 hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
+                        className="flex-1 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-sm transition-colors duration-150"
                     >
                         {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
                         Post & WhatsApp

@@ -30,13 +30,13 @@ const ICON_FOR: Record<string, LucideIcon> = {
 };
 
 const COLOR_FOR: Record<string, string> = {
-    MILESTONE_POSTED: 'border-foreground bg-foreground text-background',
-    MILESTONE_APPROVED: 'border-green-700 bg-green-200 text-green-900',
-    MILESTONE_REVISION_REQUESTED: 'border-red-600 bg-red-100 text-red-700',
-    PAYMENT_RECEIVED: 'border-blue-700 bg-blue-200 text-blue-900',
-    STATUS_CHANGED: 'border-amber-700 bg-amber-200 text-amber-900',
-    ORDER_CREATED: 'border-foreground bg-foreground text-background',
-    NOTE_POSTED: 'border-foreground/40 bg-muted text-foreground',
+    MILESTONE_POSTED: 'border-zinc-200 bg-zinc-100 text-zinc-700',
+    MILESTONE_APPROVED: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    MILESTONE_REVISION_REQUESTED: 'border-rose-200 bg-rose-50 text-rose-700',
+    PAYMENT_RECEIVED: 'border-blue-200 bg-blue-50 text-blue-700',
+    STATUS_CHANGED: 'border-amber-200 bg-amber-50 text-amber-700',
+    ORDER_CREATED: 'border-zinc-200 bg-zinc-100 text-zinc-700',
+    NOTE_POSTED: 'border-zinc-200 bg-zinc-100 text-zinc-700',
 };
 
 export function OrderActivityFeed({ orderId }: Props) {
@@ -58,22 +58,22 @@ export function OrderActivityFeed({ orderId }: Props) {
     }, [load]);
 
     if (!rows.length && !loading) {
-        return <p className="text-xs text-muted-foreground font-bold uppercase">No activity yet.</p>;
+        return <p className="text-xs text-zinc-500 font-medium">No activity yet.</p>;
     }
 
     return (
         <div className="space-y-2 max-h-[500px] overflow-auto pr-1">
             {rows.map(r => {
                 const Icon = ICON_FOR[r.type] || Activity;
-                const color = COLOR_FOR[r.type] || 'border-foreground bg-background';
+                const color = COLOR_FOR[r.type] || 'border-zinc-200 bg-background';
                 return (
                     <div key={r.id} className="flex items-start gap-2">
-                        <div className={`shrink-0 w-7 h-7 border-2 ${color} flex items-center justify-center`}>
+                        <div className={`shrink-0 w-7 h-7 rounded-full border ${color} flex items-center justify-center`}>
                             <Icon className="w-3.5 h-3.5" />
                         </div>
-                        <div className="flex-1 min-w-0 border-l-2 border-foreground/10 pl-2 pb-2">
+                        <div className="flex-1 min-w-0 border-l border-zinc-200/10 pl-2 pb-2">
                             <p className="text-xs font-medium leading-tight">{r.message}</p>
-                            <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
+                            <p className="text-[10px] font-mono text-zinc-500 mt-0.5">
                                 {format(new Date(r.createdAt), 'MMM dd HH:mm')} {r.actorId ? `· Staff #${r.actorId}` : '· system'}
                             </p>
                         </div>

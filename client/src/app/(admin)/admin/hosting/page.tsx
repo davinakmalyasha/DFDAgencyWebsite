@@ -66,10 +66,10 @@ function getDaysLeft(dateStr: string): number {
 }
 
 function getStatusColor(status: string, daysLeft: number): string {
-    if (status === 'EXPIRED' || daysLeft <= 0) return 'bg-red-100 text-red-800 border-red-300';
-    if (status === 'EXPIRING_SOON' || daysLeft <= 30) return 'bg-yellow-100 text-yellow-800 border-yellow-300';
-    if (status === 'CANCELLED') return 'bg-gray-100 text-gray-500 border-gray-300';
-    return 'bg-green-100 text-green-800 border-green-300';
+    if (status === 'EXPIRED' || daysLeft <= 0) return 'bg-rose-50 text-rose-700 border-rose-200';
+    if (status === 'EXPIRING_SOON' || daysLeft <= 30) return 'bg-amber-50 text-amber-700 border-amber-200';
+    if (status === 'CANCELLED') return 'bg-zinc-50 text-zinc-500 border-zinc-200';
+    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
 }
 
 function getRowBorder(status: string, daysLeft: number): string {
@@ -203,21 +203,21 @@ export default function HostingPage() {
         window.open(`https://wa.me/${normalized}?text=${encodeURIComponent(msg)}`, '_blank');
     };
 
-    if (loading) return <div className="font-bold p-8">LOADING HOSTING DATA...</div>;
+    if (loading) return <div className="p-8 text-sm text-zinc-500">LOADING HOSTING DATA...</div>;
 
     return (
         <div className="space-y-6">
             {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-2">
+                    <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 flex items-center gap-2">
                         <Globe className="w-8 h-8" /> Hosting Monitor
                     </h1>
-                    <p className="text-muted-foreground font-medium">Track hosted websites, domains, and expiry reminders.</p>
+                    <p className="text-sm text-zinc-500">Track hosted websites, domains, and expiry reminders.</p>
                 </div>
                 <Button
                     onClick={openAdd}
-                    className="rounded-none border-2 border-foreground bg-foreground text-background font-bold uppercase tracking-wider shadow-[4px_4px_0px_0px_rgba(0,0,0,0.3)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                    className="rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium"
                 >
                     <Plus className="w-4 h-4 mr-2" /> Add Entry
                 </Button>
@@ -226,23 +226,23 @@ export default function HostingPage() {
             {/* Stats Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                    { label: 'Total', value: stats.total, color: 'border-foreground bg-muted/30' },
-                    { label: 'Active', value: stats.active, color: 'border-green-500 bg-green-50' },
-                    { label: 'Expiring Soon', value: stats.expiringSoon, color: 'border-yellow-500 bg-yellow-50' },
-                    { label: 'Expired', value: stats.expired, color: 'border-red-500 bg-red-50' },
+                    { label: 'Total', value: stats.total, color: 'border-zinc-200 bg-white' },
+                    { label: 'Active', value: stats.active, color: 'border-emerald-200 bg-emerald-50' },
+                    { label: 'Expiring Soon', value: stats.expiringSoon, color: 'border-amber-200 bg-amber-50' },
+                    { label: 'Expired', value: stats.expired, color: 'border-rose-200 bg-rose-50' },
                 ].map((stat) => (
-                    <div key={stat.label} className={`border-2 ${stat.color} p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.15)]`}>
-                        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{stat.label}</p>
-                        <p className="text-3xl font-black">{stat.value}</p>
+                    <div key={stat.label} className={`rounded-2xl border ${stat.color} p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)]`}>
+                        <p className="text-xs font-medium text-zinc-500">{stat.label}</p>
+                        <p className="text-3xl font-semibold tracking-tight text-zinc-900">{stat.value}</p>
                     </div>
                 ))}
             </div>
 
             {/* Form Modal */}
             {showForm && (
-                <div className="border-2 border-foreground bg-background shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-6 space-y-4">
+                <div className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)] p-6 space-y-4">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-lg font-black uppercase tracking-tight">
+                        <h2 className="text-lg font-semibold tracking-tight text-zinc-900">
                             {editingId ? 'Edit Hosting Entry' : 'New Hosting Entry'}
                         </h2>
                         <button onClick={() => setShowForm(false)}>
@@ -252,90 +252,90 @@ export default function HostingPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-1">
-                            <Label className="font-bold uppercase text-xs">Domain *</Label>
+                            <Label className="font-medium text-xs">Domain *</Label>
                             <Input
-                                className="rounded-none border-foreground"
+                                className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                                 placeholder="example.com"
                                 value={form.domain}
                                 onChange={(e) => setForm({ ...form, domain: e.target.value })}
                             />
                         </div>
                         <div className="space-y-1">
-                            <Label className="font-bold uppercase text-xs">Client Name *</Label>
+                            <Label className="font-medium text-xs">Client Name *</Label>
                             <Input
-                                className="rounded-none border-foreground"
+                                className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                                 placeholder="John Doe"
                                 value={form.clientName}
                                 onChange={(e) => setForm({ ...form, clientName: e.target.value })}
                             />
                         </div>
                         <div className="space-y-1">
-                            <Label className="font-bold uppercase text-xs">Client WhatsApp *</Label>
+                            <Label className="font-medium text-xs">Client WhatsApp *</Label>
                             <Input
-                                className="rounded-none border-foreground"
+                                className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                                 placeholder="62812xxxxxxx"
                                 value={form.clientWhatsapp}
                                 onChange={(e) => setForm({ ...form, clientWhatsapp: e.target.value })}
                             />
                         </div>
                         <div className="space-y-1">
-                            <Label className="font-bold uppercase text-xs">Client Email</Label>
+                            <Label className="font-medium text-xs">Client Email</Label>
                             <Input
-                                className="rounded-none border-foreground"
+                                className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                                 placeholder="client@example.com"
                                 value={form.clientEmail}
                                 onChange={(e) => setForm({ ...form, clientEmail: e.target.value })}
                             />
                         </div>
                         <div className="space-y-1">
-                            <Label className="font-bold uppercase text-xs">Hosting Provider *</Label>
+                            <Label className="font-medium text-xs">Hosting Provider *</Label>
                             <Input
-                                className="rounded-none border-foreground"
+                                className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                                 placeholder="Niagahoster, Hostinger..."
                                 value={form.hostingProvider}
                                 onChange={(e) => setForm({ ...form, hostingProvider: e.target.value })}
                             />
                         </div>
                         <div className="space-y-1">
-                            <Label className="font-bold uppercase text-xs">Notify Before (days)</Label>
+                            <Label className="font-medium text-xs">Notify Before (days)</Label>
                             <Input
-                                className="rounded-none border-foreground"
+                                className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                                 type="number"
                                 value={form.notifyBeforeDays}
                                 onChange={(e) => setForm({ ...form, notifyBeforeDays: parseInt(e.target.value) || 30 })}
                             />
                         </div>
                         <div className="space-y-1">
-                            <Label className="font-bold uppercase text-xs">Hosting Start *</Label>
+                            <Label className="font-medium text-xs">Hosting Start *</Label>
                             <Input
-                                className="rounded-none border-foreground"
+                                className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                                 type="date"
                                 value={form.hostingStartDate}
                                 onChange={(e) => setForm({ ...form, hostingStartDate: e.target.value })}
                             />
                         </div>
                         <div className="space-y-1">
-                            <Label className="font-bold uppercase text-xs">Hosting End *</Label>
+                            <Label className="font-medium text-xs">Hosting End *</Label>
                             <Input
-                                className="rounded-none border-foreground"
+                                className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                                 type="date"
                                 value={form.hostingEndDate}
                                 onChange={(e) => setForm({ ...form, hostingEndDate: e.target.value })}
                             />
                         </div>
                         <div className="space-y-1">
-                            <Label className="font-bold uppercase text-xs">Domain End Date</Label>
+                            <Label className="font-medium text-xs">Domain End Date</Label>
                             <Input
-                                className="rounded-none border-foreground"
+                                className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                                 type="date"
                                 value={form.domainEndDate}
                                 onChange={(e) => setForm({ ...form, domainEndDate: e.target.value })}
                             />
                         </div>
                         <div className="space-y-1">
-                            <Label className="font-bold uppercase text-xs">Notes</Label>
+                            <Label className="font-medium text-xs">Notes</Label>
                             <Input
-                                className="rounded-none border-foreground"
+                                className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                                 placeholder="Additional notes..."
                                 value={form.notes}
                                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
@@ -346,7 +346,7 @@ export default function HostingPage() {
                     <Button
                         onClick={handleSubmit}
                         disabled={submitting || !form.domain || !form.clientName || !form.clientWhatsapp || !form.hostingProvider || !form.hostingStartDate || !form.hostingEndDate}
-                        className="rounded-none border-2 border-foreground bg-foreground text-background font-bold uppercase tracking-wider shadow-[4px_4px_0px_0px_rgba(0,0,0,0.3)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                        className="rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium"
                     >
                         {submitting ? 'SAVING...' : editingId ? 'UPDATE ENTRY' : 'CREATE ENTRY'}
                     </Button>
@@ -354,36 +354,40 @@ export default function HostingPage() {
             )}
 
             {/* Hosting Table */}
-            <div className="border-2 border-foreground bg-background shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] overflow-x-auto">
+            <div className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)] overflow-x-auto">
                 <Table>
                     <TableHeader>
-                        <TableRow className="bg-foreground/5 border-b-2 border-foreground">
-                            <TableHead className="font-black uppercase text-xs tracking-wider">Domain</TableHead>
-                            <TableHead className="font-black uppercase text-xs tracking-wider">Client</TableHead>
-                            <TableHead className="font-black uppercase text-xs tracking-wider">Provider</TableHead>
-                            <TableHead className="font-black uppercase text-xs tracking-wider">Hosting End</TableHead>
-                            <TableHead className="font-black uppercase text-xs tracking-wider">Domain End</TableHead>
-                            <TableHead className="font-black uppercase text-xs tracking-wider">Days Left</TableHead>
-                            <TableHead className="font-black uppercase text-xs tracking-wider">Status</TableHead>
-                            <TableHead className="font-black uppercase text-xs tracking-wider text-right">Actions</TableHead>
+                        <TableRow className="bg-zinc-50 border-b border-zinc-200">
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Domain</TableHead>
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Client</TableHead>
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Provider</TableHead>
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Hosting End</TableHead>
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Domain End</TableHead>
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Days Left</TableHead>
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Status</TableHead>
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500 text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {entries.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={8} className="text-center py-8 text-muted-foreground font-bold">
-                                    No hosting entries yet. Click &quot;Add Entry&quot; to get started.
+                                <TableCell colSpan={8} className="py-12">
+                                    <div className="flex flex-col items-center gap-3 text-center">
+                                        <div className="bg-zinc-100 rounded-full p-3"><Globe className="h-5 w-5 text-zinc-400" /></div>
+                                        <p className="text-sm font-medium text-zinc-900">No hosting entries yet.</p>
+                                        <p className="text-sm text-zinc-500">Click &quot;Add Entry&quot; to get started.</p>
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         ) : (
                             entries.map((entry) => {
                                 const daysLeft = getDaysLeft(entry.hostingEndDate);
                                 return (
-                                    <TableRow key={entry.id} className={`${getRowBorder(entry.status, daysLeft)} border-b border-foreground/10`}>
-                                        <TableCell className="font-bold">{entry.domain}</TableCell>
+                                    <TableRow key={entry.id} className={`${getRowBorder(entry.status, daysLeft)} border-b border-zinc-100`}>
+                                        <TableCell className="font-medium">{entry.domain}</TableCell>
                                         <TableCell>
                                             <div className="font-medium">{entry.clientName}</div>
-                                            <div className="text-xs text-muted-foreground">{entry.clientWhatsapp}</div>
+                                            <div className="text-xs text-zinc-500">{entry.clientWhatsapp}</div>
                                         </TableCell>
                                         <TableCell className="text-sm">{entry.hostingProvider}</TableCell>
                                         <TableCell className="text-sm font-mono">
@@ -391,20 +395,20 @@ export default function HostingPage() {
                                         </TableCell>
                                         <TableCell className="text-sm font-mono">
                                             {entry.domainEndDate ? (
-                                                <span className={getDaysLeft(entry.domainEndDate) <= 30 ? 'font-bold text-red-700' : ''}>
+                                                <span className={getDaysLeft(entry.domainEndDate) <= 30 ? 'font-medium text-red-700' : ''}>
                                                     {new Date(entry.domainEndDate).toLocaleDateString('id-ID')}
                                                 </span>
                                             ) : (
-                                                <span className="text-muted-foreground">—</span>
+                                                <span className="text-zinc-500">—</span>
                                             )}
                                         </TableCell>
                                         <TableCell>
-                                            <span className={`inline-block px-2 py-1 text-xs font-black border ${getStatusColor(entry.status, daysLeft)}`}>
+                                            <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium border ${getStatusColor(entry.status, daysLeft)}`}>
                                                 {daysLeft <= 0 ? `${Math.abs(daysLeft)}d OVERDUE` : `${daysLeft}d`}
                                             </span>
                                         </TableCell>
                                         <TableCell>
-                                            <span className={`inline-block px-2 py-1 text-xs font-bold border uppercase ${getStatusColor(entry.status, daysLeft)}`}>
+                                            <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium border ${getStatusColor(entry.status, daysLeft)}`}>
                                                 {entry.status.replace('_', ' ')}
                                             </span>
                                         </TableCell>
@@ -415,7 +419,7 @@ export default function HostingPage() {
                                                     size="icon"
                                                     title="Send WhatsApp Reminder"
                                                     onClick={() => sendWhatsApp(entry.clientWhatsapp, entry.domain, entry.hostingEndDate)}
-                                                    className="rounded-none h-8 w-8 text-green-600 hover:bg-green-100"
+                                                    className="rounded-lg h-8 w-8 text-green-600 hover:bg-green-100"
                                                 >
                                                     <MessageCircle className="w-4 h-4" />
                                                 </Button>
@@ -424,7 +428,7 @@ export default function HostingPage() {
                                                     size="icon"
                                                     title="Edit"
                                                     onClick={() => openEdit(entry)}
-                                                    className="rounded-none h-8 w-8"
+                                                    className="rounded-lg h-8 w-8"
                                                 >
                                                     <Pencil className="w-4 h-4" />
                                                 </Button>
@@ -433,7 +437,7 @@ export default function HostingPage() {
                                                     size="icon"
                                                     title="Delete"
                                                     onClick={() => handleDelete(entry)}
-                                                    className="rounded-none h-8 w-8 text-red-600 hover:bg-red-100"
+                                                    className="rounded-lg h-8 w-8 text-red-600 hover:bg-red-100"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </Button>
@@ -446,7 +450,7 @@ export default function HostingPage() {
                     </TableBody>
                 </Table>
                 {entries.length > 0 && (
-                    <p className="border-t-2 border-foreground/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    <p className="border-t border-zinc-100 px-4 py-3 text-xs text-zinc-500">
                         Showing {entries.length} of {totalEntries} entr{totalEntries === 1 ? 'y' : 'ies'}
                         {totalEntries > 100 ? ' (first 100 shown)' : ''}
                     </p>

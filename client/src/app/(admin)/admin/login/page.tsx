@@ -57,8 +57,8 @@ function googleErrorMessage(status: number | undefined, code: unknown, fallback:
 
 function AdminFallback() {
     return (
-        <div className="min-h-screen flex items-center justify-center bg-background">
-            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+        <div className="min-h-screen flex items-center justify-center bg-zinc-50">
+            <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
         </div>
     );
 }
@@ -237,11 +237,11 @@ function AdminLoginContent() {
     }
 
     return (
-        <div className="min-h-screen w-full flex items-center justify-center bg-background p-4">
-            <Card className="w-full max-w-sm border-2 border-foreground rounded-none shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
-                <CardHeader className="space-y-1 pb-6 border-b-2 border-foreground mb-4 bg-muted/30">
-                    <CardTitle className="text-2xl font-black uppercase tracking-tight">DFD Agency</CardTitle>
-                    <CardDescription className="text-foreground/70 font-medium">
+        <div className="min-h-screen w-full flex items-center justify-center bg-zinc-50 p-4 [background-image:radial-gradient(ellipse_at_top,rgba(16,24,40,0.08),transparent_60%)]">
+            <Card className="w-full max-w-sm bg-white border border-zinc-200 rounded-2xl shadow-xl">
+                <CardHeader className="space-y-1 pb-4 mb-2">
+                    <CardTitle className="text-2xl font-semibold tracking-tight text-zinc-900">DFD Agency</CardTitle>
+                    <CardDescription className="text-sm text-zinc-500">
                         Admin Command Center
                     </CardDescription>
                 </CardHeader>
@@ -254,15 +254,15 @@ function AdminLoginContent() {
                                 aria-labelledby="admin-otp-title"
                                 noValidate
                             >
-                                <h2 id="admin-otp-title" className="text-sm text-muted-foreground">
-                                    Enter the 6-digit code sent to <span className="font-bold">{otp.email}</span>
+                                <h2 id="admin-otp-title" className="text-sm text-zinc-500">
+                                    Enter the 6-digit code sent to <span className="text-sm font-medium text-zinc-700">{otp.email}</span>
                                 </h2>
                                 <FormField
                                     control={otpForm.control}
                                     name="code"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel className="font-bold">Verification code</FormLabel>
+                                            <FormLabel className="text-sm font-medium text-zinc-700">Verification code</FormLabel>
                                             <FormDescription>Enter the 6-digit code from your email.</FormDescription>
                                             <FormControl>
                                                 <Input
@@ -277,7 +277,7 @@ function AdminLoginContent() {
                                                     required
                                                     pattern="[0-9]{6}"
                                                     maxLength={6}
-                                                    className="border-foreground focus-visible:ring-foreground rounded-none text-center text-2xl tracking-[0.5em]"
+                                                    className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none text-center text-2xl tracking-[0.5em]"
                                                     {...field}
                                                 />
                                             </FormControl>
@@ -290,12 +290,12 @@ function AdminLoginContent() {
                                 </p>
                                 <Button
                                     type="submit"
-                                    className="w-full rounded-none font-bold tracking-widest uppercase transition-all hover:bg-white hover:text-black border-2 border-transparent hover:border-black active:translate-y-1 active:shadow-none shadow-[4px_4px_0px_0px_rgba(0,0,0,0.5)]"
+                                    className="w-full rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium"
                                     disabled={isLoading}
                                 >
                                     {isLoading ? 'Verifying...' : 'Verify'}
                                 </Button>
-                                <Button type="button" variant="ghost" className="w-full rounded-none text-xs" onClick={() => { setOtp(null); otpForm.reset(); }}>Back to sign in</Button>
+                                <Button type="button" variant="ghost" className="w-full rounded-lg text-sm hover:bg-zinc-50 transition-colors duration-150" onClick={() => { setOtp(null); otpForm.reset(); }}>Back to sign in</Button>
                             </form>
                         </Form>
                     ) : (
@@ -306,11 +306,11 @@ function AdminLoginContent() {
                                     name="identity"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel className="font-bold">Email or Username</FormLabel>
+                                            <FormLabel className="text-sm font-medium text-zinc-700">Email or Username</FormLabel>
                                             <FormControl>
                                                 <Input
                                                     placeholder="admin@dfdagency.com"
-                                                    className="border-foreground focus-visible:ring-foreground rounded-none"
+                                                    className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                                                     autoComplete="username"
                                                     {...field}
                                                 />
@@ -324,12 +324,12 @@ function AdminLoginContent() {
                                     name="password"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel className="font-bold">Password</FormLabel>
+                                            <FormLabel className="text-sm font-medium text-zinc-700">Password</FormLabel>
                                             <FormControl>
                                                 <Input
                                                     type="password"
                                                     placeholder="••••••••"
-                                                    className="border-foreground focus-visible:ring-foreground rounded-none"
+                                                    className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                                                     autoComplete="current-password"
                                                     {...field}
                                                 />
@@ -340,23 +340,23 @@ function AdminLoginContent() {
                                 />
                                 <Button
                                     type="submit"
-                                    className="w-full rounded-none font-bold tracking-widest uppercase transition-all hover:bg-white hover:text-black border-2 border-transparent hover:border-black active:translate-y-1 active:shadow-none shadow-[4px_4px_0px_0px_rgba(0,0,0,0.5)]"
+                                    className="w-full rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium"
                                     disabled={isLoading}
                                 >
                                     {isLoading ? 'Authenticating...' : 'Engage'}
                                 </Button>
-                                <p className="text-[10px] text-center text-muted-foreground">
+                                <p className="text-xs text-center text-zinc-500">
                                     Staff only. Password + email code. Sessions last up to 90 days.
                                 </p>
                                 {GOOGLE_CLIENT_ID && (
                                     <>
                                         <div className="flex items-center gap-3" aria-hidden="true">
-                                            <span className="h-px flex-1 bg-foreground/20" />
-                                            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">or</span>
-                                            <span className="h-px flex-1 bg-foreground/20" />
+                                            <span className="h-px flex-1 bg-zinc-200" />
+                                            <span className="text-xs text-zinc-400">or</span>
+                                            <span className="h-px flex-1 bg-zinc-200" />
                                         </div>
                                         <div ref={googleBtn} className="flex justify-center" />
-                                        <p className="text-[10px] text-center text-muted-foreground">
+                                        <p className="text-xs text-center text-zinc-500">
                                             Google sign-in uses your staff email. SUPERADMIN still enters the email code.
                                         </p>
                                     </>

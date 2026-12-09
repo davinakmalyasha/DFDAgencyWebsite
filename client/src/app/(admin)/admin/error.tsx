@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, RefreshCcw, Home, Terminal } from 'lucide-react';
+import { AlertTriangle, RefreshCcw, Home, Terminal } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
@@ -22,47 +22,44 @@ export default function AdminError({
             <motion.div
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                className="w-full"
+                className="w-full bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)] p-8"
             >
                 <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2 bg-red-100 rounded-lg">
-                        <AlertCircle className="w-6 h-6 text-red-600" />
+                    <div className="p-3 bg-rose-50 rounded-full">
+                        <AlertTriangle className="w-6 h-6 text-rose-600" />
                     </div>
-                    <span className="text-xs font-black tracking-widest uppercase text-red-600">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-rose-600">
                         Admin Protocol Breach
                     </span>
                 </div>
 
-                <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-zinc-950 uppercase mb-6 leading-none">
-                    Component <br /> 
+                <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 mb-6">
+                    Component <br />
                     <span className="text-zinc-400 font-normal italic">Destabilized.</span>
                 </h1>
 
-                <div className="bg-zinc-50 border-2 border-zinc-200 p-6 rounded-2xl mb-8 font-mono text-sm relative group overflow-hidden">
-                    <div className="flex items-center gap-2 mb-3 text-zinc-400 text-[10px] uppercase tracking-widest font-bold">
+                <div className="bg-zinc-50 border border-zinc-200 p-6 rounded-2xl mb-8 text-sm relative group overflow-hidden">
+                    <div className="flex items-center gap-2 mb-3 text-zinc-400 text-[11px] font-semibold uppercase tracking-wider">
                         <Terminal className="w-3 h-3" />
                         Stack Trace Excerpt
                     </div>
                     <p className="text-zinc-600 break-words leading-relaxed relative z-10">
                         {error.message || "An unhandled exception occurred during the administrative process."}
                     </p>
-                    <div className="absolute -bottom-4 -right-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                        <AlertCircle className="w-24 h-24 text-zinc-950" />
-                    </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-4">
-                    <Button 
+                    <Button
                         onClick={() => reset()}
-                        className="h-12 px-8 rounded-none border-2 border-zinc-950 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all bg-zinc-950 text-white font-bold uppercase tracking-widest text-xs flex-1"
+                        className="h-11 px-6 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 text-sm font-medium flex-1"
                     >
                         <RefreshCcw className="w-4 h-4 mr-2" />
                         Re-initialize Module
                     </Button>
-                    <Button 
+                    <Button
                         variant="outline"
                         asChild
-                        className="h-12 px-8 rounded-none border-2 border-zinc-950 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all font-bold uppercase tracking-widest text-xs flex-1"
+                        className="h-11 px-6 rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 text-sm font-medium flex-1"
                     >
                         <Link href="/admin">
                             <Home className="w-4 h-4 mr-2" />
@@ -72,7 +69,7 @@ export default function AdminError({
                 </div>
             </motion.div>
 
-            <div className="mt-12 font-mono text-[9px] uppercase tracking-[0.3em] text-zinc-300">
+            <div className="mt-8 text-xs text-zinc-400">
                 © DFD ADMIN_OS // FAULT_RECOVERY_ENGAGED
             </div>
         </div>

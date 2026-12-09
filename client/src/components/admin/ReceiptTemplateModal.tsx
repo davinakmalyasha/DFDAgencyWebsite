@@ -67,18 +67,18 @@ ${portalUrl}
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="border-4 border-foreground rounded-none shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] bg-background max-w-lg">
+            <DialogContent className="rounded-2xl border border-zinc-200 bg-white shadow-xl max-w-lg">
                 <DialogHeader>
-                    <DialogTitle className="text-2xl font-black uppercase tracking-tight">Order Receipt Template</DialogTitle>
+                    <DialogTitle className="text-xl font-semibold tracking-tight text-zinc-900">Order Receipt Template</DialogTitle>
                     <DialogDescription className="font-medium">
                         Copy or download this template to share with the client or for internal records.
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="mt-4 bg-muted/30 border-2 border-foreground p-4 font-mono text-xs whitespace-pre-wrap relative group">
+                <div className="mt-4 bg-zinc-50 border border-zinc-200 p-4 font-mono text-xs whitespace-pre-wrap relative group">
                     {templateText}
                     <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button size="icon" variant="outline" className="h-8 w-8 rounded-none border-2 border-foreground" onClick={handleCopy}>
+                        <Button size="icon" variant="outline" className="h-8 w-8 rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150" onClick={handleCopy}>
                             {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
                         </Button>
                     </div>
@@ -87,14 +87,14 @@ ${portalUrl}
                 <DialogFooter className="flex-col sm:flex-row gap-3 pt-6">
                     <Button 
                         variant="outline" 
-                        className="rounded-none border-2 border-foreground font-bold uppercase tracking-widest hover:bg-muted transition-none flex-1"
+                        className="rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 font-medium flex-1"
                         onClick={handleDownload}
                     >
                         <Download className="w-4 h-4 mr-2" />
                         Download .txt
                     </Button>
                     <Button 
-                        className="rounded-none border-2 border-foreground bg-zinc-950 text-white font-bold uppercase tracking-widest hover:bg-zinc-800 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-none flex-1"
+                        className="rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium flex-1"
                         onClick={handleCopy}
                     >
                         {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
