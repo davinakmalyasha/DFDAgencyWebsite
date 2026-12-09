@@ -83,12 +83,12 @@ function rewriteDestination() {
 
 const CSP_REPORT_ONLY = [
     "default-src 'self'",
-    "script-src 'self' https://www.googletagmanager.com https://connect.facebook.net https://accounts.google.com 'unsafe-inline'",
+    "script-src 'self' https://www.googletagmanager.com https://connect.facebook.net https://accounts.google.com https://challenges.cloudflare.com 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline'",
     'img-src \'self\' data: blob: https:',
     "font-src 'self' data:",
-    "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://connect.facebook.net https://www.facebook.com https://accounts.google.com https://open.er-api.com",
-    'frame-src https://accounts.google.com',
+    "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://connect.facebook.net https://www.facebook.com https://accounts.google.com https://open.er-api.com https://challenges.cloudflare.com",
+    'frame-src https://accounts.google.com https://challenges.cloudflare.com',
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
