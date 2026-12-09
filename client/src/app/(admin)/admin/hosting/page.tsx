@@ -224,7 +224,7 @@ export default function HostingPage() {
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="admin-stagger grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                     { label: 'Total', value: stats.total, color: 'border-zinc-200 bg-white' },
                     { label: 'Active', value: stats.active, color: 'border-emerald-200 bg-emerald-50' },
@@ -240,7 +240,7 @@ export default function HostingPage() {
 
             {/* Form Modal */}
             {showForm && (
-                <div className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)] p-6 space-y-4">
+                <div className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)] p-6 space-y-4 motion-safe:animate-in motion-safe:fade-in-0 duration-200 ease-out">
                     <div className="flex items-center justify-between">
                         <h2 className="text-lg font-semibold tracking-tight text-zinc-900">
                             {editingId ? 'Edit Hosting Entry' : 'New Hosting Entry'}
@@ -368,7 +368,7 @@ export default function HostingPage() {
                             <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500 text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
-                    <TableBody>
+                    <TableBody className="admin-rows">
                         {entries.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={8} className="py-12">

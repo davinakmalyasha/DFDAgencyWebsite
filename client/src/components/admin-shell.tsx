@@ -22,7 +22,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
     return (
         <AuthGate loginPath="/admin/login" adminOnly>
-        <div className="flex min-h-screen bg-zinc-50">
+        <div className="admin-scope flex min-h-screen bg-zinc-50">
             {/* Desktop Sidebar */}
             <AppSidebar />
 

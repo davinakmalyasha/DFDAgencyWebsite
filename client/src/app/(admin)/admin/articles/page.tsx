@@ -102,7 +102,7 @@ export default function ArticlesPage() {
                             <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500 text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
-                    <TableBody>
+                    <TableBody className="admin-rows">
                         {loading ? (
                             <TableSkeleton columns={5} rows={5} />
                         ) : articles.length === 0 ? (

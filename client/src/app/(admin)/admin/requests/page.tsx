@@ -62,7 +62,7 @@ export default function AdminRequestsPage() {
                 <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Client Requests</h1>
                 <Select value={filter} onValueChange={setFilter}><SelectTrigger className="w-40 rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="PENDING">Pending</SelectItem><SelectItem value="APPROVED">Approved</SelectItem><SelectItem value="REJECTED">Rejected</SelectItem><SelectItem value="ALL">All</SelectItem></SelectContent></Select>
             </div>
-            <div className="grid gap-3">
+            <div className="admin-stagger grid gap-3">
                 {rows.map((r) => (
                     <Card key={r.id} className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
                         <CardHeader className="border-b border-zinc-200 py-3"><CardTitle className="text-sm font-semibold text-zinc-900 flex justify-between"><span>{r.type} — {r.title}</span><span className={r.status === 'PENDING' ? 'inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium border border-amber-200 bg-amber-50 text-amber-700' : r.status === 'APPROVED' ? 'inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-700' : 'inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium border border-rose-200 bg-rose-50 text-rose-700'}>{r.status}</span></CardTitle><p className="text-xs text-zinc-500">{r.User?.email} • Order {r.orderId || '—'} • {new Date(r.createdAt).toLocaleString()}</p></CardHeader>

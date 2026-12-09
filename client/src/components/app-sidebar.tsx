@@ -1,5 +1,7 @@
 'use client';
 
+import { useId } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { LayoutDashboard, Users, MessageSquare, Briefcase, FileText, Settings, KeySquare, LogOut, Globe, Activity, Megaphone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -26,6 +28,9 @@ const navigation = [
 export function AppSidebar({ className }: { className?: string }) {
     const pathname = usePathname();
     const { user } = useSession();
+    const reduceMotion = useReducedMotion();
+    // Per-instance id: desktop + mobile sheet sidebars can both be mounted.
+    const activeLayoutId = `admin-nav-active-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
     const visibleNavigation = filterAdminNavigation(user?.role, navigation);
 
     const handleLogout = async () => {
@@ -54,7 +59,7 @@ export function AppSidebar({ className }: { className?: string }) {
             </div>
 
             {/* Navigation Links */}
-            <div className="flex-1 overflow-y-auto py-4">
+            <div className="admin-nav-scroll flex-1 overflow-y-auto py-4">
                 <div className="px-4 mb-2">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Navigation</p>
                 </div>
@@ -65,13 +70,23 @@ export function AppSidebar({ className }: { className?: string }) {
                             <Link
                                 key={item.name}
                                 href={item.href}
-                                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${isActive
-                                    ? 'bg-zinc-900 text-white shadow-sm'
+                                className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${isActive
+                                    ? 'text-white'
                                     : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
                                     }`}
                             >
-                                <item.icon className="w-5 h-5 shrink-0" />
-                                <span>{item.name}</span>
+                                {isActive && (reduceMotion ? (
+                                    <span aria-hidden="true" className="absolute inset-0 rounded-lg bg-zinc-900 shadow-sm" />
+                                ) : (
+                                    <motion.span
+                                        aria-hidden="true"
+                                        layoutId={activeLayoutId}
+                                        className="absolute inset-0 rounded-lg bg-zinc-900 shadow-sm"
+                                        transition={{ duration: 0.2, ease: "easeOut" }}
+                                    />
+                                ))}
+                                <item.icon className="relative z-10 w-5 h-5 shrink-0" />
+                                <span className="relative z-10">{item.name}</span>
                             </Link>
                         );
                     })}
