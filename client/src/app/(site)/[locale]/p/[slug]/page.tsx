@@ -10,6 +10,8 @@ import { getDictionary } from '@/i18n/messages';
 import { defaultLocale, isLocale, localePath, type Locale } from '@/i18n/config';
 import { SITE_URL } from '@/lib/site';
 
+export const revalidate = 3600;
+
 interface PageProps { params: Promise<{ locale: string; slug: string }> }
 
 async function loadProject(slug: string): Promise<{ project: Project | null; failed: boolean }> {

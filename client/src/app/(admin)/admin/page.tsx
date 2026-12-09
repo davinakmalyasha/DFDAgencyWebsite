@@ -11,7 +11,15 @@ function roleFromToken(token: string | undefined): string | undefined {
             role?: unknown;
             exp?: unknown;
         };
-        if (typeof claims.exp === 'number' && claims.exp * 1000 <= Date.now()) return undefined;
+        // Fail closed: missing/non-numeric exp is treated as expired. Claims
+        // here are only used for UX routing — never authorize here, the
+        // backend verifies every request.
+        if (
+            typeof claims.exp !== 'number' ||
+            !Number.isFinite(claims.exp) ||
+            claims.exp * 1000 <= Date.now()
+        )
+            return undefined;
         return typeof claims.role === 'string' ? claims.role : undefined;
     } catch {
         return undefined;

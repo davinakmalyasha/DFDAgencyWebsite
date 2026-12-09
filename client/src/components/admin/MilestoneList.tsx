@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Trash2, Image as ImageIcon, ExternalLink, Loader2 } from 'lucide-react';
 import api from '@/lib/axios';
 import { getResponseMessage } from '@/lib/utils';
+import { safeHttpUrl } from '@/lib/public-content';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 
@@ -59,19 +60,25 @@ export function MilestoneList({ milestones, onChanged }: Props) {
 
     return (
         <div className="space-y-3">
-            {milestones.map(m => (
+            {milestones.map(m => {
+                const safeCoverUrl = safeHttpUrl(m.coverUrl);
+                return (
                 <div
                     key={m.id}
                     className="border-2 border-foreground bg-background shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] flex gap-0 overflow-hidden"
                 >
-                    {m.coverUrl ? (
-                        <a href={m.coverUrl} target="_blank" rel="noreferrer" className="shrink-0 w-24 h-24 bg-muted border-r-2 border-foreground relative group">
+                    {safeCoverUrl ? (
+                        <a href={safeCoverUrl} target="_blank" rel="noreferrer" className="shrink-0 w-24 h-24 bg-muted border-r-2 border-foreground relative group">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={m.coverUrl} alt={m.title} className="w-full h-full object-cover" />
+                            <img src={safeCoverUrl} alt={m.title} className="w-full h-full object-cover" />
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                 <ExternalLink className="w-5 h-5 text-white" />
                             </div>
                         </a>
+                    ) : m.coverUrl ? (
+                        <div className="flex w-24 shrink-0 items-center justify-center break-all border-r-2 border-foreground bg-muted p-2 text-center text-[10px] font-bold">
+                            {m.coverUrl}
+                        </div>
                     ) : (
                         <div className="shrink-0 w-24 h-24 bg-muted border-r-2 border-foreground flex items-center justify-center">
                             <ImageIcon className="w-6 h-6 text-muted-foreground" />
@@ -111,7 +118,8 @@ export function MilestoneList({ milestones, onChanged }: Props) {
                         </div>
                     </div>
                 </div>
-            ))}
+                );
+            })}
         </div>
     );
 }

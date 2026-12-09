@@ -38,7 +38,12 @@ api.interceptors.response.use(
         if (status === 401 && !isAuthCall && typeof window !== 'undefined' && !redirecting) {
             const path = window.location.pathname;
             const isLoginPage = path.endsWith('/client/login') || path === '/admin/login';
-            if (!isLoginPage) {
+            // Only protected shells bounce to login; a 401 from a public
+            // settings/content call must not bounce anonymous visitors.
+            const segments = path.split('/').filter(Boolean);
+            const isProtectedPath =
+                segments[0] === 'admin' || segments.includes('client') || segments.includes('order');
+            if (!isLoginPage && isProtectedPath) {
                 redirecting = true;
                 const locale = localeFromPathname(path);
                 const login = path.startsWith('/admin') ? '/admin/login' : `/${locale}/client/login`;

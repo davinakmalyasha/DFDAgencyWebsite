@@ -13,6 +13,8 @@ import { defaultLocale, isLocale, localePath, type Locale } from '@/i18n/config'
 import { formatDate } from '@/i18n/format';
 import { SITE_URL } from '@/lib/site';
 
+export const revalidate = 3600;
+
 type PageProps = { params: Promise<{ locale: string; slug: string }> };
 
 async function loadArticle(slug: string): Promise<{ article: Article | null; failed: boolean }> {

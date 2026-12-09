@@ -115,3 +115,9 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax .scroller {
+    animation-play-state: paused !important;
+  }
+}

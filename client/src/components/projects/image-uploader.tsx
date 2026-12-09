@@ -38,7 +38,8 @@ export function ImageUploader({ value, onChange, onError }: ImageUploaderProps) 
             const res = await api.post('/upload', formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
-                }
+                },
+                timeout: 60000,
             });
             if (res.data.success) {
                 toast.success('Image uploaded');

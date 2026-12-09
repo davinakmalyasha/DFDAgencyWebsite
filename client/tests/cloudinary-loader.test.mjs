@@ -43,3 +43,19 @@ test('does not rewrite non-image Cloudinary assets', () => {
     const raw = 'https://res.cloudinary.com/demo/raw/upload/report.pdf';
     assert.equal(loader({ src: raw, width: 100 }), raw);
 });
+
+test('does not rewrite host-spoof URLs that merely mention Cloudinary', () => {
+    const lookAlike = 'https://res.cloudinary.com.evil.example/demo/image/upload/photo.jpg';
+    assert.equal(loader({ src: lookAlike, width: 800 }), lookAlike);
+    const smuggled = 'https://cdn.example.com/redirect?u=https://res.cloudinary.com/demo/image/upload/photo.jpg';
+    assert.equal(loader({ src: smuggled, width: 800 }), smuggled);
+    const prefixTrick = 'https://evilres.cloudinary.com/demo/image/upload/photo.jpg';
+    assert.equal(loader({ src: prefixTrick, width: 800 }), prefixTrick);
+});
+
+test('strips the query string from the Cloudinary public id', () => {
+    assert.equal(
+        loader({ src: 'https://res.cloudinary.com/demo/image/upload/v1712345678/folder/photo.jpg?foo=bar&x=1', width: 640 }),
+        'https://res.cloudinary.com/demo-cloud/image/upload/f_auto,c_limit,w_640,q_auto/folder/photo.jpg'
+    );
+});

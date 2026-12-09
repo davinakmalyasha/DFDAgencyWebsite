@@ -49,9 +49,17 @@ function redirectUrl(url: URL) {
     return response;
 }
 
+// Fail closed: a token without a finite numeric exp is treated as expired.
+// Claims here are only used for UX routing — never authorize here, the
+// backend verifies every request.
 function isExpired(token: string): boolean {
     const claims = decodeClaims(token);
-    return !claims || (typeof claims.exp === 'number' && claims.exp * 1000 <= Date.now());
+    return (
+        !claims ||
+        typeof claims.exp !== 'number' ||
+        !Number.isFinite(claims.exp) ||
+        claims.exp * 1000 <= Date.now()
+    );
 }
 
 function decodeClaims(token: string): { role?: string; exp?: number } | null {

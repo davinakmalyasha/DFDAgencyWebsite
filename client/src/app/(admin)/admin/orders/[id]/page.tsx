@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, use } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/axios';
 import { getResponseMessage } from '@/lib/utils';
+import { safeHttpUrl } from '@/lib/public-content';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -276,9 +277,22 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                             {order.driveFolderUrl && (
                                 <div>
                                     <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Drive Folder</p>
-                                    <a href={order.driveFolderUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline break-all text-sm flex items-center gap-1">
-                                        <LinkIcon className="w-3 h-3 shrink-0" /> Open Drive folder
-                                    </a>
+                                    {(() => {
+                                        const safeDriveFolderUrl = safeHttpUrl(order.driveFolderUrl);
+                                        return safeDriveFolderUrl ? (
+                                            <a href={safeDriveFolderUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline break-all text-sm flex items-center gap-1">
+                                                <LinkIcon className="w-3 h-3 shrink-0" /> Open Drive folder
+                                            </a>
+                                        ) : (
+                                            <p className="break-all text-sm font-bold">{order.driveFolderUrl}</p>
+                                        );
+                                    })()}
+                                </div>
+                            )}
+                            {order.handoffUrl && !safeHttpUrl(order.handoffUrl) && (
+                                <div>
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Handoff URL (invalid)</p>
+                                    <p className="break-all text-sm font-bold">{order.handoffUrl}</p>
                                 </div>
                             )}
                             <div className="space-y-2 pt-2 border-t-2 border-dashed">
@@ -333,16 +347,25 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                                 <Button onClick={handleAddResource} size="icon" className="rounded-none border-2 border-foreground shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"><Plus className="w-4 h-4" /></Button>
                             </div>
                             <div className="space-y-2 pt-2">
-                                {resources.length === 0 ? <p className="text-xs italic text-muted-foreground">No resources yet.</p> : resources.map((res) => (
+                                {resources.length === 0 ? <p className="text-xs italic text-muted-foreground">No resources yet.</p> : resources.map((res) => {
+                                    const safeResourceUrl = safeHttpUrl(res.url);
+                                    return (
                                     <div key={res.id} className="flex items-center justify-between p-2 border-2 border-foreground text-sm group">
-                                        <a href={res.url} target="_blank" rel="noopener noreferrer" className="font-bold underline truncate mr-2 flex items-center gap-1">
-                                            <LinkIcon className="w-3 h-3" /> {res.title}
-                                        </a>
+                                        {safeResourceUrl ? (
+                                            <a href={safeResourceUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline truncate mr-2 flex items-center gap-1">
+                                                <LinkIcon className="w-3 h-3" /> {res.title}
+                                            </a>
+                                        ) : (
+                                            <span className="mr-2 flex min-w-0 items-center gap-1 font-bold">
+                                                <LinkIcon className="w-3 h-3 shrink-0" /> <span className="truncate">{res.title}: {res.url}</span>
+                                            </span>
+                                        )}
                                         <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 text-red-500" onClick={() => handleDeleteResource(res.id)}>
                                             <Trash2 className="w-3 h-3" />
                                         </Button>
                                     </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </CardContent>
                     </Card>

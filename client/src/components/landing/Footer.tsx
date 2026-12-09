@@ -48,7 +48,6 @@ export function Footer({ settings }: FooterProps) {
                                     fill
                                     className="object-cover"
                                     sizes="32px"
-                                    priority
                                     unoptimized
                                 />
                             </div>

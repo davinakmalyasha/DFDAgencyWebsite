@@ -23,8 +23,9 @@ export function LanguageSwitcher({ className, tone = 'light' }: LanguageSwitcher
 
     const change = (next: Locale) => {
         if (next === activeLocale) return;
+        const secure = window.location.protocol === 'https:' ? '; Secure' : '';
         // eslint-disable-next-line react-hooks/immutability -- browser cookie API, not React state
-        document.cookie = `${localeCookieName}=${next}; Path=/; Max-Age=${localeCookieMaxAge}; SameSite=Lax`;
+        document.cookie = `${localeCookieName}=${next}; Path=/; Max-Age=${localeCookieMaxAge}; SameSite=Lax${secure}`;
         const nextPath = switchLocalePath(pathname || '/', next);
         const suffix = typeof window === 'undefined' ? '' : window.location.search + window.location.hash;
         window.location.replace(`${nextPath}${suffix}`);
