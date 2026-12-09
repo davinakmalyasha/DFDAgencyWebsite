@@ -227,6 +227,10 @@ export function PortfolioMasonry({ projects = [] }: { projects?: PortfolioProjec
                             <span className="text-[8px] font-mono text-zinc-300 uppercase tracking-[0.3em]">{dict.portfolio.standby}</span>
                         </div>
                     </motion.div>
+                ) : filteredItems.length === 0 ? (
+                    <p className="py-16 text-center text-sm font-medium uppercase tracking-widest text-zinc-400">
+                        {dict.portfolio.emptyDescription}
+                    </p>
                 ) : (
                     <motion.div
                         layout

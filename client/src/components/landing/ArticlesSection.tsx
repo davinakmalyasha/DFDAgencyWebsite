@@ -1,18 +1,23 @@
-"use client";
-
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, CalendarDays } from "lucide-react";
-import { useDictionary, useLocale, interpolate } from "@/i18n/provider";
-import { localePath } from "@/i18n/config";
+import { localePath, type Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/messages";
+import { interpolate } from "@/i18n/interpolate";
 import { formatDate } from "@/i18n/format";
 import type { Article } from "@dfd/shared";
 
-export function ArticlesSection({ articles }: { articles: Article[] }) {
-    const dict = useDictionary();
-    const locale = useLocale();
-    const t = dict.articles;
-
+// Server component: no interactivity — locale and copy arrive as props from
+// the (server) home page, keeping this section out of the client bundle.
+export function ArticlesSection({
+    articles,
+    locale,
+    text: t,
+}: {
+    articles: Article[];
+    locale: Locale;
+    text: Dictionary["articles"];
+}) {
     if (articles.length === 0) return null;
 
     return (

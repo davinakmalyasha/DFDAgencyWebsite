@@ -8,8 +8,7 @@ import { SessionProvider } from '@/components/providers/SessionProvider';
 import { LocaleProvider } from '@/i18n/provider';
 import { Toaster } from '@/components/ui/sonner';
 import { NetworkStatus } from '@/components/ui/network-status';
-import { ChatProvider } from '@/components/chat/ChatProvider';
-import { ChatPanel, ChatWidget } from '@/components/chat/ChatPanel';
+import { LazyChat } from '@/components/chat/LazyChat';
 import { getDictionary } from '@/i18n/messages';
 import {
     defaultLocale,
@@ -110,17 +109,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
             </head>
             <body className={`${plusJakartaSans.variable} font-sans antialiased bg-zinc-50 text-zinc-950`}>
                 <Analytics gaId={gaId} pixelId={pixelId} />
-                <LocaleProvider locale={locale}>
+                <LocaleProvider locale={locale} dictionary={getDictionary(locale)}>
                     <SessionProvider>
                         <SmoothScrolling>
                             {children}
                         </SmoothScrolling>
                         <Toaster position="top-right" />
                         <NetworkStatus />
-                        <ChatProvider>
-                            <ChatPanel />
-                            <ChatWidget />
-                        </ChatProvider>
+                        <LazyChat />
                     </SessionProvider>
                 </LocaleProvider>
             </body>

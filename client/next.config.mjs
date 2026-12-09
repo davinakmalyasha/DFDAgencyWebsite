@@ -94,6 +94,8 @@ const CSP_REPORT_ONLY = [
     "form-action 'self'",
     "frame-ancestors 'none'",
     "worker-src 'self' blob:",
+    'report-uri /api/csp-report',
+    'report-to csp-endpoint',
 ].join('; ');
 
 const SECURITY_HEADERS = [
@@ -105,8 +107,10 @@ const SECURITY_HEADERS = [
         key: 'Permissions-Policy',
         value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
     },
-    // Report-Only only: collect violations before enforcing.
+    // Report-Only only: collect violations before enforcing. Reports land at
+    // /api/csp-report (browser logs are not collectable at scale).
     { key: 'Content-Security-Policy-Report-Only', value: CSP_REPORT_ONLY },
+    { key: 'Reporting-Endpoints', value: 'csp-endpoint="/api/csp-report"' },
 ];
 
 const NO_STORE_HEADERS = [{ key: 'Cache-Control', value: 'private, no-store' }];
