@@ -156,7 +156,7 @@ function TestimonialImage({ src, alt }: { src?: string | null; alt: string }) {
 
     return (
         <Image 
-            src={isError || !src ? "/logo.png" : src} 
+            src={isError || !src ? "/logo-opt.webp" : src}
             alt={alt} 
             width={48} 
             height={48} 

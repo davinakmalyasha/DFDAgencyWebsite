@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import {
     motion,
     useScroll,
@@ -32,7 +32,12 @@ function ParallaxText({ children, baseVelocity = 100 }: ParallaxTextProps) {
     const x = useTransform(baseX, (v) => `${wrap(-20, -45, v)}%`);
 
     const directionFactor = useRef<number>(1);
+    const reducedMotionQuery = useMemo(
+        () => (typeof window === "undefined" ? null : window.matchMedia("(prefers-reduced-motion: reduce)")),
+        []
+    );
     useAnimationFrame((t, delta) => {
+        if (reducedMotionQuery?.matches) return;
         let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
 
         if (velocityFactor.get() < 0) {

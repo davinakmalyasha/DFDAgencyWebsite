@@ -8,7 +8,6 @@ import { NetworkStatus } from '@/components/ui/network-status';
 import { SmoothScrolling } from '@/components/providers/SmoothScrolling';
 import { SessionProvider } from '@/components/providers/SessionProvider';
 import { LocaleProvider } from '@/i18n/provider';
-import { ChatProvider } from '@/components/chat/ChatProvider';
 import { SITE_URL } from '@/lib/site';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -35,9 +34,7 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
                 <LocaleProvider locale="en">
                     <SessionProvider>
                         <SmoothScrolling>
-                            <ChatProvider>
-                                <AdminShell>{children}</AdminShell>
-                            </ChatProvider>
+                            <AdminShell>{children}</AdminShell>
                         </SmoothScrolling>
                         <Toaster position="top-right" />
                         <NetworkStatus />

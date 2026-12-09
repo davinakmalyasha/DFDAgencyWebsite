@@ -3,12 +3,23 @@
 import { useEffect, useState, useRef, useSyncExternalStore } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
-const subscribeToClient = () => () => {};
-const getClientSnapshot = () => true;
+function subscribeToClient(onChange: () => void) {
+    const pointer = window.matchMedia("(pointer: fine)");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    pointer.addEventListener("change", onChange);
+    motion.addEventListener("change", onChange);
+    return () => {
+        pointer.removeEventListener("change", onChange);
+        motion.removeEventListener("change", onChange);
+    };
+}
+const getClientSnapshot = () =>
+    window.matchMedia("(pointer: fine)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const getServerSnapshot = () => false;
 
 export function CustomCursor() {
-    const isMounted = useSyncExternalStore(subscribeToClient, getClientSnapshot, getServerSnapshot);
+    const isEnabled = useSyncExternalStore(subscribeToClient, getClientSnapshot, getServerSnapshot);
     const [isHovering, setIsHovering] = useState(false);
     const [cursorText, setCursorText] = useState("");
     const styleInjectedRef = useRef(false);
@@ -24,6 +35,7 @@ export function CustomCursor() {
     const smoothMouseY = useSpring(mouseY, smoothOptions);
 
     useEffect(() => {
+        if (!isEnabled) return;
         // Inject cursor-hiding style only once
         if (!styleInjectedRef.current && typeof document !== "undefined") {
             styleInjectedRef.current = true;
@@ -85,9 +97,9 @@ export function CustomCursor() {
                 styleInjectedRef.current = false;
             }
         };
-    }, [cursorSize, mouseX, mouseY]);
+    }, [cursorSize, isEnabled, mouseX, mouseY]);
 
-    if (!isMounted) return null;
+    if (!isEnabled) return null;
 
     return (
         <motion.div

@@ -93,30 +93,30 @@ function handleAdmin(request: NextRequest) {
     if (!token && !isLogin) {
         const login = new URL('/admin/login', request.url);
         login.searchParams.set('next', pathname + search);
-        return NextResponse.redirect(login);
+        return authRedirect(login);
     }
 
     if (token && isLogin) {
         if (!isAdminRole(claims?.role)) {
-            return NextResponse.redirect(new URL(`/${locale}/client/dashboard`, request.url));
+            return authRedirect(new URL(`/${locale}/client/dashboard`, request.url));
         }
         const destination = resolveAdminDestination(
             claims?.role,
             request.nextUrl.searchParams.get('next')
         );
-        return NextResponse.redirect(new URL(destination, request.url));
+        return authRedirect(new URL(destination, request.url));
     }
 
     if (token && !isAdminRole(claims?.role)) {
-        return NextResponse.redirect(new URL(`/${locale}/client/dashboard`, request.url));
+        return authRedirect(new URL(`/${locale}/client/dashboard`, request.url));
     }
 
     if (token && isAdminIndex) {
-        return NextResponse.redirect(new URL(getAdminHomeRoute(claims?.role), request.url));
+        return authRedirect(new URL(getAdminHomeRoute(claims?.role), request.url));
     }
 
     if (token && !canAccessAdminRoute(claims?.role, pathname)) {
-        return NextResponse.redirect(new URL(getAdminHomeRoute(claims?.role), request.url));
+        return authRedirect(new URL(getAdminHomeRoute(claims?.role), request.url));
     }
 
     const response = NextResponse.next();
@@ -156,7 +156,15 @@ function redirect(request: NextRequest, path: string, locale: Locale) {
 
 function redirectUrl(request: NextRequest, url: URL, locale: Locale) {
     const response = NextResponse.redirect(url);
+    response.headers.set('Cache-Control', 'no-store');
     setLocaleCookie(request, response, locale);
+    return response;
+}
+
+/** Auth redirects must not be cached by browsers or shared caches. */
+function authRedirect(url: URL) {
+    const response = NextResponse.redirect(url);
+    response.headers.set('Cache-Control', 'no-store');
     return response;
 }
 
@@ -166,9 +174,17 @@ function validToken(request: NextRequest): string | undefined {
     return raw;
 }
 
+// Fail closed: a token without a finite numeric exp is treated as expired.
+// Claims here are only used for UX routing — never authorize here, the
+// backend verifies every request.
 function isExpired(token: string): boolean {
     const claims = decodeClaims(token);
-    return !claims || (typeof claims.exp === 'number' && claims.exp * 1000 <= Date.now());
+    return (
+        !claims ||
+        typeof claims.exp !== 'number' ||
+        !Number.isFinite(claims.exp) ||
+        claims.exp * 1000 <= Date.now()
+    );
 }
 
 function decodeClaims(token: string): { role?: string; exp?: number } | null {

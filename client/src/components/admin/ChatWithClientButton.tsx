@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import api from '@/lib/axios';
 import { getResponseMessage } from '@/lib/utils';
+import { safeHttpUrl } from '@/lib/public-content';
 import { toast } from 'sonner';
 
 interface Props {
@@ -26,8 +27,15 @@ export function ChatWithClientButton({ orderId, clientName, defaultMessage, vari
         try {
             const res = await api.get(`/orders/${orderId}/whatsapp-link`, { params: customMsg ? { message: customMsg } : {} });
             const url = res.data?.data?.url;
-            if (url) {
-                window.open(url, '_blank');
+            const safeUrl = safeHttpUrl(url);
+            let isWhatsapp = false;
+            try {
+                isWhatsapp = Boolean(safeUrl) && new URL(safeUrl as string).hostname === 'wa.me';
+            } catch {
+                isWhatsapp = false;
+            }
+            if (safeUrl && isWhatsapp) {
+                window.open(safeUrl, '_blank', 'noopener,noreferrer');
             } else {
                 toast.error('Could not build WhatsApp link');
             }

@@ -6,17 +6,30 @@
  * rebuilding those as Cloudinary URLs produced 404s.
  */
 export default function cloudinaryLoader({ src, width, quality }) {
-    if (typeof src !== 'string' || !src.includes('res.cloudinary.com')) {
+    if (typeof src !== 'string') {
+        return src;
+    }
+
+    // Parse instead of substring-matching so a look-alike host (or a host
+    // smuggled into a query string) cannot trigger a Cloudinary rewrite.
+    let parsed;
+    try {
+        parsed = new URL(src);
+    } catch {
+        return src;
+    }
+    if (parsed.hostname !== 'res.cloudinary.com') {
         return src;
     }
 
     const marker = '/image/upload/';
-    const markerIndex = src.indexOf(marker);
+    const markerIndex = parsed.pathname.indexOf(marker);
     if (markerIndex === -1) {
         return src;
     }
 
-    let publicId = src.slice(markerIndex + marker.length);
+    // pathname excludes any query/hash, so the public id is built clean.
+    let publicId = parsed.pathname.slice(markerIndex + marker.length);
     // Strip an existing transformation segment and a leading version segment
     // (v12345/) but keep folders that merely start with "v".
     const segments = publicId.split('/');

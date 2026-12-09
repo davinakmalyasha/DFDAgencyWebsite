@@ -3,7 +3,6 @@ import { SITE_URL } from '@/lib/site';
 import { PublicService } from '@/services/public.service';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const lastModified = new Date();
     const pages = [
         { path: '', priority: 1, changeFrequency: 'weekly' as const },
         { path: '/articles', priority: 0.7, changeFrequency: 'weekly' as const },
@@ -14,7 +13,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const entries: MetadataRoute.Sitemap = pages.flatMap((page) =>
         (['en', 'id'] as const).map((locale) => ({
             url: `${SITE_URL}/${locale}${page.path}`,
-            lastModified,
             changeFrequency: page.changeFrequency,
             priority: page.priority,
             alternates: {
@@ -33,10 +31,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         PublicService.getProjects(100),
     ]);
 
-    const localized = (path: string, priority: number, changeFrequency: 'weekly' | 'monthly') =>
-        (['en', 'id'] as const).map((locale) => ({
+    const localized = (
+        path: string,
+        priority: number,
+        changeFrequency: 'weekly' | 'monthly',
+        updatedAt?: string | Date | null
+    ) => {
+        const parsed = updatedAt ? new Date(updatedAt) : null;
+        const lastModified = parsed && !Number.isNaN(parsed.getTime()) ? parsed : undefined;
+        return (['en', 'id'] as const).map((locale) => ({
             url: `${SITE_URL}/${locale}${path}`,
-            lastModified,
+            ...(lastModified ? { lastModified } : {}),
             changeFrequency,
             priority,
             alternates: {
@@ -46,11 +51,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 },
             },
         }));
+    };
 
     if (articlesResult.status === 'fulfilled') {
         for (const article of articlesResult.value) {
             if (article.slug) {
-                entries.push(...localized(`/articles/${article.slug}`, 0.6, 'monthly'));
+                entries.push(...localized(`/articles/${article.slug}`, 0.6, 'monthly', article.updatedAt));
             }
         }
     }
@@ -58,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (projectsResult.status === 'fulfilled') {
         for (const project of projectsResult.value) {
             if (project.slug) {
-                entries.push(...localized(`/p/${project.slug}`, 0.6, 'monthly'));
+                entries.push(...localized(`/p/${project.slug}`, 0.6, 'monthly', project.updatedAt));
             }
         }
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, ArrowUpRight, CalendarDays } from "lucide-react";
 import { useDictionary, useLocale, interpolate } from "@/i18n/provider";
 import { localePath } from "@/i18n/config";
@@ -49,12 +50,12 @@ export function ArticlesSection({ articles }: { articles: Article[] }) {
                                     href={localePath(locale, `/articles/${article.slug}`)}
                                     className="relative block aspect-[16/10] overflow-hidden bg-zinc-100"
                                 >
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img
+                                    <Image
                                         src={article.thumbnailUrl}
                                         alt={article.title}
-                                        loading="lazy"
-                                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                                        fill
+                                        sizes="(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 420px"
+                                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                                     />
                                 </Link>
                             )}

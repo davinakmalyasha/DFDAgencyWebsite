@@ -1,9 +1,25 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef, useState, useEffect, useCallback, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 
+function subscribeToClient(onChange: () => void) {
+    const pointer = window.matchMedia("(pointer: fine)");
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    pointer.addEventListener("change", onChange);
+    motionQuery.addEventListener("change", onChange);
+    return () => {
+        pointer.removeEventListener("change", onChange);
+        motionQuery.removeEventListener("change", onChange);
+    };
+}
+const getClientSnapshot = () =>
+    window.matchMedia("(pointer: fine)").matches &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const getServerSnapshot = () => false;
+
 export function Magnetic({ children, intensity = 0.5 }: { children: React.ReactNode, intensity?: number }) {
+    const isEnabled = useSyncExternalStore(subscribeToClient, getClientSnapshot, getServerSnapshot);
     const ref = useRef<HTMLDivElement>(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
     const isIgnoring = useRef(false);
@@ -38,6 +54,7 @@ export function Magnetic({ children, intensity = 0.5 }: { children: React.ReactN
 
     // Global watchdog: Ensures element snaps back even if mouse move is too fast or blocked by backdrops
     useEffect(() => {
+        if (!isEnabled) return;
         const handleGlobalPointer = (e: PointerEvent) => {
             if (!ref.current || isIgnoring.current) return;
             
@@ -56,19 +73,29 @@ export function Magnetic({ children, intensity = 0.5 }: { children: React.ReactN
             }
         };
 
+        const handleGlobalPointerUp = () => {
+            // Ensure reset on release in case of complex drag/click interactions
+            reset();
+        };
+
         window.addEventListener("pointermove", handleGlobalPointer);
-        window.addEventListener("pointerup", () => {
-             // Ensure reset on release in case of complex drag/click interactions
-             reset();
-        });
-        
+        window.addEventListener("pointerup", handleGlobalPointerUp);
+
         return () => {
             window.removeEventListener("pointermove", handleGlobalPointer);
-            window.removeEventListener("pointerup", reset);
+            window.removeEventListener("pointerup", handleGlobalPointerUp);
         };
-    }, [reset]);
+    }, [isEnabled, reset]);
 
     const { x, y } = position;
+
+    if (!isEnabled) {
+        return (
+            <div style={{ position: "relative", display: "inline-block" }} ref={ref}>
+                {children}
+            </div>
+        );
+    }
 
     return (
         <div

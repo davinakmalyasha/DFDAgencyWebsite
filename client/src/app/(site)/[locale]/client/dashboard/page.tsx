@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn, getResponseMessage } from '@/lib/utils';
+import { safeHttpUrl } from '@/lib/public-content';
 import {
     MILESTONE_FETCH_LIMIT,
     feedbackEligibility,
@@ -224,9 +225,20 @@ function DocLink({
     icon: typeof FileText;
     accent?: boolean;
 }) {
+    // Internal document routes (invoice/contract/…) stay as-is; external
+    // URLs from stored order data must be absolute http(s) or render as text.
+    const safeHref = href.startsWith('/') ? href : safeHttpUrl(href);
+    if (!safeHref) {
+        return (
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 text-[11px] font-semibold text-zinc-600">
+                <Icon className="h-3 w-3" />
+                {label}
+            </span>
+        );
+    }
     return (
         <a
-            href={href}
+            href={safeHref}
             target="_blank"
             rel="noreferrer"
             className={cn(
@@ -1026,6 +1038,7 @@ export default function ClientDashboardPage() {
                                                                 : milestone.status === 'READY'
                                                                   ? 'border-amber-500 bg-amber-500'
                                                                   : 'border-zinc-300 bg-white';
+                                                    const safeCoverUrl = safeHttpUrl(milestone.coverUrl);
                                                     return (
                                                         <li key={milestone.id} className="relative pl-7">
                                                             <span
@@ -1035,16 +1048,21 @@ export default function ClientDashboardPage() {
                                                                 )}
                                                             />
                                                             <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-colors hover:border-zinc-300">
-                                                                {milestone.coverUrl && (
+                                                                {milestone.coverUrl && !safeCoverUrl && (
+                                                                    <p className="break-all border-b border-zinc-100 bg-zinc-50 px-4 py-3 text-[11px] text-zinc-600">
+                                                                        {milestone.coverUrl}
+                                                                    </p>
+                                                                )}
+                                                                {safeCoverUrl && (
                                                                     <a
-                                                                        href={milestone.coverUrl}
+                                                                        href={safeCoverUrl}
                                                                         target="_blank"
                                                                         rel="noreferrer"
                                                                         className="group relative block h-40 overflow-hidden border-b border-zinc-100 bg-zinc-50 sm:h-48"
                                                                     >
                                                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                                                         <img
-                                                                            src={milestone.coverUrl}
+                                                                            src={safeCoverUrl}
                                                                             alt={milestone.title}
                                                                             loading="lazy"
                                                                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
@@ -1269,6 +1287,8 @@ export default function ClientDashboardPage() {
                                             request.status as keyof typeof statusDict.request
                                         ] || request.status.toLowerCase();
                                     const requestTone = REQUEST_TONE[request.status] || 'neutral';
+                                    const safeRequestDriveUrl = safeHttpUrl(request.driveUrl);
+                                    const safeRequestCalendlyUrl = safeHttpUrl(request.calendlyEventUrl);
                                     return (
                                         <div
                                             key={request.id}
@@ -1299,28 +1319,40 @@ export default function ClientDashboardPage() {
                                                 </div>
                                             )}
                                             <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                                                {request.driveUrl && (
-                                                    <a
-                                                        href={request.driveUrl}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-600 underline-offset-2 hover:underline"
-                                                    >
-                                                        <FolderOpen className="h-3 w-3" />
-                                                        {t.requests.drive}
-                                                    </a>
-                                                )}
-                                                {request.calendlyEventUrl && (
-                                                    <a
-                                                        href={request.calendlyEventUrl}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-600 underline-offset-2 hover:underline"
-                                                    >
-                                                        <CalendarDays className="h-3 w-3" />
-                                                        {t.requests.meeting}
-                                                    </a>
-                                                )}
+                                                {request.driveUrl &&
+                                                    (safeRequestDriveUrl ? (
+                                                        <a
+                                                            href={safeRequestDriveUrl}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-600 underline-offset-2 hover:underline"
+                                                        >
+                                                            <FolderOpen className="h-3 w-3" />
+                                                            {t.requests.drive}
+                                                        </a>
+                                                    ) : (
+                                                        <span className="inline-flex items-center gap-1 break-all text-[10px] font-semibold text-zinc-600">
+                                                            <FolderOpen className="h-3 w-3 shrink-0" />
+                                                            {request.driveUrl}
+                                                        </span>
+                                                    ))}
+                                                {request.calendlyEventUrl &&
+                                                    (safeRequestCalendlyUrl ? (
+                                                        <a
+                                                            href={safeRequestCalendlyUrl}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-600 underline-offset-2 hover:underline"
+                                                        >
+                                                            <CalendarDays className="h-3 w-3" />
+                                                            {t.requests.meeting}
+                                                        </a>
+                                                    ) : (
+                                                        <span className="inline-flex items-center gap-1 break-all text-[10px] font-semibold text-zinc-600">
+                                                            <CalendarDays className="h-3 w-3 shrink-0" />
+                                                            {request.calendlyEventUrl}
+                                                        </span>
+                                                    ))}
                                                 <span className="ml-auto text-[10px] text-zinc-400">
                                                     {formatDate(request.createdAt, locale, { day: 'numeric', month: 'short' })}
                                                 </span>

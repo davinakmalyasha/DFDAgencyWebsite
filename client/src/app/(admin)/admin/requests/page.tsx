@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '@/lib/axios';
 import { getResponseMessage } from '@/lib/utils';
+import { safeHttpUrl } from '@/lib/public-content';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -79,8 +80,12 @@ export default function AdminRequestsPage() {
                             ) : (
                                 <div className="text-xs space-y-1">
                                     {r.adminNote && <p><b>Note:</b> {r.adminNote}</p>}
-                                    {r.driveUrl && <a href={r.driveUrl} target="_blank" className="underline font-bold">Drive: {r.driveUrl}</a>}
-                                    {r.calendlyEventUrl && <a href={r.calendlyEventUrl} target="_blank" className="underline font-bold">Meeting: {r.calendlyEventUrl}</a>}
+                                    {r.driveUrl && (safeHttpUrl(r.driveUrl)
+                                        ? <a href={safeHttpUrl(r.driveUrl) as string} target="_blank" rel="noopener noreferrer" className="underline font-bold">Drive: {r.driveUrl}</a>
+                                        : <span className="font-bold">Drive: {r.driveUrl}</span>)}
+                                    {r.calendlyEventUrl && (safeHttpUrl(r.calendlyEventUrl)
+                                        ? <a href={safeHttpUrl(r.calendlyEventUrl) as string} target="_blank" rel="noopener noreferrer" className="underline font-bold">Meeting: {r.calendlyEventUrl}</a>
+                                        : <span className="font-bold">Meeting: {r.calendlyEventUrl}</span>)}
                                 </div>
                             )}
                         </CardContent>

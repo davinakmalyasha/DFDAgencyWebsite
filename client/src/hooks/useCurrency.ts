@@ -32,7 +32,7 @@ export function useCurrency() {
 
             setIsLoading(true);
             try {
-                const response = await fetch(API_URL);
+                const response = await fetch(API_URL, { signal: AbortSignal.timeout(5000) });
                 if (!response.ok) throw new Error("Failed to fetch exchange rate");
                 
                 const data: ExchangeRateData = await response.json();
