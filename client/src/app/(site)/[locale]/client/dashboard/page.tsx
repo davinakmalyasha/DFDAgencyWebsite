@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import api from '@/lib/axios';
 import { useSession } from '@/components/providers/SessionProvider';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -137,15 +137,22 @@ function StatTile({
     hint,
     icon: Icon,
     highlight = false,
+    index = 0,
 }: {
     label: string;
     value: number;
     hint: string;
     icon: typeof Briefcase;
     highlight?: boolean;
+    index?: number;
 }) {
+    const reduceMotion = useReducedMotion();
     return (
-        <div
+        <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : Math.min(index * 0.06, 0.3), ease: 'easeOut' }}
             className={cn(
                 'rounded-2xl border p-4 transition-colors sm:p-5',
                 highlight
@@ -168,25 +175,30 @@ function StatTile({
             </div>
             <p className="mt-3 text-3xl font-black tracking-tighter leading-none">{value}</p>
             <p className={cn('mt-2 text-[11px]', highlight ? 'text-zinc-400' : 'text-zinc-400')}>{hint}</p>
-        </div>
+        </motion.div>
     );
 }
 
 function ProgressRail({ step, status, steps }: { step: number; status: string; steps: string[] }) {
+    const reduceMotion = useReducedMotion();
     const current = Math.max(0, Math.min(step, steps.length - 1));
     return (
         <div className="grid grid-cols-5 gap-2 sm:gap-3">
             {steps.map((label, index) => {
                 const done = status === 'COMPLETED' || index < current;
                 const active = !done && index === current && status !== 'CANCELLED';
+                const filled = done || active;
                 return (
                     <div key={label} className="min-w-0">
-                        <div
-                            className={cn(
-                                'h-1.5 rounded-full transition-colors',
-                                done ? 'bg-zinc-950' : active ? 'bg-zinc-400' : 'bg-zinc-100'
-                            )}
-                        />
+                        <div className="h-1.5 overflow-hidden rounded-full bg-zinc-100">
+                            <motion.div
+                                initial={reduceMotion ? false : { scaleX: 0 }}
+                                whileInView={{ scaleX: filled ? 1 : 0 }}
+                                viewport={{ once: true, margin: '-40px' }}
+                                transition={{ duration: reduceMotion ? 0 : 0.6, delay: reduceMotion ? 0 : Math.min(index * 0.08, 0.3), ease: 'easeOut' }}
+                                className={cn('h-full w-full origin-left rounded-full', done ? 'bg-zinc-950' : active ? 'bg-zinc-400' : 'bg-zinc-100')}
+                            />
+                        </div>
                         <div className="mt-2 flex items-center gap-1.5">
                             {done ? (
                                 <Check className="h-3 w-3 shrink-0 text-zinc-950" />
@@ -284,9 +296,10 @@ function SectionHeading({
     );
 }
 
-function DashboardSkeleton() {
+function DashboardSkeleton({ label }: { label: string }) {
     return (
-        <div className="space-y-8">
+        <div className="space-y-8" role="status" aria-busy="true">
+            <span className="sr-only">{label}</span>
             <div className="space-y-3">
                 <Skeleton className="h-3 w-36 rounded-full" />
                 <Skeleton className="h-9 w-72 rounded-xl" />
@@ -294,16 +307,16 @@ function DashboardSkeleton() {
             </div>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {[0, 1, 2, 3].map((i) => (
-                    <Skeleton key={i} className="h-[118px] rounded-2xl" />
+                    <Skeleton key={i} className="h-[118px] rounded-2xl border border-zinc-200 bg-white" />
                 ))}
             </div>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
                 <div className="space-y-4">
                     {[0, 1].map((i) => (
-                        <Skeleton key={i} className="h-64 rounded-3xl" />
+                        <Skeleton key={i} className="h-64 rounded-3xl border border-zinc-200 bg-white" />
                     ))}
                 </div>
-                <Skeleton className="h-72 rounded-3xl" />
+                <Skeleton className="h-72 rounded-3xl border border-zinc-200 bg-white" />
             </div>
         </div>
     );
@@ -317,6 +330,7 @@ export default function ClientDashboardPage() {
     const dict = useDictionary();
     const t = dict.portal.dashboard;
     const statusDict = t.statuses;
+    const reduceMotion = useReducedMotion();
     const [orders, setOrders] = useState<PortalOrder[]>([]);
     const [milestonesByOrder, setMilestonesByOrder] = useState<Record<string, Milestone[]>>({});
     const [milestonesLoaded, setMilestonesLoaded] = useState<Record<string, boolean>>({});
@@ -623,7 +637,7 @@ export default function ClientDashboardPage() {
         }
     }
 
-    if (loading) return <DashboardSkeleton />;
+    if (loading) return <DashboardSkeleton label={dict.common.loading} />;
 
     const firstName = (user?.username || 'there').replace(/[._-]+/g, ' ').split(' ')[0];
     const firstNameDisplay = firstName.charAt(0).toUpperCase() + firstName.slice(1);
@@ -632,9 +646,9 @@ export default function ClientDashboardPage() {
         <div className="space-y-8">
             {/* Greeting */}
             <motion.section
-                initial={{ opacity: 0, y: 10 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: 'easeOut' }}
+                transition={{ duration: reduceMotion ? 0 : 0.45, ease: 'easeOut' }}
                 className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
             >
                 <div>
@@ -671,7 +685,7 @@ export default function ClientDashboardPage() {
                     </Button>
                     <Link
                         href={localePath(locale, '/order')}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-zinc-950 px-5 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-zinc-800"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-zinc-950 px-5 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 motion-safe:hover:-translate-y-0.5 hover:bg-zinc-800"
                     >
                         <Plus className="h-4 w-4" />
                         {t.newProject}
@@ -682,12 +696,14 @@ export default function ClientDashboardPage() {
             {/* Stats */}
             <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 <StatTile
+                    index={0}
                     label={t.stats.active}
                     value={activeProjects.length}
                     hint={activeProjects.length ? t.stats.activeHint : t.stats.activeEmpty}
                     icon={Briefcase}
                 />
                 <StatTile
+                    index={1}
                     label={t.stats.review}
                     value={awaitingReview.length}
                     hint={awaitingReview.length ? t.stats.reviewHint : t.stats.reviewClear}
@@ -695,12 +711,14 @@ export default function ClientDashboardPage() {
                     highlight={awaitingReview.length > 0}
                 />
                 <StatTile
+                    index={2}
                     label={t.stats.approved}
                     value={approvedCount}
                     hint={t.stats.approvedHint}
                     icon={CheckCircle2}
                 />
                 <StatTile
+                    index={3}
                     label={t.stats.requests}
                     value={openRequests.length}
                     hint={t.stats.requestsHint}
@@ -711,9 +729,10 @@ export default function ClientDashboardPage() {
             {/* Review queue */}
             {awaitingReview.length > 0 && (
                 <motion.section
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.45, delay: 0.08, ease: 'easeOut' }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-40px' }}
+                    transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : 0.08, ease: 'easeOut' }}
                     className="overflow-hidden rounded-3xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-6"
                 >
                     <div className="flex items-center gap-2.5">
@@ -798,8 +817,15 @@ export default function ClientDashboardPage() {
                     )}
 
                     {loadError && orders.length === 0 ? (
-                        <div className="rounded-3xl border border-rose-200 bg-white px-6 py-12 text-center shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
-                            <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-rose-50 text-rose-500">
+                        <motion.div
+                            role="alert"
+                            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, margin: '-40px' }}
+                            transition={{ duration: reduceMotion ? 0 : 0.45, ease: 'easeOut' }}
+                            className="rounded-3xl border border-rose-200 bg-white px-6 py-12 text-center shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+                        >
+                            <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-rose-50 text-rose-500">
                                 <AlertCircle className="h-5 w-5" />
                             </span>
                             <h3 className="mt-4 text-lg font-bold tracking-tight">{t.projects.loadErrorTitle}</h3>
@@ -813,9 +839,15 @@ export default function ClientDashboardPage() {
                                 <RefreshCw className={cn('h-3.5 w-3.5', refreshing && 'animate-spin')} />
                                 {dict.common.retry}
                             </Button>
-                        </div>
+                        </motion.div>
                     ) : orders.length === 0 ? (
-                        <div className="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white px-6 py-14 text-center shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+                        <motion.div
+                            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, margin: '-40px' }}
+                            transition={{ duration: reduceMotion ? 0 : 0.45, ease: 'easeOut' }}
+                            className="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white px-6 py-14 text-center shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+                        >
                             <div
                                 aria-hidden
                                 className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-zinc-100/80 blur-3xl"
@@ -825,7 +857,7 @@ export default function ClientDashboardPage() {
                                 className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-zinc-50 blur-3xl"
                             />
                             <div className="relative mx-auto max-w-md">
-                                <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-zinc-950 text-white shadow-lg shadow-zinc-950/10">
+                                <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-zinc-100 text-zinc-900 ring-1 ring-zinc-200">
                                     <Rocket className="h-6 w-6" />
                                 </span>
                                 <h3 className="mt-5 text-xl font-black tracking-tight">{t.projects.emptyTitle}</h3>
@@ -835,7 +867,7 @@ export default function ClientDashboardPage() {
                                 <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
                                     <Link
                                         href={localePath(locale, '/order')}
-                                        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-zinc-950 px-5 text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-zinc-800"
+                                        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-zinc-950 px-5 text-[13px] font-semibold text-white transition-all duration-200 motion-safe:hover:-translate-y-0.5 hover:bg-zinc-800"
                                     >
                                         {t.projects.start}
                                         <ArrowRight className="h-3.5 w-3.5" />
@@ -858,9 +890,9 @@ export default function ClientDashboardPage() {
                                     <span className="rounded-full bg-zinc-50 px-2.5 py-1">{t.projects.stepReview}</span>
                                 </div>
                             </div>
-                        </div>
+                        </motion.div>
                     ) : (
-                        orders.map((order) => {
+                        orders.map((order, orderIndex) => {
                             const milestones = milestonesByOrder[order.id] || [];
                             const orderStatusLabel =
                                 statusDict.order[order.status as keyof typeof statusDict.order] ||
@@ -872,9 +904,13 @@ export default function ClientDashboardPage() {
                             const feedbackState = feedbackEligibility(order.status);
 
                             return (
-                                <article
+                                <motion.article
                                     key={order.id}
-                                    className="overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-shadow duration-300 hover:shadow-[0_18px_50px_-30px_rgba(9,9,11,0.35)]"
+                                    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true, margin: '-40px' }}
+                                    transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : Math.min(orderIndex * 0.06, 0.3), ease: 'easeOut' }}
+                                    className="overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-[box-shadow,transform] duration-300 hover:shadow-[0_18px_50px_-30px_rgba(9,9,11,0.35)] motion-safe:hover:-translate-y-0.5"
                                 >
                                     {/* Project header */}
                                     <div className="border-b border-zinc-100 p-5 sm:p-6">
@@ -966,13 +1002,18 @@ export default function ClientDashboardPage() {
 
                                         {!milestonesLoaded[order.id] ? (
                                             milestoneLoading[order.id] ? (
-                                                <div className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/60 px-5 py-8 text-xs font-medium text-zinc-500">
-                                                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                                                    {dict.common.loading}
+                                                <div className="space-y-3" role="status" aria-busy="true">
+                                                    <span className="sr-only">{dict.common.loading}</span>
+                                                    {[0, 1].map((i) => (
+                                                        <Skeleton key={i} className="h-24 rounded-2xl border border-zinc-200 bg-white" />
+                                                    ))}
                                                 </div>
                                             ) : milestoneErrors[order.id] ? (
-                                                <div className="rounded-2xl border border-rose-200 bg-rose-50/40 px-5 py-6 text-center">
-                                                    <p className="text-sm font-semibold text-zinc-700">
+                                                <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50/40 px-5 py-6 text-center">
+                                                    <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-rose-50 text-rose-500 ring-1 ring-rose-100">
+                                                        <AlertCircle className="h-4 w-4" aria-hidden />
+                                                    </span>
+                                                    <p className="mt-3 text-sm font-semibold text-zinc-700">
                                                         {milestoneErrors[order.id]}
                                                     </p>
                                                     <Button
@@ -1005,7 +1046,7 @@ export default function ClientDashboardPage() {
                                             )
                                         ) : milestones.length === 0 ? (
                                             <div className="rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/60 px-5 py-8 text-center">
-                                                <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-white text-zinc-400 shadow-sm">
+                                                <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-zinc-100 text-zinc-400 ring-1 ring-zinc-200">
                                                     <ImageIcon className="h-4 w-4" />
                                                 </span>
                                                 <p className="mt-3 text-sm font-semibold text-zinc-700">
@@ -1047,7 +1088,7 @@ export default function ClientDashboardPage() {
                                                                     dot
                                                                 )}
                                                             />
-                                                            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-colors hover:border-zinc-300">
+                                                            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-[border-color,box-shadow,transform] duration-300 hover:border-zinc-300 hover:shadow-[0_14px_36px_-20px_rgba(9,9,11,0.3)] motion-safe:hover:-translate-y-0.5">
                                                                 {milestone.coverUrl && !safeCoverUrl && (
                                                                     <p className="break-all border-b border-zinc-100 bg-zinc-50 px-4 py-3 text-[11px] text-zinc-600">
                                                                         {milestone.coverUrl}
@@ -1231,7 +1272,7 @@ export default function ClientDashboardPage() {
                                             </div>
                                         )}
                                     </div>
-                                </article>
+                                </motion.article>
                             );
                         })
                     )}
@@ -1239,7 +1280,13 @@ export default function ClientDashboardPage() {
 
                 {/* Sidebar */}
                 <aside className="space-y-4 lg:sticky lg:top-24">
-                    <section className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+                    <motion.section
+                        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: '-40px' }}
+                        transition={{ duration: reduceMotion ? 0 : 0.45, ease: 'easeOut' }}
+                        className="rounded-3xl border border-zinc-200 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+                    >
                         <div className="flex items-center justify-between gap-3">
                             <div>
                                 <h2 className="text-sm font-bold tracking-tight">{t.requests.title}</h2>
@@ -1267,7 +1314,9 @@ export default function ClientDashboardPage() {
                         <div className="mt-4 space-y-2.5">
                             {requests.length === 0 ? (
                                 <div className="rounded-2xl border border-dashed border-zinc-200 bg-zinc-50/60 px-4 py-6 text-center">
-                                    <MessageCircle className="mx-auto h-5 w-5 text-zinc-300" />
+                                    <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-zinc-100 text-zinc-400 ring-1 ring-zinc-200">
+                                        <MessageCircle className="h-4 w-4" />
+                                    </span>
                                     <p className="mt-2 text-xs font-semibold text-zinc-600">
                                         {t.requests.emptyTitle}
                                     </p>
@@ -1362,9 +1411,15 @@ export default function ClientDashboardPage() {
                                 })
                             )}
                         </div>
-                    </section>
+                    </motion.section>
 
-                    <section className="relative overflow-hidden rounded-3xl bg-zinc-950 p-5 text-white shadow-[0_18px_50px_-30px_rgba(9,9,11,0.8)]">
+                    <motion.section
+                        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: '-40px' }}
+                        transition={{ duration: reduceMotion ? 0 : 0.45, delay: reduceMotion ? 0 : 0.06, ease: 'easeOut' }}
+                        className="relative overflow-hidden rounded-3xl bg-zinc-950 p-5 text-white shadow-[0_18px_50px_-30px_rgba(9,9,11,0.8)]"
+                    >
                         <div
                             aria-hidden
                             className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/5 blur-2xl"
@@ -1380,13 +1435,13 @@ export default function ClientDashboardPage() {
                             href={WHATSAPP}
                             target="_blank"
                             rel="noreferrer"
-                            className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-zinc-950 transition-transform duration-200 hover:-translate-y-0.5"
+                            className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-zinc-950 transition-transform duration-200 motion-safe:hover:-translate-y-0.5"
                         >
                             <MessageCircle className="h-3.5 w-3.5" />
                             {t.help.cta}
                             <ArrowUpRight className="h-3 w-3" />
                         </a>
-                    </section>
+                    </motion.section>
                 </aside>
             </div>
 

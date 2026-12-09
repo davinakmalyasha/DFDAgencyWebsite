@@ -23,6 +23,7 @@ import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { useDictionary, useLocale } from '@/i18n/provider';
 import { localePath, localizeNextPath } from '@/i18n/config';
 import { toast } from 'sonner';
+import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import {
     ArrowLeft,
     ArrowUpRight,
@@ -79,18 +80,29 @@ declare global {
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
 
 function LoginFallback() {
+    const dict = useDictionary();
     return (
-        <div className="flex min-h-screen items-center justify-center bg-white">
-            <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
+        <div className="flex min-h-screen items-center justify-center bg-white px-5" role="status" aria-busy="true">
+            <span className="sr-only">{dict.common.loading}</span>
+            <div aria-hidden className="w-full max-w-[420px] animate-pulse space-y-4">
+                <div className="h-3 w-32 rounded-full bg-zinc-100" />
+                <div className="h-9 w-64 max-w-full rounded-xl bg-zinc-100" />
+                <div className="h-4 w-80 max-w-full rounded-full bg-zinc-100" />
+                <div className="space-y-3 pt-4">
+                    <div className="h-11 rounded-xl border border-zinc-200 bg-white" />
+                    <div className="h-11 rounded-xl border border-zinc-200 bg-white" />
+                    <div className="h-11 rounded-full bg-zinc-100" />
+                </div>
+            </div>
         </div>
     );
 }
 
 const inputClass =
-    'h-11 rounded-xl border-zinc-200 bg-white text-sm shadow-none focus-visible:ring-zinc-950/20';
+    'h-11 rounded-xl border-zinc-200 bg-white text-sm shadow-none transition-[box-shadow,border-color] duration-200 focus-visible:border-zinc-300 focus-visible:ring-2 focus-visible:ring-zinc-900/10';
 
 const primaryButtonClass =
-    'h-11 w-full rounded-full bg-zinc-950 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-zinc-800 disabled:opacity-60';
+    'h-11 w-full rounded-full bg-zinc-950 text-sm font-semibold text-white transition-all duration-200 motion-safe:hover:-translate-y-0.5 hover:bg-zinc-800 disabled:opacity-60';
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
     return <FormLabel className="text-xs font-semibold text-zinc-600">{children}</FormLabel>;
@@ -152,6 +164,32 @@ function LoginContent() {
         defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
     });
     const otpForm = useForm<OtpValues>({ resolver: zodResolver(schemas.otp), defaultValues: { code: '' } });
+
+    const reduceMotion = useReducedMotion();
+    const cardControls = useAnimationControls();
+    const hasFieldError = Boolean(
+        loginForm.formState.errors.identity ||
+        loginForm.formState.errors.password ||
+        registerForm.formState.errors.name ||
+        registerForm.formState.errors.email ||
+        registerForm.formState.errors.password ||
+        registerForm.formState.errors.confirmPassword ||
+        otpForm.formState.errors.code
+    );
+
+    useEffect(() => {
+        if (!reduceMotion) {
+            void cardControls.start({ opacity: 1, y: 0, transition: { duration: 0.45, ease: 'easeOut' } });
+        }
+    }, [cardControls, reduceMotion]);
+
+    // Same keyframe shake pattern as OrderFlow, fired from form-error state
+    // (handlers unchanged) and skipped entirely under reduced motion.
+    useEffect(() => {
+        if (hasFieldError && !reduceMotion) {
+            void cardControls.start({ x: [0, -8, 8, -6, 6, 0], transition: { duration: 0.4 } });
+        }
+    }, [cardControls, hasFieldError, reduceMotion]);
 
     const finish = useCallback((role: string) => {
         const fallback = localePath(locale, '/client/dashboard');
@@ -474,9 +512,17 @@ function LoginContent() {
                 </div>
 
                 <div className="flex flex-1 items-center justify-center px-5 pb-14 pt-2 sm:px-8">
-                    <div className="w-full max-w-[420px]">
+                    <motion.div
+                        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                        animate={cardControls}
+                        className="w-full max-w-[420px]"
+                    >
                         {otp ? (
-                            <div>
+                            <motion.div
+                                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: reduceMotion ? 0 : 0.35, ease: 'easeOut' }}
+                            >
                                 <button
                                     type="button"
                                     onClick={() => { setOtp(null); otpForm.reset(); }}
@@ -520,11 +566,11 @@ function LoginContent() {
                                                         required
                                                         pattern="[0-9]{6}"
                                                         maxLength={6}
-                                                        className="h-14 rounded-2xl border-zinc-200 bg-white text-center text-2xl font-bold tracking-[0.45em] shadow-none focus-visible:ring-zinc-950/20"
+                                                        className="h-14 rounded-2xl border-zinc-200 bg-white text-center text-2xl font-bold tracking-[0.45em] shadow-none focus-visible:border-zinc-300 focus-visible:ring-2 focus-visible:ring-zinc-900/10"
                                                         {...field}
                                                     />
                                                 </FormControl>
-                                                <FormMessage />
+                                                <FormMessage role="alert" />
                                             </FormItem>
                                         )} />
                                         <p aria-live="polite" aria-atomic="true" className="sr-only">
@@ -548,7 +594,7 @@ function LoginContent() {
                                         )}
                                     </form>
                                 </Form>
-                            </div>
+                            </motion.div>
                         ) : (
                             <div>
                                 <div className="mb-8">
@@ -615,7 +661,7 @@ function LoginContent() {
                                                     <FormControl>
                                                         <Input placeholder={t.emailPlaceholder} autoComplete="username" className={inputClass} {...field} />
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <FormMessage role="alert" />
                                                 </FormItem>
                                             )} />
                                             <FormField control={loginForm.control} name="password" render={({ field }) => (
@@ -640,7 +686,7 @@ function LoginContent() {
                                                             </button>
                                                         </div>
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <FormMessage role="alert" />
                                                 </FormItem>
                                             )} />
                                             <Button type="submit" disabled={loading} className={primaryButtonClass}>
@@ -706,7 +752,7 @@ function LoginContent() {
                                                     <FormControl>
                                                         <Input placeholder={t.fullNamePlaceholder} autoComplete="name" className={inputClass} {...field} />
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <FormMessage role="alert" />
                                                 </FormItem>
                                             )} />
                                             <FormField control={registerForm.control} name="email" render={({ field }) => (
@@ -715,7 +761,7 @@ function LoginContent() {
                                                     <FormControl>
                                                         <Input type="email" placeholder={t.emailPlaceholder} autoComplete="email" className={inputClass} {...field} />
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <FormMessage role="alert" />
                                                 </FormItem>
                                             )} />
                                             <FormField control={registerForm.control} name="password" render={({ field }) => (
@@ -740,7 +786,7 @@ function LoginContent() {
                                                             </button>
                                                         </div>
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <FormMessage role="alert" />
                                                 </FormItem>
                                             )} />
                                             <FormField control={registerForm.control} name="confirmPassword" render={({ field }) => (
@@ -765,7 +811,7 @@ function LoginContent() {
                                                             </button>
                                                         </div>
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <FormMessage role="alert" />
                                                 </FormItem>
                                             )} />
                                             <Button type="submit" disabled={loading} className={primaryButtonClass}>
@@ -801,7 +847,7 @@ function LoginContent() {
                                 </div>
                             </div>
                         )}
-                    </div>
+                    </motion.div>
                 </div>
             </main>
         </div>

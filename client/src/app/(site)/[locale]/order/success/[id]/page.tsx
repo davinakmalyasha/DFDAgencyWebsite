@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, LayoutDashboard, Smartphone, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import confetti from 'canvas-confetti';
@@ -18,8 +18,10 @@ export default function OrderSuccessPage() {
     const t = dict.order.success;
     const id = params.id as string;
     const whatsappHref = useWhatsappHref(interpolate(t.whatsappMessage, { id: id.slice(0, 8) }));
+    const reduceMotion = useReducedMotion();
 
     useEffect(() => {
+        if (reduceMotion) return;
         const duration = 3 * 1000;
         const animationEnd = Date.now() + duration;
         const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
@@ -34,23 +36,24 @@ export default function OrderSuccessPage() {
         }, 250);
 
         return () => clearInterval(interval);
-    }, []);
+    }, [reduceMotion]);
 
     return (
         <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-6">
             <div className="max-w-2xl w-full">
                 <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={reduceMotion ? false : { opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.45, ease: 'easeOut' }}
                     className="bg-white rounded-[2.5rem] border border-zinc-200 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.08)] overflow-hidden"
                 >
                     <div className="h-2 bg-zinc-950 w-full" />
 
                     <div className="p-8 md:p-12 text-center space-y-8">
                         <motion.div
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            transition={{ type: 'spring', damping: 12, stiffness: 200, delay: 0.2 }}
+                            initial={reduceMotion ? false : { scale: 0, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={reduceMotion ? { duration: 0 } : { type: 'spring', damping: 12, stiffness: 200, delay: 0.2 }}
                             className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto"
                         >
                             <CheckCircle2 className="w-10 h-10 text-green-600" />
@@ -91,7 +94,7 @@ export default function OrderSuccessPage() {
 
                         <div className="pt-6 space-y-3">
                             <Button
-                                className="w-full h-14 rounded-2xl bg-zinc-950 text-white hover:bg-zinc-800 font-bold text-base shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+                                className="w-full h-14 rounded-2xl bg-zinc-950 text-white hover:bg-zinc-800 font-bold text-base shadow-xl transition-all motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]"
                                 onClick={() => router.push(localePath(locale, '/client/dashboard'))}
                             >
                                 <LayoutDashboard className="w-5 h-5 mr-2" />
