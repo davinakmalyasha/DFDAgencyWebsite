@@ -71,7 +71,7 @@ export function ArticleForm({
                     name="thumbnailUrl"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="font-bold uppercase tracking-wider text-xs">Article Cover (Optional)</FormLabel>
+                            <FormLabel className="text-sm font-medium text-zinc-700">Article Cover (Optional)</FormLabel>
                             <FormControl>
                                 <ImageUploader
                                     value={field.value || ''}
@@ -87,9 +87,9 @@ export function ArticleForm({
                     name="title"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="font-bold uppercase tracking-wider text-xs">Article Title</FormLabel>
+                            <FormLabel className="text-sm font-medium text-zinc-700">Article Title</FormLabel>
                             <FormControl>
-                                <Input placeholder="Attention-grabbing headline..." className="rounded-none border-foreground focus-visible:ring-foreground" {...field} />
+                                <Input placeholder="Attention-grabbing headline..." className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -100,9 +100,9 @@ export function ArticleForm({
                     name="slug"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="font-bold uppercase tracking-wider text-xs">URL Slug</FormLabel>
+                            <FormLabel className="text-sm font-medium text-zinc-700">URL Slug</FormLabel>
                             <FormControl>
-                                <Input placeholder="e.g. how-to-build-app" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} />
+                                <Input placeholder="e.g. how-to-build-app" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -113,9 +113,9 @@ export function ArticleForm({
                     name="seoDescription"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="font-bold uppercase tracking-wider text-xs">SEO Meta Description</FormLabel>
+                            <FormLabel className="text-sm font-medium text-zinc-700">SEO Meta Description</FormLabel>
                             <FormControl>
-                                <Textarea placeholder="Short excerpt for search engines..." className="rounded-none border-foreground focus-visible:ring-foreground resize-none" {...field} value={field.value || ''} />
+                                <Textarea placeholder="Short excerpt for search engines..." className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none resize-none" {...field} value={field.value || ''} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -126,9 +126,9 @@ export function ArticleForm({
                     name="content"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="font-bold uppercase tracking-wider text-xs">Article Body (Markdown)</FormLabel>
+                            <FormLabel className="text-sm font-medium text-zinc-700">Article Body (Markdown)</FormLabel>
                             <FormControl>
-                                <Textarea rows={12} placeholder="# Heading\nWrite your content here..." className="rounded-none border-foreground focus-visible:ring-foreground font-mono text-sm leading-relaxed" {...field} />
+                                <Textarea rows={12} placeholder="# Heading\nWrite your content here..." className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none font-mono text-sm leading-relaxed" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -138,12 +138,12 @@ export function ArticleForm({
                 <FormField control={form.control}
                     name="isPublished"
                     render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-none border-2 border-foreground bg-muted/20 p-4">
+                        <FormItem className="flex flex-row items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50 p-4">
                             <div className="space-y-0.5">
-                                <FormLabel className="text-sm font-bold uppercase tracking-wider">
+                                <FormLabel className="text-sm font-medium text-zinc-700">
                                     Publish Immediately
                                 </FormLabel>
-                                <div className="text-xs text-muted-foreground font-medium">
+                                <div className="text-xs text-zinc-500 font-medium">
                                     Turn off to save as a draft instead.
                                 </div>
                             </div>
@@ -151,7 +151,7 @@ export function ArticleForm({
                                 <Switch
                                     checked={field.value}
                                     onCheckedChange={field.onChange}
-                                    className="data-[state=checked]:bg-foreground border-2 border-foreground"
+                                    className="data-[state=checked]:bg-zinc-900 border border-zinc-200"
                                 />
                             </FormControl>
                         </FormItem>
@@ -160,7 +160,7 @@ export function ArticleForm({
 
                 <Button
                     type="submit"
-                    className="w-full py-6 rounded-none font-black tracking-widest uppercase transition-all hover:bg-white hover:text-black border-2 border-transparent hover:border-black active:translate-y-1 active:shadow-none shadow-[4px_4px_0px_0px_rgba(0,0,0,0.5)] bg-black"
+                    className="w-full py-3 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium"
                     disabled={isLoading}
                 >
                     {isLoading ? 'SAVING...' : (initialData?.id ? 'UPDATE ARTICLE' : 'SAVE ARTICLE')}

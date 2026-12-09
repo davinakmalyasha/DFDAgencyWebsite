@@ -47,16 +47,16 @@ export function AppSidebar({ className }: { className?: string }) {
     };
 
     return (
-        <aside className={`w-64 border-r-2 border-foreground bg-background h-screen flex flex-col fixed inset-y-0 left-0 z-50 hidden lg:flex ${className}`}>
+        <aside className={`w-64 border-r border-zinc-200 bg-white h-screen flex flex-col fixed inset-y-0 left-0 z-50 hidden lg:flex ${className}`}>
             {/* Header */}
-            <div className="h-16 flex items-center px-4 border-b-2 border-foreground bg-muted/30 shrink-0">
-                <h2 className="text-xl font-black tracking-tight uppercase">DFD Admin</h2>
+            <div className="h-16 flex items-center px-4 border-b border-zinc-200 shrink-0">
+                <h2 className="text-base font-semibold tracking-tight text-zinc-900">DFD Admin</h2>
             </div>
 
             {/* Navigation Links */}
             <div className="flex-1 overflow-y-auto py-4">
                 <div className="px-4 mb-2">
-                    <p className="text-xs font-bold tracking-wider text-foreground/70 uppercase">Navigation</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Navigation</p>
                 </div>
                 <nav className="flex flex-col gap-1 px-2">
                     {visibleNavigation.map((item) => {
@@ -65,9 +65,9 @@ export function AppSidebar({ className }: { className?: string }) {
                             <Link
                                 key={item.name}
                                 href={item.href}
-                                className={`flex items-center gap-3 px-3 py-2 text-sm font-bold border-2 border-transparent transition-none ${isActive
-                                    ? 'bg-foreground text-background shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)]'
-                                    : 'text-foreground hover:bg-foreground hover:text-background'
+                                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${isActive
+                                    ? 'bg-zinc-900 text-white shadow-sm'
+                                    : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
                                     }`}
                             >
                                 <item.icon className="w-5 h-5 shrink-0" />
@@ -79,10 +79,10 @@ export function AppSidebar({ className }: { className?: string }) {
             </div>
 
             {/* Footer / Logout */}
-            <div className="p-4 border-t-2 border-foreground shrink-0">
+            <div className="p-4 border-t border-zinc-200 shrink-0">
                 <button
                     onClick={handleLogout}
-                    className="flex items-center gap-3 px-3 py-2 w-full text-left text-sm font-bold text-red-600 border-2 border-transparent hover:bg-red-600 hover:text-white transition-none"
+                    className="flex items-center gap-3 px-3 py-2 w-full text-left text-sm font-medium text-rose-600 rounded-lg hover:bg-rose-50 transition-colors duration-150"
                 >
                     <LogOut className="w-5 h-5 shrink-0" />
                     <span>Terminate Session</span>

@@ -73,41 +73,47 @@ export default function LeadsPage() {
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-black uppercase tracking-tight">Leads Engine</h1>
-                    <p className="text-muted-foreground font-medium">Monitor and engage inbound agency inquiries.</p>
+                    <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Leads Engine</h1>
+                    <p className="text-sm text-zinc-500">Monitor and engage inbound agency inquiries.</p>
                 </div>
-                <Button onClick={fetchLeads} variant="outline" className="rounded-none border-2 border-foreground font-bold uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-foreground hover:text-background transition-none">
+                <Button onClick={fetchLeads} variant="outline" className="rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 font-medium">
                     Sync CRM
                 </Button>
             </div>
 
-            <div className="border-2 border-foreground bg-background shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+            <div className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
                 <Table>
-                    <TableHeader className="bg-muted/30 border-b-2 border-foreground">
+                    <TableHeader className="bg-zinc-50 border-b border-zinc-200">
                         <TableRow className="hover:bg-transparent">
-                            <TableHead className="font-bold text-black uppercase tracking-wider w-24">Date</TableHead>
-                            <TableHead className="font-bold text-black uppercase tracking-wider">Prospect</TableHead>
-                            <TableHead className="font-bold text-black uppercase tracking-wider">WhatsApp</TableHead>
-                            <TableHead className="font-bold text-black uppercase tracking-wider">Message</TableHead>
-                            <TableHead className="font-bold text-black uppercase tracking-wider w-40">Pipeline Status</TableHead>
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500 w-24">Date</TableHead>
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Prospect</TableHead>
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">WhatsApp</TableHead>
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Message</TableHead>
+                            <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500 w-40">Pipeline Status</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {loading ? (
                             <TableRow>
-                                <TableCell colSpan={5} className="text-center py-8 font-bold text-muted-foreground">SCANNING DATABASES...</TableCell>
+                                <TableCell colSpan={5} className="text-center py-8 font-medium text-zinc-500">SCANNING DATABASES...</TableCell>
                             </TableRow>
                         ) : leads.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={5} className="text-center py-8 font-bold text-muted-foreground">NO LEADS IN PIPELINE</TableCell>
+                                <TableCell colSpan={5} className="py-12">
+                                    <div className="flex flex-col items-center gap-3 text-center">
+                                        <div className="bg-zinc-100 rounded-full p-3"><MessageCircle className="h-5 w-5 text-zinc-400" /></div>
+                                        <p className="text-sm font-medium text-zinc-900">NO LEADS IN PIPELINE</p>
+                                        <p className="text-sm text-zinc-500">Monitor and engage inbound agency inquiries.</p>
+                                    </div>
+                                </TableCell>
                             </TableRow>
                         ) : (
                             leads.map((lead) => (
-                                <TableRow key={lead.id} className="border-b-2 border-foreground/10 hover:bg-muted/30 transition-none">
+                                <TableRow key={lead.id} className="border-b border-zinc-100 hover:bg-zinc-50/60 transition-colors duration-150">
                                     <TableCell className="font-mono text-xs">{new Date(lead.createdAt).toLocaleDateString()}</TableCell>
                                     <TableCell>
-                                        <div className="font-bold">{lead.name}</div>
-                                        {lead.businessName && <div className="text-xs font-medium text-muted-foreground">{lead.businessName}</div>}
+                                        <div className="font-medium">{lead.name}</div>
+                                        {lead.businessName && <div className="text-xs font-medium text-zinc-500">{lead.businessName}</div>}
                                     </TableCell>
                                     <TableCell>
                                         <div className="text-xs font-mono">{lead.whatsapp}</div>
@@ -115,24 +121,24 @@ export default function LeadsPage() {
                                             size="sm"
                                             variant="outline"
                                             onClick={() => openWhatsApp(lead)}
-                                            className="mt-1 h-7 rounded-none border-2 border-green-700 text-green-800 font-bold uppercase text-[10px] hover:bg-green-700 hover:text-white"
+                                            className="mt-1 h-7 rounded-lg border border-emerald-200 text-emerald-700 font-medium text-xs hover:bg-emerald-50 transition-colors duration-150"
                                         >
                                             <MessageCircle className="w-3 h-3 mr-1" /> WhatsApp
                                         </Button>
                                     </TableCell>
                                     <TableCell className="max-w-xs truncate text-xs" title={lead.message || ''}>
-                                        {lead.message || <span className="text-muted-foreground italic">No message recorded</span>}
+                                        {lead.message || <span className="text-zinc-500 italic">No message recorded</span>}
                                     </TableCell>
                                     <TableCell>
                                         <Select value={lead.status} onValueChange={(val) => updateStatus(lead.id, val)}>
-                                            <SelectTrigger className="w-full rounded-none border-2 border-foreground focus:ring-0 h-8 text-xs font-bold uppercase">
+                                            <SelectTrigger className="w-full rounded-lg border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none h-8 text-xs font-medium">
                                                 <SelectValue />
                                             </SelectTrigger>
-                                            <SelectContent className="rounded-none border-2 border-foreground">
-                                                <SelectItem value="NEW" className="text-xs font-bold">● NEW</SelectItem>
-                                                <SelectItem value="CONTACTED" className="text-xs font-bold text-blue-600">● CONTACTED</SelectItem>
-                                                <SelectItem value="CLOSED_WON" className="text-xs font-bold text-green-600">★ WON</SelectItem>
-                                                <SelectItem value="CLOSED_LOST" className="text-xs font-bold text-red-600">☒ LOST</SelectItem>
+                                            <SelectContent className="rounded-lg border border-zinc-200">
+                                                <SelectItem value="NEW" className="text-xs font-medium">● NEW</SelectItem>
+                                                <SelectItem value="CONTACTED" className="text-xs font-medium text-blue-600">● CONTACTED</SelectItem>
+                                                <SelectItem value="CLOSED_WON" className="text-xs font-medium text-green-600">★ WON</SelectItem>
+                                                <SelectItem value="CLOSED_LOST" className="text-xs font-medium text-red-600">☒ LOST</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </TableCell>
@@ -142,7 +148,7 @@ export default function LeadsPage() {
                     </TableBody>
                 </Table>
                 {!loading && leads.length > 0 && (
-                    <p className="border-t-2 border-foreground/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    <p className="border-t border-zinc-100 px-4 py-3 text-xs text-zinc-500">
                         Showing {leads.length} lead{leads.length === 1 ? '' : 's'} (limit 50)
                     </p>
                 )}

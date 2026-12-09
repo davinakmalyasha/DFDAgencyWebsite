@@ -59,14 +59,14 @@ export function ImageUploader({ value, onChange, onError }: ImageUploaderProps) 
     return (
         <div className="flex flex-col gap-4">
             {value ? (
-                <div className="relative border-2 border-foreground bg-muted/20 p-2 group w-full h-48 flex items-center justify-center overflow-hidden">
+                <div className="relative border border-zinc-200 bg-zinc-50 p-2 group w-full h-48 flex items-center justify-center overflow-hidden">
                     <Image src={value} alt="Uploaded preview" fill unoptimized className="object-contain" sizes="(max-width: 768px) 100vw, 640px" />
                     <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button
                             type="button"
                             variant="destructive"
                             size="icon"
-                            className="rounded-none font-bold uppercase"
+                            className="rounded-lg font-medium"
                             onClick={() => onChange('')}
                         >
                             <X className="h-5 w-5" />
@@ -74,17 +74,17 @@ export function ImageUploader({ value, onChange, onError }: ImageUploaderProps) 
                     </div>
                 </div>
             ) : (
-                <div className="relative flex flex-col items-center justify-center p-8 border-2 border-dashed border-foreground/30 hover:border-foreground bg-muted/10 transition-colors h-48">
+                <div className="relative flex flex-col items-center justify-center p-8 border border-dashed border-zinc-200 hover:border-zinc-200 bg-zinc-50 transition-colors h-48">
                     {isUploading ? (
                         <>
                             <Loader2 className="h-8 w-8 animate-spin text-foreground mb-4" />
-                            <p className="text-sm font-bold uppercase tracking-widest text-foreground/70">Uploading...</p>
+                            <p className="text-sm font-medium text-zinc-500">Uploading...</p>
                         </>
                     ) : (
                         <>
                             <UploadCloud className="h-8 w-8 text-foreground/50 mb-4" />
-                            <p className="text-sm font-bold uppercase tracking-widest text-foreground/70 mb-2">Click or Drop Image</p>
-                            <p className="text-xs text-muted-foreground font-mono">JPG, PNG, WEBP (Max 5MB)</p>
+                            <p className="text-sm font-medium text-zinc-500 mb-2">Click or Drop Image</p>
+                            <p className="text-xs text-zinc-500 font-mono">JPG, PNG, WEBP (Max 5MB)</p>
                             <input
                                 type="file"
                                 accept="image/*"

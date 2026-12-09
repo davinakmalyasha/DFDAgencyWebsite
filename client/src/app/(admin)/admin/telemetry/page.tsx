@@ -103,14 +103,14 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 const tooltipStyle = {
-    border: '2px solid #000',
-    borderRadius: 0,
-    boxShadow: '4px 4px 0px 0px rgba(0,0,0,1)',
-    fontWeight: 900,
+    border: '1px solid #e4e4e7',
+    borderRadius: 12,
+    boxShadow: '0 4px 16px rgba(16,24,40,0.08)',
+    fontWeight: 500,
 } as const;
 
 function StatusDot({ ok }: { ok: boolean }) {
-    return <span className={`inline-block w-3 h-3 rounded-none border-2 border-foreground ${ok ? 'bg-green-500' : 'bg-red-500'}`} />;
+    return <span className={`inline-block w-2.5 h-2.5 rounded-full ${ok ? 'bg-emerald-500' : 'bg-rose-500'}`} />;
 }
 
 export default function TelemetryPage() {
@@ -220,21 +220,21 @@ export default function TelemetryPage() {
     };
 
     const getActionColor = (action: string) => {
-        if (action.includes('DELETE')) return 'bg-red-100 text-red-800 border-red-300';
-        if (action.includes('UPDATE')) return 'bg-yellow-100 text-yellow-800 border-yellow-300';
-        if (action.includes('CREATE')) return 'bg-green-100 text-green-800 border-green-300';
-        if (action.includes('LOGIN')) return 'bg-blue-100 text-blue-800 border-blue-300';
-        return 'bg-gray-100 text-gray-800 border-gray-300';
+        if (action.includes('DELETE')) return 'bg-rose-50 text-rose-700 border-rose-200';
+        if (action.includes('UPDATE')) return 'bg-amber-50 text-amber-700 border-amber-200';
+        if (action.includes('CREATE')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        if (action.includes('LOGIN')) return 'bg-blue-50 text-blue-700 border-blue-200';
+        return 'bg-zinc-50 text-zinc-700 border-zinc-200';
     };
 
     return (
         <div className="space-y-6 max-w-[1600px] mx-auto pb-10">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-2">
+                    <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 flex items-center gap-2">
                         <Activity className="w-8 h-8" /> Telemetry
                     </h1>
-                    <p className="text-muted-foreground font-medium">Every project, same golden standard. New projects appear automatically.</p>
+                    <p className="text-sm text-zinc-500">Every project, same golden standard. New projects appear automatically.</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     {TABS.map((t) => (
@@ -243,7 +243,7 @@ export default function TelemetryPage() {
                             onClick={() => setTab(t.id)}
                             variant="outline"
                             size="sm"
-                            className={`rounded-none border-2 border-foreground font-bold uppercase tracking-wider ${tab === t.id ? 'bg-foreground text-background' : 'hover:bg-foreground hover:text-background'}`}
+                            className={`rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 font-medium ${tab === t.id ? 'bg-zinc-900 text-white' : 'hover:bg-zinc-50 hover:text-zinc-900'}`}
                         >
                             {t.label}
                         </Button>
@@ -254,17 +254,17 @@ export default function TelemetryPage() {
             {tab === 'overview' && (
                 <div className="space-y-6">
                     {loadingOverview ? (
-                        <div className="p-12 text-center font-black uppercase tracking-widest text-muted-foreground">PROBING PROJECTS...</div>
+                        <div className="p-12 text-center text-sm text-zinc-500">PROBING PROJECTS...</div>
                     ) : !overview ? (
-                        <div className="p-12 text-center font-bold text-muted-foreground">No telemetry available.</div>
+                        <div className="p-12 text-center font-medium text-zinc-500">No telemetry available.</div>
                     ) : (
                         <>
-                            <Card className="rounded-none border-2 border-foreground shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                                <CardHeader className="border-b-2 border-foreground bg-muted/20">
-                                    <CardTitle className="font-black uppercase tracking-tight flex items-center gap-2"><Server className="w-5 h-5" /> Platform Health</CardTitle>
-                                    <CardDescription className="font-bold text-xs uppercase">DB + Redis backing all projects</CardDescription>
+                            <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                                <CardHeader className="border-b border-zinc-200">
+                                    <CardTitle className="font-semibold tracking-tight text-zinc-900 flex items-center gap-2"><Server className="w-5 h-5" /> Platform Health</CardTitle>
+                                    <CardDescription className="text-sm text-zinc-500">DB + Redis backing all projects</CardDescription>
                                 </CardHeader>
-                                <CardContent className="pt-6 flex gap-6 font-bold text-sm uppercase tracking-wider">
+                                <CardContent className="pt-6 flex gap-6 font-medium text-sm text-zinc-700">
                                     <span className="flex items-center gap-2"><StatusDot ok={overview.health.db} /> DB {overview.health.db ? 'up' : 'down'}</span>
                                     <span className="flex items-center gap-2"><StatusDot ok={overview.health.redis} /> Redis {overview.health.redis ? 'up' : 'down'}</span>
                                 </CardContent>
@@ -274,24 +274,24 @@ export default function TelemetryPage() {
                                     <button
                                         key={p.slug}
                                         onClick={() => pickProject(p.slug)}
-                                        className="text-left bg-background border-2 border-foreground p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+                                        className="text-left bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)] p-6 hover:bg-zinc-50 transition-colors duration-150"
                                     >
                                         <div className="flex items-center justify-between mb-3">
-                                            <h3 className="font-black uppercase tracking-tight flex items-center gap-2">
+                                            <h3 className="font-semibold tracking-tight text-zinc-900 flex items-center gap-2">
                                                 <StatusDot ok={p.status === 'ok'} /> {p.display}
                                             </h3>
-                                            <span className="text-[10px] font-black uppercase tracking-widest border border-foreground px-2 py-0.5">{p.kind}</span>
+                                            <span className="inline-flex rounded-full px-2.5 py-1 text-xs font-medium border border-zinc-200 bg-zinc-50 text-zinc-700">{p.kind}</span>
                                         </div>
-                                        <div className="space-y-1 text-sm font-bold text-muted-foreground">
-                                            {p.metrics.orders !== undefined && <div>Orders: <span className="text-foreground font-black">{p.metrics.orders}</span></div>}
-                                            {p.metrics.leads !== undefined && <div>Leads: <span className="text-foreground font-black">{p.metrics.leads}</span></div>}
-                                            {p.metrics.revenuePaid !== undefined && <div>Revenue paid: <span className="text-foreground font-black">${Number(p.metrics.revenuePaid).toLocaleString()}</span></div>}
-                                            {p.metrics.records !== undefined && <div>Records: <span className="text-foreground font-black">{p.metrics.records}</span></div>}
-                                            {p.metrics.hosting && <div>Hosting: <span className="text-foreground font-black">{p.metrics.hosting.active} active / {p.metrics.hosting.expiringSoon} expiring / {p.metrics.hosting.expired} expired</span></div>}
-                                            {p.metrics.audit24h !== undefined && <div>Audit 24h: <span className="text-foreground font-black">{p.metrics.audit24h}</span></div>}
+                                        <div className="space-y-1 text-sm font-medium text-zinc-500">
+                                            {p.metrics.orders !== undefined && <div>Orders: <span className="text-foreground font-semibold">{p.metrics.orders}</span></div>}
+                                            {p.metrics.leads !== undefined && <div>Leads: <span className="text-foreground font-semibold">{p.metrics.leads}</span></div>}
+                                            {p.metrics.revenuePaid !== undefined && <div>Revenue paid: <span className="text-foreground font-semibold">${Number(p.metrics.revenuePaid).toLocaleString()}</span></div>}
+                                            {p.metrics.records !== undefined && <div>Records: <span className="text-foreground font-semibold">{p.metrics.records}</span></div>}
+                                            {p.metrics.hosting && <div>Hosting: <span className="text-foreground font-semibold">{p.metrics.hosting.active} active / {p.metrics.hosting.expiringSoon} expiring / {p.metrics.hosting.expired} expired</span></div>}
+                                            {p.metrics.audit24h !== undefined && <div>Audit 24h: <span className="text-foreground font-semibold">{p.metrics.audit24h}</span></div>}
                                             {p.metrics.note && <div className="text-xs italic">{p.metrics.note}</div>}
                                         </div>
-                                        <div className="mt-3 text-xs font-black uppercase tracking-widest text-muted-foreground">Open 30-day detail →</div>
+                                        <div className="mt-3 text-xs text-sm text-zinc-500">Open 30-day detail →</div>
                                     </button>
                                 ))}
                             </div>
@@ -309,7 +309,7 @@ export default function TelemetryPage() {
                                 onClick={() => setSelectedSlug(p.slug)}
                                 variant="outline"
                                 size="sm"
-                                className={`rounded-none border-2 border-foreground font-bold uppercase tracking-wider ${selectedSlug === p.slug ? 'bg-foreground text-background' : ''}`}
+                                className={`rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 font-medium ${selectedSlug === p.slug ? 'bg-zinc-900 text-white' : ''}`}
                             >
                                 {p.display}
                             </Button>
@@ -320,21 +320,21 @@ export default function TelemetryPage() {
                                 onClick={() => setDays(d)}
                                 variant="outline"
                                 size="sm"
-                                className={`rounded-none border-2 border-foreground font-bold ${days === d ? 'bg-foreground text-background' : ''}`}
+                                className={`rounded-lg border border-zinc-200 font-medium shadow-sm hover:bg-zinc-50 transition-colors duration-150 ${days === d ? 'bg-zinc-900 text-white' : ''}`}
                             >
                                 {d}D
                             </Button>
                         ))}
                     </div>
                     {loadingDetail ? (
-                        <div className="p-12 text-center font-black uppercase tracking-widest text-muted-foreground">LOADING {days}-DAY SERIES...</div>
+                        <div className="p-12 text-center text-sm text-zinc-500">LOADING {days}-DAY SERIES...</div>
                     ) : detail ? (
                         <>
-                            {detail.note && <p className="text-sm font-bold text-muted-foreground italic">{detail.note}</p>}
-                            <Card className="rounded-none border-2 border-foreground shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-                                <CardHeader className="border-b-2 border-foreground bg-muted/20">
-                                    <CardTitle className="font-black uppercase tracking-tight flex items-center gap-2"><TrendingUp className="w-5 h-5" /> {detail.display} — last {detail.days} days</CardTitle>
-                                    <CardDescription className="font-bold text-xs uppercase">Gap-filled daily counts, zero on quiet days</CardDescription>
+                            {detail.note && <p className="text-sm font-medium text-zinc-500 italic">{detail.note}</p>}
+                            <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                                <CardHeader className="border-b border-zinc-200">
+                                    <CardTitle className="font-semibold tracking-tight text-zinc-900 flex items-center gap-2"><TrendingUp className="w-5 h-5" /> {detail.display} — last {detail.days} days</CardTitle>
+                                    <CardDescription className="text-sm text-zinc-500">Gap-filled daily counts, zero on quiet days</CardDescription>
                                 </CardHeader>
                                 <CardContent className="pt-6">
                                     <div className="h-[300px] w-full">
@@ -352,9 +352,9 @@ export default function TelemetryPage() {
                                 </CardContent>
                             </Card>
                             <div className="grid gap-6 md:grid-cols-2">
-                                <Card className="rounded-none border-2 border-foreground shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-                                    <CardHeader className="border-b-2 border-foreground bg-muted/20">
-                                        <CardTitle className="font-black uppercase tracking-tight">Revenue (paid)</CardTitle>
+                                <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                                    <CardHeader className="border-b border-zinc-200">
+                                        <CardTitle className="font-semibold tracking-tight text-zinc-900">Revenue (paid)</CardTitle>
                                     </CardHeader>
                                     <CardContent className="pt-6">
                                         <div className="h-[240px] w-full">
@@ -370,9 +370,9 @@ export default function TelemetryPage() {
                                         </div>
                                     </CardContent>
                                 </Card>
-                                <Card className="rounded-none border-2 border-foreground shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-                                    <CardHeader className="border-b-2 border-foreground bg-muted/20">
-                                        <CardTitle className="font-black uppercase tracking-tight">Audit activity</CardTitle>
+                                <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                                    <CardHeader className="border-b border-zinc-200">
+                                        <CardTitle className="font-semibold tracking-tight text-zinc-900">Audit activity</CardTitle>
                                     </CardHeader>
                                     <CardContent className="pt-6">
                                         <div className="h-[240px] w-full">
@@ -389,10 +389,10 @@ export default function TelemetryPage() {
                                     </CardContent>
                                 </Card>
                             </div>
-                            <Card className="rounded-none border-2 border-foreground shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-                                <CardHeader className="border-b-2 border-foreground bg-muted/20">
-                                    <CardTitle className="font-black uppercase tracking-tight">API traffic — backend requests</CardTitle>
-                                    <CardDescription className="font-bold text-xs uppercase">Every classified backend call per day. Page views never reach the backend.</CardDescription>
+                            <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                                <CardHeader className="border-b border-zinc-200">
+                                    <CardTitle className="font-semibold tracking-tight text-zinc-900">API traffic — backend requests</CardTitle>
+                                    <CardDescription className="text-sm text-zinc-500">Every classified backend call per day. Page views never reach the backend.</CardDescription>
                                 </CardHeader>
                                 <CardContent className="pt-6">
                                     <div className="h-[260px] w-full">
@@ -409,42 +409,42 @@ export default function TelemetryPage() {
                                     </div>
                                 </CardContent>
                             </Card>
-                            <Card className="rounded-none border-2 border-foreground shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-                                <CardHeader className="border-b-2 border-foreground bg-muted/20">
-                                    <CardTitle className="font-black uppercase tracking-tight">Request log</CardTitle>
-                                    <CardDescription className="font-bold text-xs uppercase">Live rows come from this instance&apos;s tail; stored rows are durable 5xx samples (90 days)</CardDescription>
+                            <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                                <CardHeader className="border-b border-zinc-200">
+                                    <CardTitle className="font-semibold tracking-tight text-zinc-900">Request log</CardTitle>
+                                    <CardDescription className="text-sm text-zinc-500">Live rows come from this instance&apos;s tail; stored rows are durable 5xx samples (90 days)</CardDescription>
                                 </CardHeader>
                                 <CardContent className="pt-6">
                                     {loadingSamples && samples.length === 0 ? (
-                                        <p className="font-black uppercase tracking-widest text-muted-foreground">LOADING REQUESTS...</p>
+                                        <p className="text-sm text-zinc-500">LOADING REQUESTS...</p>
                                     ) : samples.length === 0 ? (
-                                        <p className="font-bold text-muted-foreground">No requests recorded yet — traffic to this project lands here.</p>
+                                        <p className="font-medium text-zinc-500">No requests recorded yet — traffic to this project lands here.</p>
                                     ) : (
                                         <div className="overflow-x-auto">
                                             <Table className="min-w-[800px]">
                                                 <TableHeader>
-                                                    <TableRow className="bg-foreground/5 border-b-2 border-foreground">
-                                                        <TableHead className="font-black uppercase text-xs">Time</TableHead>
-                                                        <TableHead className="font-black uppercase text-xs">Method</TableHead>
-                                                        <TableHead className="font-black uppercase text-xs">Path</TableHead>
-                                                        <TableHead className="font-black uppercase text-xs">Status</TableHead>
-                                                        <TableHead className="font-black uppercase text-xs">Duration</TableHead>
-                                                        <TableHead className="font-black uppercase text-xs">Source</TableHead>
+                                                    <TableRow className="bg-zinc-50 border-b border-zinc-200">
+                                                        <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Time</TableHead>
+                                                        <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Method</TableHead>
+                                                        <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Path</TableHead>
+                                                        <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Status</TableHead>
+                                                        <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Duration</TableHead>
+                                                        <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Source</TableHead>
                                                     </TableRow>
                                                 </TableHeader>
                                                 <TableBody>
                                                     {samples.map((s, i) => (
                                                         <TableRow key={`${s.at}-${i}`} title={s.requestId ? `request_id: ${s.requestId}` : undefined}>
                                                             <TableCell className="font-mono text-xs whitespace-nowrap">{new Date(s.at).toLocaleString('id-ID', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</TableCell>
-                                                            <TableCell className="font-black text-xs">{s.method}</TableCell>
+                                                            <TableCell className="font-semibold text-xs">{s.method}</TableCell>
                                                             <TableCell className="font-mono text-xs max-w-[320px] truncate" title={s.path}>{s.path}</TableCell>
                                                             <TableCell>
-                                                                <span className={`inline-block px-2 py-0.5 text-[10px] font-black border ${s.status >= 500 ? 'bg-red-100 text-red-800 border-red-300' : s.status >= 400 ? 'bg-yellow-100 text-yellow-800 border-yellow-300' : 'bg-green-100 text-green-800 border-green-300'}`}>
+                                                                <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium border ${s.status >= 500 ? 'bg-rose-50 text-rose-700 border-rose-200' : s.status >= 400 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>
                                                                     {s.status}
                                                                 </span>
                                                             </TableCell>
                                                             <TableCell className="font-mono text-xs">{s.durationMs}ms</TableCell>
-                                                            <TableCell className="text-[10px] font-black uppercase text-muted-foreground">{s.source}</TableCell>
+                                                            <TableCell className="text-[10px] font-semibold uppercase text-zinc-500">{s.source}</TableCell>
                                                         </TableRow>
                                                     ))}
                                                 </TableBody>
@@ -455,7 +455,7 @@ export default function TelemetryPage() {
                             </Card>
                         </>
                     ) : (
-                        <div className="p-12 text-center font-bold text-muted-foreground">Pick a project above.</div>
+                        <div className="p-12 text-center font-medium text-zinc-500">Pick a project above.</div>
                     )}
                 </div>
             )}
@@ -464,61 +464,61 @@ export default function TelemetryPage() {
                 <div className="space-y-6">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
-                            <h2 className="text-xl font-black uppercase tracking-tight flex items-center gap-2">
+                            <h2 className="text-xl font-semibold tracking-tight text-zinc-900 flex items-center gap-2">
                                 <ShieldAlert className="w-6 h-6 text-red-600" /> Audit Trail
                             </h2>
-                            <p className="text-muted-foreground font-medium text-sm">Writes happen on mutating admin ops only — an empty table means no changes yet, not a broken page.</p>
+                            <p className="text-zinc-500 font-medium text-sm">Writes happen on mutating admin ops only — an empty table means no changes yet, not a broken page.</p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <div className="relative w-full sm:w-auto">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
                                 <Input
                                     placeholder="Filter by ACTION (e.g. UPDATE_USER)"
-                                    className="pl-9 rounded-none border-foreground w-full sm:w-[250px]"
+                                    className="pl-9 rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none w-full sm:w-[250px]"
                                     value={searchAction}
                                     onChange={(e) => setSearchAction(e.target.value)}
                                     onKeyDown={(e) => { if (e.key === 'Enter') fetchLogs(1, searchAction); }}
                                 />
                             </div>
-                            <Button onClick={() => fetchLogs(1, searchAction)} className="rounded-none border-2 border-foreground bg-foreground text-background font-bold">Filter</Button>
+                            <Button onClick={() => fetchLogs(1, searchAction)} className="rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium">Filter</Button>
                         </div>
                     </div>
-                    <div className="border-2 border-foreground bg-background shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] overflow-x-auto">
+                    <div className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)] overflow-x-auto">
                         {loadingLogs && logs.length === 0 ? (
-                            <div className="p-12 text-center font-black uppercase tracking-widest text-muted-foreground">LOADING AUDIT...</div>
+                            <div className="p-12 text-center text-sm text-zinc-500">LOADING AUDIT...</div>
                         ) : (
                             <Table className="min-w-[1000px]">
                                 <TableHeader>
-                                    <TableRow className="bg-foreground/5 border-b-2 border-foreground">
-                                        <TableHead className="font-black uppercase text-xs tracking-wider w-[180px]">Timestamp</TableHead>
-                                        <TableHead className="font-black uppercase text-xs tracking-wider w-[150px]">Action</TableHead>
-                                        <TableHead className="font-black uppercase text-xs tracking-wider w-[200px]">Target</TableHead>
-                                        <TableHead className="font-black uppercase text-xs tracking-wider w-[150px]">User / IP</TableHead>
-                                        <TableHead className="font-black uppercase text-xs tracking-wider">Details Payload</TableHead>
+                                    <TableRow className="bg-zinc-50 border-b border-zinc-200">
+                                        <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500 w-[180px]">Timestamp</TableHead>
+                                        <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500 w-[150px]">Action</TableHead>
+                                        <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500 w-[200px]">Target</TableHead>
+                                        <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500 w-[150px]">User / IP</TableHead>
+                                        <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Details Payload</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {logs.length === 0 ? (
                                         <TableRow>
-                                            <TableCell colSpan={5} className="text-center py-8 text-muted-foreground font-bold">No audit entries yet — create, update, or delete something and it lands here.</TableCell>
+                                            <TableCell colSpan={5} className="text-center py-8 text-zinc-500 font-medium">No audit entries yet — create, update, or delete something and it lands here.</TableCell>
                                         </TableRow>
                                     ) : (
                                         logs.map((log) => (
-                                            <TableRow key={log.id} className="border-b border-foreground/10 hover:bg-muted/30 transition-colors">
+                                            <TableRow key={log.id} className="border-b border-zinc-100 hover:bg-zinc-50 transition-colors">
                                                 <TableCell className="font-mono text-xs whitespace-nowrap">
                                                     {new Date(log.createdAt).toLocaleString('id-ID', { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                                                 </TableCell>
                                                 <TableCell>
-                                                    <span className={`inline-block px-2 py-0.5 text-[10px] font-black border uppercase tracking-widest ${getActionColor(log.action)}`}>{log.action}</span>
+                                                    <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium border ${getActionColor(log.action)}`}>{log.action}</span>
                                                 </TableCell>
                                                 <TableCell className="font-medium text-sm truncate max-w-[200px]" title={log.target}>{log.target}</TableCell>
                                                 <TableCell>
-                                                    <div className="font-bold text-sm truncate max-w-[150px]">{log.username || (log.actorType === 'AGENT' ? `Agent ${log.actorId || ''}` : 'System / Guest')}</div>
-                                                    <div className="text-[10px] text-muted-foreground font-mono">IP: {log.ipAddress || 'Unknown'}</div>
+                                                    <div className="font-medium text-sm truncate max-w-[150px]">{log.username || (log.actorType === 'AGENT' ? `Agent ${log.actorId || ''}` : 'System / Guest')}</div>
+                                                    <div className="text-[10px] text-zinc-500 font-mono">IP: {log.ipAddress || 'Unknown'}</div>
                                                 </TableCell>
                                                 <TableCell>
-                                                    <div className="max-h-[80px] overflow-y-auto bg-muted/30 p-2 border border-foreground/10 font-mono text-[10px] break-all">
-                                                        {Object.keys(log.details || {}).length > 0 ? JSON.stringify(log.details) : <span className="text-muted-foreground italic">No details provided</span>}
+                                                    <div className="max-h-[80px] overflow-y-auto rounded-lg bg-zinc-50 p-2 border border-zinc-100 font-mono text-[10px] break-all">
+                                                        {Object.keys(log.details || {}).length > 0 ? JSON.stringify(log.details) : <span className="text-zinc-500 italic">No details provided</span>}
                                                     </div>
                                                 </TableCell>
                                             </TableRow>
@@ -529,11 +529,11 @@ export default function TelemetryPage() {
                         )}
                     </div>
                     {!loadingLogs && pagination.totalPages > 1 && (
-                        <div className="flex items-center justify-between border-2 border-foreground bg-background p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                            <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Page {pagination.page} of {pagination.totalPages} | Total {pagination.total} records</p>
+                        <div className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                            <p className="text-sm text-zinc-500">Page {pagination.page} of {pagination.totalPages} | Total {pagination.total} records</p>
                             <div className="flex gap-2">
-                                <Button variant="outline" size="sm" onClick={() => fetchLogs(pagination.page - 1, searchAction)} disabled={pagination.page <= 1} className="rounded-none border-2 border-foreground font-bold"><ChevronLeft className="w-4 h-4 mr-1" /> PREV</Button>
-                                <Button variant="outline" size="sm" onClick={() => fetchLogs(pagination.page + 1, searchAction)} disabled={pagination.page >= pagination.totalPages} className="rounded-none border-2 border-foreground font-bold">NEXT <ChevronRight className="w-4 h-4 ml-1" /></Button>
+                                <Button variant="outline" size="sm" onClick={() => fetchLogs(pagination.page - 1, searchAction)} disabled={pagination.page <= 1} className="rounded-lg border border-zinc-200 font-medium shadow-sm hover:bg-zinc-50 transition-colors duration-150"><ChevronLeft className="w-4 h-4 mr-1" /> PREV</Button>
+                                <Button variant="outline" size="sm" onClick={() => fetchLogs(pagination.page + 1, searchAction)} disabled={pagination.page >= pagination.totalPages} className="rounded-lg border border-zinc-200 font-medium shadow-sm hover:bg-zinc-50 transition-colors duration-150">NEXT <ChevronRight className="w-4 h-4 ml-1" /></Button>
                             </div>
                         </div>
                     )}
@@ -542,41 +542,41 @@ export default function TelemetryPage() {
 
             {tab === 'slo' && (
                 <div className="space-y-6">
-                    <Card className="rounded-none border-2 border-foreground shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-                        <CardHeader className="border-b-2 border-foreground bg-muted/20">
-                            <CardTitle className="font-black uppercase tracking-tight flex items-center gap-2"><Gauge className="w-5 h-5" /> Request latency (60 min)</CardTitle>
-                            <CardDescription className="font-bold text-xs uppercase">Server-observed percentiles from real traffic; provider-bound classes never breach</CardDescription>
+                    <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                        <CardHeader className="border-b border-zinc-200">
+                            <CardTitle className="font-semibold tracking-tight text-zinc-900 flex items-center gap-2"><Gauge className="w-5 h-5" /> Request latency (60 min)</CardTitle>
+                            <CardDescription className="text-sm text-zinc-500">Server-observed percentiles from real traffic; provider-bound classes never breach</CardDescription>
                         </CardHeader>
                         <CardContent className="pt-6">
                             {sloError ? (
-                                <p className="font-bold text-muted-foreground">{sloError}</p>
+                                <p className="font-medium text-zinc-500">{sloError}</p>
                             ) : !slo ? (
-                                <p className="font-black uppercase tracking-widest text-muted-foreground">LOADING LATENCY...</p>
+                                <p className="text-sm text-zinc-500">LOADING LATENCY...</p>
                             ) : (
                                 <div className="overflow-x-auto">
                                     <Table className="min-w-[700px]">
                                         <TableHeader>
-                                            <TableRow className="bg-foreground/5 border-b-2 border-foreground">
-                                                <TableHead className="font-black uppercase text-xs">Class</TableHead>
-                                                <TableHead className="font-black uppercase text-xs">Requests</TableHead>
-                                                <TableHead className="font-black uppercase text-xs">Errors</TableHead>
-                                                <TableHead className="font-black uppercase text-xs">p50</TableHead>
-                                                <TableHead className="font-black uppercase text-xs">p95</TableHead>
-                                                <TableHead className="font-black uppercase text-xs">p99</TableHead>
-                                                <TableHead className="font-black uppercase text-xs">Status</TableHead>
+                                            <TableRow className="bg-zinc-50 border-b border-zinc-200">
+                                                <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Class</TableHead>
+                                                <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Requests</TableHead>
+                                                <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Errors</TableHead>
+                                                <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">p50</TableHead>
+                                                <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">p95</TableHead>
+                                                <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">p99</TableHead>
+                                                <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Status</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
                                             {slo.classes.map((c) => (
                                                 <TableRow key={c.class}>
-                                                    <TableCell className="font-black uppercase">{c.class}</TableCell>
+                                                    <TableCell className="font-semibold uppercase">{c.class}</TableCell>
                                                     <TableCell className="font-mono">{c.requests}</TableCell>
                                                     <TableCell className="font-mono">{c.errors}</TableCell>
                                                     <TableCell className="font-mono">{c.requests === 0 ? '—' : `${Math.round(c.p50_ms)}ms`}</TableCell>
                                                     <TableCell className="font-mono">{c.requests === 0 ? '—' : `${Math.round(c.p95_ms)}ms`}</TableCell>
                                                     <TableCell className="font-mono">{c.requests === 0 ? '—' : `${Math.round(c.p99_ms)}ms`}</TableCell>
                                                     <TableCell>
-                                                        <span className={`inline-block px-2 py-0.5 text-[10px] font-black border uppercase tracking-widest ${c.status === 'breach' ? 'bg-red-100 text-red-800 border-red-300' : c.status === 'insufficient' ? 'bg-gray-100 text-gray-800 border-gray-300' : 'bg-green-100 text-green-800 border-green-300'}`}>
+                                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium border ${c.status === 'breach' ? 'bg-rose-50 text-rose-700 border-rose-200' : c.status === 'insufficient' ? 'bg-zinc-50 text-zinc-700 border-zinc-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>
                                                             {c.status}
                                                         </span>
                                                     </TableCell>
@@ -585,7 +585,7 @@ export default function TelemetryPage() {
                                         </TableBody>
                                     </Table>
                                     {slo.notes?.map((n, i) => (
-                                        <p key={i} className="mt-2 text-xs font-bold text-muted-foreground">{n}</p>
+                                        <p key={i} className="mt-2 text-xs font-medium text-zinc-500">{n}</p>
                                     ))}
                                 </div>
                             )}

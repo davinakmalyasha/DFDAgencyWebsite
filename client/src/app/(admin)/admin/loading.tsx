@@ -4,7 +4,7 @@ export default function AdminLoading() {
     return (
         <div className="p-8 space-y-8 animate-in fade-in duration-500">
             {/* Header Skeleton */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b-2 border-zinc-100">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-zinc-200">
                 <div className="space-y-2">
                     <div className="h-4 w-24 bg-zinc-100 rounded animate-pulse" />
                     <div className="h-12 w-64 bg-zinc-200 rounded animate-pulse" />
@@ -15,7 +15,7 @@ export default function AdminLoading() {
             {/* Stats Grid Skeleton */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="p-6 border-2 border-zinc-100 rounded-2xl space-y-4">
+                    <div key={i} className="p-6 bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)] space-y-4">
                         <div className="flex justify-between">
                             <div className="w-10 h-10 bg-zinc-100 rounded-lg animate-pulse" />
                             <div className="w-12 h-4 bg-zinc-50 rounded animate-pulse" />
@@ -38,7 +38,7 @@ export default function AdminLoading() {
                     </div>
                 </div>
                 
-                <div className="bg-white border-2 border-zinc-100 rounded-3xl overflow-hidden">
+                <div className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)] overflow-hidden">
                     <div className="h-16 bg-zinc-50/50 border-b border-zinc-100" />
                     {[1, 2, 3, 4, 5].map((i) => (
                         <div key={i} className="p-6 border-b border-zinc-100 flex items-center justify-between gap-4">

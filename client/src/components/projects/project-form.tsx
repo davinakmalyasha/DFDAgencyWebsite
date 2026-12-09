@@ -93,7 +93,7 @@ export function ProjectForm({
                     name="thumbnailUrl"
                     render={({ field }) => (
                         <FormItem>
-                            <label className="font-bold uppercase tracking-wider text-xs">Cover Image (Cloudinary)</label>
+                            <label className="text-sm font-medium text-zinc-700">Cover Image (Cloudinary)</label>
                             <FormControl>
                                 <ImageUploader
                                     value={field.value || ''}
@@ -110,9 +110,9 @@ export function ProjectForm({
                         name="title"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel className="font-bold uppercase tracking-wider text-xs">Project Title</FormLabel>
+                                <FormLabel className="text-sm font-medium text-zinc-700">Project Title</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="E.g. FinTech App" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} />
+                                    <Input placeholder="E.g. FinTech App" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -122,9 +122,9 @@ export function ProjectForm({
                         name="slug"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel className="font-bold uppercase tracking-wider text-xs">URL Slug</FormLabel>
+                                <FormLabel className="text-sm font-medium text-zinc-700">URL Slug</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="e.g. fintech-app" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} />
+                                    <Input placeholder="e.g. fintech-app" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -137,11 +137,11 @@ export function ProjectForm({
                         name="category"
                         render={({ field }) => (
                             <FormItem>
-                                <label className="font-bold uppercase tracking-wider text-xs">Category</label>
+                                <label className="text-sm font-medium text-zinc-700">Category</label>
                                 <FormControl>
                                     <select
                                         {...field}
-                                        className="w-full h-10 px-3 py-2 rounded-none border border-foreground bg-background focus-visible:outline-none text-sm"
+                                        className="w-full h-10 px-3 py-2 rounded-lg border border-zinc-200 bg-background focus-visible:outline-none text-sm"
                                     >
                                         <option value="PLATFORM">Platform</option>
                                         <option value="E_COMMERCE">E-Commerce</option>
@@ -162,9 +162,9 @@ export function ProjectForm({
                         name="clientName"
                         render={({ field }) => (
                             <FormItem>
-                                <label className="font-bold uppercase tracking-wider text-xs">Client Name</label>
+                                <label className="text-sm font-medium text-zinc-700">Client Name</label>
                                 <FormControl>
-                                    <Input placeholder="Client Name" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} value={field.value || ''} />
+                                    <Input placeholder="Client Name" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} value={field.value || ''} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -176,9 +176,9 @@ export function ProjectForm({
                     name="description"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="font-bold uppercase tracking-wider text-xs">Short Headline / Description</FormLabel>
+                            <FormLabel className="text-sm font-medium text-zinc-700">Short Headline / Description</FormLabel>
                             <FormControl>
-                                <Textarea placeholder="The main hook or subheadline..." className="rounded-none border-foreground focus-visible:ring-foreground resize-none" {...field} />
+                                <Textarea placeholder="The main hook or subheadline..." className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none resize-none" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -190,9 +190,9 @@ export function ProjectForm({
                         name="duration"
                         render={({ field }) => (
                             <FormItem>
-                                <label className="font-bold uppercase tracking-wider text-xs">Project Duration</label>
+                                <label className="text-sm font-medium text-zinc-700">Project Duration</label>
                                 <FormControl>
-                                    <Input placeholder="e.g. 3 Days" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} />
+                                    <Input placeholder="e.g. 3 Days" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -202,9 +202,9 @@ export function ProjectForm({
                         name="completionDate"
                         render={({ field }) => (
                             <FormItem>
-                                <label className="font-bold uppercase tracking-wider text-xs">Completion Date</label>
+                                <label className="text-sm font-medium text-zinc-700">Completion Date</label>
                                 <FormControl>
-                                    <Input type="date" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} value={field.value || ''} />
+                                    <Input type="date" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} value={field.value || ''} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -215,17 +215,17 @@ export function ProjectForm({
                     <FormField control={form.control}
                         name="isFeatured"
                         render={({ field }) => (
-                            <FormItem className="flex flex-row items-center justify-between border border-foreground p-3">
+                            <FormItem className="flex flex-row items-center justify-between border border-zinc-200 p-3">
                                 <div className="space-y-0.5">
-                                    <label className="font-bold uppercase tracking-wider text-xs">Featured Project</label>
-                                    <p className="text-[10px] text-muted-foreground uppercase">Show on home page</p>
+                                    <label className="text-sm font-medium text-zinc-700">Featured Project</label>
+                                    <p className="text-[10px] text-zinc-500 uppercase">Show on home page</p>
                                 </div>
                                 <FormControl>
                                     <input
                                         type="checkbox"
                                         checked={field.value}
                                         onChange={field.onChange}
-                                        className="h-4 w-4 rounded-none border-foreground"
+                                        className="h-4 w-4 rounded border-zinc-300"
                                     />
                                 </FormControl>
                             </FormItem>
@@ -233,16 +233,16 @@ export function ProjectForm({
                     />
                 </div>
 
-                <div className="space-y-4 border-2 border-zinc-100 p-4 bg-zinc-50/50">
-                    <label className="font-bold uppercase tracking-widest text-[10px] text-zinc-400">Social Proof / Testimonial</label>
+                <div className="space-y-4 border border-zinc-100 p-4 bg-zinc-50/50">
+                    <label className="font-medium text-[10px] text-zinc-400">Social Proof / Testimonial</label>
                     
                     <FormField control={form.control}
                         name="testimonialQuote"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel className="font-bold uppercase tracking-wider text-xs">Testimonial Quote</FormLabel>
+                                <FormLabel className="text-sm font-medium text-zinc-700">Testimonial Quote</FormLabel>
                                 <FormControl>
-                                    <Textarea placeholder="What did the client say about this project?" className="rounded-none border-foreground focus-visible:ring-foreground resize-none min-h-[100px]" {...field} value={field.value || ''} />
+                                    <Textarea placeholder="What did the client say about this project?" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none resize-none min-h-[100px]" {...field} value={field.value || ''} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -253,9 +253,9 @@ export function ProjectForm({
                         name="testimonialAuthor"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel className="font-bold uppercase tracking-wider text-xs">Testimonial Author Name</FormLabel>
+                                <FormLabel className="text-sm font-medium text-zinc-700">Testimonial Author Name</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="e.g. CEO of Nexus" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} value={field.value || ''} />
+                                    <Input placeholder="e.g. CEO of Nexus" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} value={field.value || ''} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -264,8 +264,8 @@ export function ProjectForm({
                 </div>
 
                 <div className="space-y-2">
-                    <label className="font-bold uppercase tracking-wider text-xs">Tech Stack</label>
-                    <p className="text-[10px] text-muted-foreground uppercase">Technologies used (e.g. Next.js, Go, PostgreSQL)</p>
+                    <label className="text-sm font-medium text-zinc-700">Tech Stack</label>
+                    <p className="text-[10px] text-zinc-500 uppercase">Technologies used (e.g. Next.js, Go, PostgreSQL)</p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {techStack.map((_, index) => (
@@ -276,7 +276,7 @@ export function ProjectForm({
                                 render={({ field }) => (
                                     <FormItem>
                                         <FormControl>
-                                            <Input placeholder={`Tech ${index + 1}`} className="rounded-none border-foreground focus-visible:ring-foreground text-xs" {...field} />
+                                            <Input placeholder={`Tech ${index + 1}`} className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none text-xs" {...field} />
                                         </FormControl>
                                     </FormItem>
                                 )}
@@ -291,7 +291,7 @@ export function ProjectForm({
                             const current = form.getValues('techStack');
                             form.setValue('techStack', [...current, '']);
                         }}
-                        className="w-full mt-2 rounded-none border-2 border-dashed border-foreground/30 hover:border-foreground transition-none font-bold uppercase text-xs h-10"
+                        className="w-full mt-2 rounded-lg border border-dashed border-zinc-200 hover:border-zinc-200 transition-colors duration-150 font-medium text-xs h-10"
                     >
                         + Add Technology
                     </Button>
@@ -301,7 +301,7 @@ export function ProjectForm({
 
                 <Button
                     type="submit"
-                    className="w-full py-6 rounded-none font-black tracking-widest uppercase transition-all hover:bg-white hover:text-black border-2 border-transparent hover:border-black active:translate-y-1 active:shadow-none shadow-[4px_4px_0px_0px_rgba(0,0,0,0.5)] bg-black"
+                    className="w-full py-3 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium"
                     disabled={isLoading}
                 >
                     {isLoading ? 'SYNCING DATA...' : (initialData?.id ? 'UPDATE PROJECT' : 'PUBLISH PROJECT')}

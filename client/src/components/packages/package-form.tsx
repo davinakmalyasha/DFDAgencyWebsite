@@ -69,9 +69,9 @@ export function PackageForm({
                     name="name"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="font-bold uppercase tracking-wider text-xs">Package Name</FormLabel>
+                            <FormLabel className="text-sm font-medium text-zinc-700">Package Name</FormLabel>
                             <FormControl>
-                                <Input placeholder="e.g. Starter Pack" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} />
+                                <Input placeholder="e.g. Starter Pack" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -83,9 +83,9 @@ export function PackageForm({
                     name="slug"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="font-bold uppercase tracking-wider text-xs">URL Slug</FormLabel>
+                            <FormLabel className="text-sm font-medium text-zinc-700">URL Slug</FormLabel>
                             <FormControl>
-                                <Input placeholder="e.g. starter-pack" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} />
+                                <Input placeholder="e.g. starter-pack" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -98,9 +98,9 @@ export function PackageForm({
                         name="price"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel className="font-bold uppercase tracking-wider text-xs">Current Price (IDR)</FormLabel>
+                                <FormLabel className="text-sm font-medium text-zinc-700">Current Price (IDR)</FormLabel>
                                 <FormControl>
-                                    <Input type="number" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} onChange={e => field.onChange(Number(e.target.value))} />
+                                    <Input type="number" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} onChange={e => field.onChange(Number(e.target.value))} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -111,9 +111,9 @@ export function PackageForm({
                         name="discountPrice"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel className="font-bold uppercase tracking-wider text-xs">Discount Price (IDR)</FormLabel>
+                                <FormLabel className="text-sm font-medium text-zinc-700">Discount Price (IDR)</FormLabel>
                                 <FormControl>
-                                    <Input type="number" placeholder="Optional" className="rounded-none border-foreground focus-visible:ring-foreground" {...field} value={field.value || ''} onChange={e => field.onChange(e.target.value ? Number(e.target.value) : undefined)} />
+                                    <Input type="number" placeholder="Optional" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} value={field.value || ''} onChange={e => field.onChange(e.target.value ? Number(e.target.value) : undefined)} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -122,8 +122,8 @@ export function PackageForm({
                 </div>
 
                 <div className="space-y-2">
-                    <label className="font-bold uppercase tracking-wider text-xs">Features List</label>
-                    <p className="text-xs text-muted-foreground">Enter one feature per box</p>
+                    <label className="text-sm font-medium text-zinc-700">Features List</label>
+                    <p className="text-xs text-zinc-500">Enter one feature per box</p>
 
                     {features.map((_, index) => (
                         <FormField
@@ -133,7 +133,7 @@ export function PackageForm({
                             render={({ field }) => (
                                 <FormItem>
                                     <FormControl>
-                                        <Input placeholder={`Feature ${index + 1}`} className="rounded-none border-foreground focus-visible:ring-foreground" {...field} />
+                                        <Input placeholder={`Feature ${index + 1}`} className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} />
                                     </FormControl>
                                 </FormItem>
                             )}
@@ -147,27 +147,27 @@ export function PackageForm({
                             const current = form.getValues('features');
                             form.setValue('features', [...current, '']);
                         }}
-                        className="w-full rounded-none border-2 border-dashed border-foreground/30 hover:border-foreground transition-none font-bold uppercase text-xs"
+                        className="w-full rounded-lg border border-dashed border-zinc-200 hover:border-zinc-200 transition-colors duration-150 font-medium text-xs"
                     >
                         + Add Feature
                     </Button>
                 </div>
 
-                <div className="pt-4 border-t-2 border-foreground/10">
+                <div className="pt-4 border-t-2 border-zinc-100">
                     <FormField
                         control={form.control}
                         name="isActive"
                         render={({ field }) => (
-                            <FormItem className="flex flex-row items-start space-x-3 space-y-0 p-4 border-2 border-foreground bg-muted/20">
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0 p-4 border border-zinc-200 bg-zinc-50">
                                 <FormControl>
                                     <Checkbox
                                         checked={field.value}
                                         onCheckedChange={field.onChange}
-                                        className="rounded-none border-foreground data-[state=checked]:bg-foreground"
+                                        className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none data-[state=checked]:bg-zinc-900"
                                     />
                                 </FormControl>
                                 <div className="space-y-1 leading-none">
-                                    <FormLabel className="font-bold uppercase tracking-wider text-xs cursor-pointer">
+                                    <FormLabel className="text-sm font-medium text-zinc-700 cursor-pointer">
                                         Is Active
                                     </FormLabel>
                                 </div>
@@ -178,7 +178,7 @@ export function PackageForm({
 
                 <Button
                     type="submit"
-                    className="w-full rounded-none font-bold tracking-widest uppercase transition-all hover:bg-white hover:text-black border-2 border-transparent hover:border-black active:translate-y-1 active:shadow-none shadow-[4px_4px_0px_0px_rgba(0,0,0,0.5)]"
+                    className="w-full rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium"
                     disabled={isLoading}
                 >
                     {isLoading ? 'Processing...' : (initialData?.id ? 'Update Package' : 'Create Package')}

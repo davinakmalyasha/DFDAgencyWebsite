@@ -34,7 +34,7 @@ export function ShareProjectButton({ slug, variant = 'default' }: Props) {
             disabled={!hasSlug}
             variant="outline"
             size={variant === 'header' ? 'sm' : 'default'}
-            className="rounded-none border-2 border-foreground font-bold uppercase tracking-widest shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+            className="rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 font-medium shadow-sm"
         >
             {copied ? <Check className="w-4 h-4 mr-2" /> : <Share2 className="w-4 h-4 mr-2" />}
             {copied ? 'Copied' : 'Share public link'}

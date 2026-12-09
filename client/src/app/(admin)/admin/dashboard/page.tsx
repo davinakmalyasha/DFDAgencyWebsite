@@ -44,7 +44,7 @@ export default function DashboardPage() {
     }, []);
 
     if (loading) {
-        return <div className="p-12 text-center font-black uppercase tracking-widest text-muted-foreground">INITIALIZING INTELLIGENCE HUB...</div>;
+        return <div className="p-12 text-center text-sm text-zinc-500">INITIALIZING INTELLIGENCE HUB...</div>;
     }
 
     if (!data) return null;
@@ -62,10 +62,10 @@ export default function DashboardPage() {
         <div className="space-y-6 max-w-[1600px] mx-auto pb-10">
             {/* Header */}
             <div>
-                <h1 className="text-3xl font-black uppercase tracking-tight flex items-center gap-2">
+                <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 flex items-center gap-2">
                     <TrendingUp className="w-8 h-8" /> COMMAND CENTER
                 </h1>
-                <p className="text-muted-foreground font-medium">Advanced operations analytics and agency growth tracking.</p>
+                <p className="text-sm text-zinc-500">Advanced operations analytics and agency growth tracking.</p>
             </div>
 
             {/* Top Summary Cards */}
@@ -76,13 +76,13 @@ export default function DashboardPage() {
                         <Link
                             key={i}
                             href={stat.href}
-                            className="bg-background border-2 border-foreground p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none hover:bg-muted/30 transition-all flex flex-col justify-between cursor-pointer"
+                            className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)] p-6 hover:bg-zinc-50 transition-colors duration-150 flex flex-col justify-between cursor-pointer"
                         >
                             <div className="flex items-center justify-between mb-4">
-                                <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground">{stat.label}</h3>
-                                <Icon className="w-5 h-5 text-foreground" />
+                                <h3 className="text-sm font-medium text-zinc-500">{stat.label}</h3>
+                                <Icon className="w-5 h-5 text-zinc-400" />
                             </div>
-                            <div className="text-4xl font-black">{stat.value}</div>
+                            <div className="text-4xl font-semibold tracking-tight text-zinc-900">{stat.value}</div>
                         </Link>
                     );
                 })}
@@ -92,10 +92,10 @@ export default function DashboardPage() {
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 pt-4">
 
                 {/* Monthly Revenue / Volume */}
-                <Card className="lg:col-span-2 rounded-none border-2 border-foreground shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-                    <CardHeader className="border-b-2 border-foreground bg-muted/20">
-                        <CardTitle className="font-black uppercase tracking-tight">Order Volume Pipeline</CardTitle>
-                        <CardDescription className="font-bold text-xs uppercase text-muted-foreground">Last 6 Months Trajectory</CardDescription>
+                <Card className="lg:col-span-2 bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                    <CardHeader className="border-b border-zinc-200">
+                        <CardTitle className="font-semibold tracking-tight text-zinc-900">Order Volume Pipeline</CardTitle>
+                        <CardDescription className="text-sm text-zinc-500">Last 6 Months Trajectory</CardDescription>
                     </CardHeader>
                     <CardContent className="pt-6">
                         <div className="h-[350px] w-full">
@@ -111,7 +111,7 @@ export default function DashboardPage() {
                                     <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12, fontWeight: 700 }} />
                                     <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.3} />
                                     <RechartsTooltip
-                                        contentStyle={{ border: '2px solid #000', borderRadius: 0, boxShadow: '4px 4px 0px 0px rgba(0,0,0,1)', fontWeight: 900 }}
+                                        contentStyle={{ border: '1px solid #e4e4e7', borderRadius: 12, boxShadow: '0 4px 16px rgba(16,24,40,0.08)', fontWeight: 500 }}
                                         itemStyle={{ color: '#000' }}
                                     />
                                     <Area type="monotone" dataKey="orders" stroke="#000" strokeWidth={4} fillOpacity={1} fill="url(#colorOrders)" />
@@ -122,15 +122,15 @@ export default function DashboardPage() {
                 </Card>
 
                 {/* Lead Funnel */}
-                <Card className="rounded-none border-2 border-foreground shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-                    <CardHeader className="border-b-2 border-foreground bg-muted/20">
-                        <CardTitle className="font-black uppercase tracking-tight flex items-center gap-2"><Filter className="w-5 h-5" /> Lead Funnel</CardTitle>
-                        <CardDescription className="font-bold text-xs uppercase text-muted-foreground">Conversion Breakdown</CardDescription>
+                <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                    <CardHeader className="border-b border-zinc-200">
+                        <CardTitle className="font-semibold tracking-tight text-zinc-900 flex items-center gap-2"><Filter className="w-5 h-5" /> Lead Funnel</CardTitle>
+                        <CardDescription className="text-sm text-zinc-500">Conversion Breakdown</CardDescription>
                     </CardHeader>
                     <CardContent className="pt-6">
                         <div className="h-[350px] w-full flex items-center justify-center">
                             {data.summary.totalLeads === 0 ? (
-                                <p className="text-muted-foreground font-bold tracking-widest uppercase">No Leads Yet</p>
+                                <p className="text-sm text-zinc-500">No Leads Yet</p>
                             ) : (
                                 <ResponsiveContainer width="100%" height="100%">
                                     <BarChart data={data.charts.leadFunnel} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
@@ -139,7 +139,7 @@ export default function DashboardPage() {
                                         <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 900 }} width={80} />
                                         <RechartsTooltip
                                             cursor={{ fill: 'transparent' }}
-                                            contentStyle={{ border: '2px solid #000', borderRadius: 0, boxShadow: '4px 4px 0px 0px rgba(0,0,0,1)', fontWeight: 900 }}
+                                            contentStyle={{ border: '1px solid #e4e4e7', borderRadius: 12, boxShadow: '0 4px 16px rgba(16,24,40,0.08)', fontWeight: 500 }}
                                         />
                                         <Bar dataKey="value" fill="#000" barSize={30} radius={[0, 4, 4, 0]}>
                                             {data.charts.leadFunnel.map((entry, index) => (
@@ -159,10 +159,10 @@ export default function DashboardPage() {
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 pt-2">
 
                 {/* Hosting Pipeline */}
-                <Card className="md:col-span-2 lg:col-span-3 rounded-none border-2 border-foreground shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-                    <CardHeader className="border-b-2 border-foreground bg-muted/20">
-                        <CardTitle className="font-black uppercase tracking-tight flex items-center gap-2"><Server className="w-5 h-5" /> Hosting Status</CardTitle>
-                        <CardDescription className="font-bold text-xs uppercase text-muted-foreground">Active vs Expiring Monitors</CardDescription>
+                <Card className="md:col-span-2 lg:col-span-3 bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                    <CardHeader className="border-b border-zinc-200">
+                        <CardTitle className="font-semibold tracking-tight text-zinc-900 flex items-center gap-2"><Server className="w-5 h-5" /> Hosting Status</CardTitle>
+                        <CardDescription className="text-sm text-zinc-500">Active vs Expiring Monitors</CardDescription>
                     </CardHeader>
                     <CardContent className="pt-6 pb-2">
                         <div className="flex items-center justify-between h-[250px] w-full">
@@ -187,27 +187,27 @@ export default function DashboardPage() {
                                         </Pie>
                                         <RechartsTooltip
                                             formatter={(value, name) => [value, String(name).replace(/_/g, ' ')]}
-                                            contentStyle={{ border: '2px solid #000', borderRadius: 0, boxShadow: '4px 4px 0px 0px rgba(0,0,0,1)', fontWeight: 900 }}
+                                            contentStyle={{ border: '1px solid #e4e4e7', borderRadius: 12, boxShadow: '0 4px 16px rgba(16,24,40,0.08)', fontWeight: 500 }}
                                         />
                                     </PieChart>
                                 </ResponsiveContainer>
                             </div>
 
                             {/* Explicit Data List (Right) */}
-                            <div className="w-1/2 flex flex-col justify-center gap-3 pl-4 border-l-2 border-dashed border-foreground/20">
+                            <div className="w-1/2 flex flex-col justify-center gap-3 pl-4 border-l border-zinc-200">
                                 {data.charts.hostingPipeline.map((item, idx) => (
                                     <div key={idx} className="flex justify-between items-center">
                                         <div className="flex items-center gap-2">
-                                            <div className="w-3 h-3 rounded-none" style={{ backgroundColor: COLORS[idx % COLORS.length] }}></div>
-                                            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[idx % COLORS.length] }}></div>
+                                            <span className="text-xs font-medium text-zinc-500">
                                                 {item.status.replace(/_/g, ' ')}
                                             </span>
                                         </div>
-                                        <span className="font-black text-lg">{item.count}</span>
+                                        <span className="font-semibold text-lg text-zinc-900">{item.count}</span>
                                     </div>
                                 ))}
                                 {data.charts.hostingPipeline.length === 0 && (
-                                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground text-center">NO DATA</span>
+                                    <span className="text-xs font-medium text-zinc-500 text-center">NO DATA</span>
                                 )}
                             </div>
                         </div>

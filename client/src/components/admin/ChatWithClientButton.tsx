@@ -51,7 +51,7 @@ export function ChatWithClientButton({ orderId, clientName, defaultMessage, vari
             <>
                 <Button
                     onClick={() => setOpen(true)}
-                    className="rounded-none border-2 border-foreground bg-green-600 text-white font-bold uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-green-700 transition-none"
+                    className="rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-sm transition-colors duration-150"
                     size="sm"
                 >
                     <MessageCircle className="w-4 h-4 mr-2" />
@@ -59,23 +59,23 @@ export function ChatWithClientButton({ orderId, clientName, defaultMessage, vari
                 </Button>
                 {open && (
                     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
-                        <div className="bg-background border-4 border-foreground shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-6 w-full max-w-lg space-y-4" onClick={(e) => e.stopPropagation()}>
+                        <div className="bg-white border border-zinc-200 rounded-2xl shadow-xl p-6 w-full max-w-lg space-y-4" onClick={(e) => e.stopPropagation()}>
                             <div>
-                                <h3 className="text-xl font-black uppercase tracking-tight">Message {clientName || 'client'}</h3>
-                                <p className="text-xs font-bold uppercase text-muted-foreground">Opens WhatsApp with prefilled template</p>
+                                <h3 className="text-xl font-semibold tracking-tight text-zinc-900">Message {clientName || 'client'}</h3>
+                                <p className="text-xs font-medium text-zinc-500">Opens WhatsApp with prefilled template</p>
                             </div>
                             <Textarea
                                 placeholder="Optional custom message (will pre-fill the WhatsApp text)"
                                 value={msg}
                                 onChange={(e) => setMsg(e.target.value)}
-                                className="rounded-none border-2 border-foreground min-h-[120px]"
+                                className="rounded-lg border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none min-h-[120px]"
                             />
                             <div className="flex gap-2 justify-end">
-                                <Button variant="outline" onClick={() => setOpen(false)} className="rounded-none border-2 border-foreground font-bold uppercase">Cancel</Button>
+                                <Button variant="outline" onClick={() => setOpen(false)} className="rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 font-medium">Cancel</Button>
                                 <Button
                                     onClick={() => openLink(msg || undefined)}
                                     disabled={loading}
-                                    className="rounded-none border-2 border-foreground bg-green-600 text-white font-bold uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-green-700 transition-none"
+                                    className="rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-sm transition-colors duration-150"
                                 >
                                     {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
                                     Open WhatsApp
@@ -94,7 +94,7 @@ export function ChatWithClientButton({ orderId, clientName, defaultMessage, vari
             disabled={loading}
             variant="outline"
             size="sm"
-            className="rounded-none border-2 border-foreground font-bold uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:bg-green-50 transition-none"
+            className="rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 font-medium shadow-sm hover:bg-green-50 transition-colors duration-150"
         >
             {loading ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <MessageCircle className="w-3 h-3 mr-1" />}
             {label}

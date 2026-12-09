@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Users } from 'lucide-react';
 
 type RoleFilter = 'ALL' | 'CLIENT' | 'EDITOR' | 'SUPERADMIN';
 
@@ -139,20 +139,20 @@ export default function AdminClientsPage() {
     return (
         <div className="space-y-6 p-1">
             <div className="flex flex-wrap gap-3 items-center justify-between">
-                <h1 className="text-2xl font-black uppercase">Clients &amp; Staff</h1>
+                <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Clients &amp; Staff</h1>
                 <div className="flex flex-wrap gap-2">
-                    <Input placeholder="Search email/username" value={search} onChange={e => setSearch(e.target.value)} className="rounded-none border-foreground w-full sm:w-64" />
-                    <Button variant="outline" className="rounded-none border-foreground" onClick={() => load(search, roleFilter)}>Search</Button>
+                    <Input placeholder="Search email/username" value={search} onChange={e => setSearch(e.target.value)} className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none w-full sm:w-64" />
+                    <Button variant="outline" className="rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 font-medium" onClick={() => load(search, roleFilter)}>Search</Button>
                     <Dialog open={open} onOpenChange={setOpen}>
-                        <DialogTrigger asChild><Button className="rounded-none font-bold uppercase">Create account</Button></DialogTrigger>
-                        <DialogContent className="rounded-none border-2 border-foreground">
-                            <DialogHeader><DialogTitle className="font-black uppercase">New client or staff account</DialogTitle></DialogHeader>
+                        <DialogTrigger asChild><Button className="rounded-lg font-medium">Create account</Button></DialogTrigger>
+                        <DialogContent className="rounded-2xl border border-zinc-200 bg-white shadow-xl">
+                            <DialogHeader><DialogTitle className="text-lg font-semibold tracking-tight text-zinc-900">New client or staff account</DialogTitle></DialogHeader>
                             <div className="space-y-3 pt-2">
-                                <Input placeholder="Username" value={form.username} onChange={e => setForm(s => ({ ...s, username: e.target.value }))} className="rounded-none border-foreground" />
-                                <Input placeholder="Email" value={form.email} onChange={e => setForm(s => ({ ...s, email: e.target.value }))} className="rounded-none border-foreground" />
-                                <Input placeholder="Password (min 8, letters+numbers)" type="password" value={form.password} onChange={e => setForm(s => ({ ...s, password: e.target.value }))} className="rounded-none border-foreground" />
-                                <Select value={form.role} onValueChange={v => setForm(s => ({ ...s, role: v }))}><SelectTrigger className="rounded-none border-foreground"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="CLIENT">CLIENT</SelectItem><SelectItem value="EDITOR">EDITOR</SelectItem></SelectContent></Select>
-                                <Button onClick={create} className="w-full rounded-none font-bold uppercase">Create with password</Button>
+                                <Input placeholder="Username" value={form.username} onChange={e => setForm(s => ({ ...s, username: e.target.value }))} className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" />
+                                <Input placeholder="Email" value={form.email} onChange={e => setForm(s => ({ ...s, email: e.target.value }))} className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" />
+                                <Input placeholder="Password (min 8, letters+numbers)" type="password" value={form.password} onChange={e => setForm(s => ({ ...s, password: e.target.value }))} className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" />
+                                <Select value={form.role} onValueChange={v => setForm(s => ({ ...s, role: v }))}><SelectTrigger className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="CLIENT">CLIENT</SelectItem><SelectItem value="EDITOR">EDITOR</SelectItem></SelectContent></Select>
+                                <Button onClick={create} className="w-full rounded-lg font-medium">Create with password</Button>
                             </div>
                         </DialogContent>
                     </Dialog>
@@ -166,7 +166,7 @@ export default function AdminClientsPage() {
                         size="sm"
                         variant={roleFilter === role ? 'default' : 'outline'}
                         onClick={() => changeRole(role)}
-                        className="rounded-none border-2 border-foreground font-bold uppercase tracking-widest"
+                        className="rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 font-medium"
                     >
                         {role === 'ALL' ? 'All' : role === 'CLIENT' ? 'Clients' : role === 'EDITOR' ? 'Editors' : 'Superadmins'}
                     </Button>
@@ -174,41 +174,41 @@ export default function AdminClientsPage() {
             </div>
 
             {error && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-red-600 bg-red-50 p-3">
-                    <p className="text-sm font-bold text-red-800">{error}</p>
-                    <Button size="sm" variant="outline" onClick={() => load(search, roleFilter)} className="rounded-none border-2 border-red-600 font-bold uppercase text-red-700">Retry</Button>
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-3">
+                    <p className="text-sm font-medium text-red-800">{error}</p>
+                    <Button size="sm" variant="outline" onClick={() => load(search, roleFilter)} className="rounded-lg border border-rose-200 font-medium text-rose-700 hover:bg-rose-50 transition-colors duration-150">Retry</Button>
                 </div>
             )}
 
-            <Card className="border-2 border-foreground rounded-none">
-                <CardHeader className="border-b-2 border-foreground bg-muted/20"><CardTitle className="text-sm font-black uppercase">{cardTitle}</CardTitle></CardHeader>
+            <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                <CardHeader className="border-b border-zinc-200"><CardTitle className="text-sm font-semibold text-zinc-900">{cardTitle}</CardTitle></CardHeader>
                 <CardContent className="p-0">
                     <div className="overflow-auto">
                         <table className="w-full text-sm">
-                            <thead className="bg-muted/30"><tr className="border-b-2 border-foreground"><th className="text-left p-2">User</th><th className="text-left p-2">Email</th><th className="text-left p-2">Role</th><th className="text-left p-2">Project</th><th className="text-left p-2">Actions</th></tr></thead>
+                            <thead className="bg-zinc-50"><tr className="border-b border-zinc-200"><th className="text-left p-3 text-xs font-medium uppercase tracking-wider text-zinc-500">User</th><th className="text-left p-3 text-xs font-medium uppercase tracking-wider text-zinc-500">Email</th><th className="text-left p-3 text-xs font-medium uppercase tracking-wider text-zinc-500">Role</th><th className="text-left p-3 text-xs font-medium uppercase tracking-wider text-zinc-500">Project</th><th className="text-left p-3 text-xs font-medium uppercase tracking-wider text-zinc-500">Actions</th></tr></thead>
                             <tbody>
                                 {loading && (
-                                    <tr><td colSpan={5} className="p-6 text-center text-muted-foreground font-bold uppercase tracking-widest"><Loader2 className="inline w-4 h-4 mr-2 animate-spin" />Loading accounts…</td></tr>
+                                    <tr><td colSpan={5} className="p-6 text-center text-zinc-500 font-medium"><Loader2 className="inline w-4 h-4 mr-2 animate-spin" />Loading accounts…</td></tr>
                                 )}
                                 {!loading && rows.map((u) => (
-                                    <tr key={u.id} className="border-b">
-                                        <td className="p-2 font-bold">{u.username}</td>
+                                    <tr key={u.id} className="border-b border-zinc-100 hover:bg-zinc-50/60 transition-colors duration-150">
+                                        <td className="p-2 font-medium">{u.username}</td>
                                         <td className="p-2 font-mono text-xs">{u.email}</td>
                                         <td className="p-2">
-                                            <span className="px-2 py-0.5 text-[10px] font-black uppercase border-2 border-foreground bg-muted/30">{u.role}</span>
+                                            <span className="inline-flex rounded-full px-2.5 py-1 text-xs font-medium border border-zinc-200 bg-zinc-50 text-zinc-700">{u.role}</span>
                                         </td>
                                         <td className="p-2 text-xs">
-                                            {u.leadName || (u.leadId ? `Lead #${u.leadId}` : <span className="text-muted-foreground">Not linked</span>)}
+                                            {u.leadName || (u.leadId ? `Lead #${u.leadId}` : <span className="text-zinc-500">Not linked</span>)}
                                         </td>
                                         <td className="p-2 flex flex-wrap gap-1">
-                                            <Button size="sm" variant="outline" className="rounded-none h-7" onClick={() => copy(u.email, 'Email')}>Copy email</Button>
+                                            <Button size="sm" variant="outline" className="rounded-lg h-7" onClick={() => copy(u.email, 'Email')}>Copy email</Button>
                                             {u.role === 'CLIENT' && (
-                                                <Button size="sm" variant="outline" className="rounded-none h-7" onClick={() => openLink(u)}>Link project</Button>
+                                                <Button size="sm" variant="outline" className="rounded-lg h-7" onClick={() => openLink(u)}>Link project</Button>
                                             )}
                                             <Button
                                                 size="sm"
                                                 variant="ghost"
-                                                className="rounded-none h-7 text-red-600"
+                                                className="rounded-lg h-7 text-rose-600 hover:bg-rose-50 transition-colors duration-150"
                                                 disabled={revokingId === u.id}
                                                 onClick={() => revoke(u)}
                                             >
@@ -218,12 +218,12 @@ export default function AdminClientsPage() {
                                         </td>
                                     </tr>
                                 ))}
-                                {!loading && rows.length === 0 && <tr><td colSpan={5} className="p-6 text-center text-muted-foreground">No accounts match this view</td></tr>}
+                                {!loading && rows.length === 0 && <tr><td colSpan={5} className="p-12"><div className="flex flex-col items-center gap-3 text-center"><div className="bg-zinc-100 rounded-full p-3"><Users className="h-5 w-5 text-zinc-400" /></div><p className="text-sm font-medium text-zinc-900">No accounts match this view</p></div></td></tr>}
                             </tbody>
                         </table>
                     </div>
                     {!loading && rows.length > 0 && (
-                        <p className="border-t-2 border-foreground/10 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        <p className="border-t border-zinc-100 px-4 py-3 text-xs text-zinc-500">
                             Showing {rows.length} account{rows.length === 1 ? '' : 's'} (limit 100)
                         </p>
                     )}
@@ -231,14 +231,14 @@ export default function AdminClientsPage() {
             </Card>
 
             <Dialog open={linkOpen} onOpenChange={setLinkOpen}>
-                <DialogContent className="rounded-none border-2 border-foreground">
-                    <DialogHeader><DialogTitle className="font-black uppercase">Link project</DialogTitle></DialogHeader>
-                    <p className="text-xs text-muted-foreground">
+                <DialogContent className="rounded-2xl border border-zinc-200 bg-white shadow-xl">
+                    <DialogHeader><DialogTitle className="text-lg font-semibold tracking-tight text-zinc-900">Link project</DialogTitle></DialogHeader>
+                    <p className="text-xs text-zinc-500">
                         {linkUser?.email} will see every order attached to the selected lead in the client portal.
                     </p>
                     <div className="space-y-3 pt-2">
                         <Select value={linkLead} onValueChange={setLinkLead}>
-                            <SelectTrigger className="rounded-none border-foreground">
+                            <SelectTrigger className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none">
                                 <SelectValue placeholder={leadsLoading ? 'Loading leads…' : 'Choose a lead'} />
                             </SelectTrigger>
                             <SelectContent>
@@ -249,13 +249,13 @@ export default function AdminClientsPage() {
                                 ))}
                             </SelectContent>
                         </Select>
-                        {leadsError && <p className="text-xs font-bold text-red-600">{leadsError}</p>}
+                        {leadsError && <p className="text-xs font-medium text-red-600">{leadsError}</p>}
                         <div className="flex gap-2">
-                            <Button disabled={!linkLead || saving} onClick={() => saveLink(false)} className="flex-1 rounded-none font-bold uppercase">
+                            <Button disabled={!linkLead || saving} onClick={() => saveLink(false)} className="flex-1 rounded-lg font-medium">
                                 {saving ? 'Saving…' : 'Link project'}
                             </Button>
                             {linkUser?.leadId && (
-                                <Button disabled={saving} variant="outline" onClick={() => saveLink(true)} className="rounded-none font-bold uppercase">
+                                <Button disabled={saving} variant="outline" onClick={() => saveLink(true)} className="rounded-lg font-medium">
                                     Unlink
                                 </Button>
                             )}

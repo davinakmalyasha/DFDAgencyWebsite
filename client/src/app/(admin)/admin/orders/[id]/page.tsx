@@ -217,14 +217,14 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
 
     return (
         <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b-2 border-foreground pb-4">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-zinc-200 pb-4">
                 <div className="flex items-center gap-4">
-                    <Button variant="outline" size="icon" asChild className="rounded-none border-2 border-foreground shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                    <Button variant="outline" size="icon" asChild className="rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150">
                         <Link href="/admin/orders"><ArrowLeft className="w-4 h-4" /></Link>
                     </Button>
                     <div>
-                        <h1 className="text-2xl font-black uppercase tracking-tight">Order · {order.id.slice(-6)}</h1>
-                        <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
+                        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Order · {order.id.slice(-6)}</h1>
+                        <p className="text-sm text-zinc-500">
                             {order.Lead?.businessName || order.Lead?.name || 'Client'} · {order.Package?.name || 'Package'}
                         </p>
                     </div>
@@ -241,15 +241,15 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                                 router.push(`/admin/projects?promoted=${project.id}`);
                             }
                             catch (e: unknown) { toast.error(getResponseMessage(e) || 'Failed'); }
-                        }} className="rounded-none border-2 border-foreground bg-green-600 text-white font-bold uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:bg-green-700">
+                        }} className="rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-sm transition-colors duration-150">
                             Promote
                         </Button>
                     )}
                     {order.Project?.slug && <ShareProjectButton slug={order.Project.slug} variant="header" />}
-                    <Button variant="outline" size="sm" onClick={() => setReceiptModalOpen(true)} className="rounded-none border-2 border-foreground font-bold uppercase">
+                    <Button variant="outline" size="sm" onClick={() => setReceiptModalOpen(true)} className="rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 font-medium">
                         <FileText className="w-4 h-4 mr-2" /> Receipt
                     </Button>
-                    <Button variant="outline" size="icon" onClick={fetchData} className="rounded-none border-2 border-foreground shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                    <Button variant="outline" size="icon" onClick={fetchData} className="rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150">
                         <RefreshCw className="w-4 h-4" />
                     </Button>
                 </div>
@@ -257,47 +257,47 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-1 space-y-6">
-                    <Card className="border-2 border-foreground rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                        <CardHeader className="border-b-2 border-foreground bg-foreground text-background py-3">
-                            <CardTitle className="text-sm font-black uppercase tracking-widest">Order Details</CardTitle>
+                    <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                        <CardHeader className="border-b border-zinc-200 py-3">
+                            <CardTitle className="text-sm font-semibold text-zinc-900">Order Details</CardTitle>
                         </CardHeader>
                         <CardContent className="p-4 space-y-3">
                             <div>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Business</p>
-                                <p className="font-bold">{order.Lead?.businessName || '—'}</p>
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Business</p>
+                                <p className="font-medium">{order.Lead?.businessName || '—'}</p>
                             </div>
                             <div>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">WhatsApp</p>
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">WhatsApp</p>
                                 <p className="font-mono text-sm">{order.Lead?.whatsapp || '—'}</p>
                             </div>
                             <div>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total</p>
-                                <p className="font-mono font-bold">Rp {Number(order.totalAmount).toLocaleString('id-ID')}</p>
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Total</p>
+                                <p className="font-mono font-medium">Rp {Number(order.totalAmount).toLocaleString('id-ID')}</p>
                             </div>
                             {order.driveFolderUrl && (
                                 <div>
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Drive Folder</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Drive Folder</p>
                                     {(() => {
                                         const safeDriveFolderUrl = safeHttpUrl(order.driveFolderUrl);
                                         return safeDriveFolderUrl ? (
-                                            <a href={safeDriveFolderUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline break-all text-sm flex items-center gap-1">
+                                            <a href={safeDriveFolderUrl} target="_blank" rel="noopener noreferrer" className="font-medium underline break-all text-sm flex items-center gap-1">
                                                 <LinkIcon className="w-3 h-3 shrink-0" /> Open Drive folder
                                             </a>
                                         ) : (
-                                            <p className="break-all text-sm font-bold">{order.driveFolderUrl}</p>
+                                            <p className="break-all text-sm font-medium">{order.driveFolderUrl}</p>
                                         );
                                     })()}
                                 </div>
                             )}
                             {order.handoffUrl && !safeHttpUrl(order.handoffUrl) && (
                                 <div>
-                                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Handoff URL (invalid)</p>
-                                    <p className="break-all text-sm font-bold">{order.handoffUrl}</p>
+                                    <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Handoff URL (invalid)</p>
+                                    <p className="break-all text-sm font-medium">{order.handoffUrl}</p>
                                 </div>
                             )}
                             <div className="space-y-2 pt-2 border-t-2 border-dashed">
-                                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Status</Label>
-                                <select className="w-full p-2 rounded-none border-2 border-foreground text-sm font-bold uppercase" value={orderStatus} onChange={(e) => setOrderStatus(e.target.value)}>
+                                <Label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Status</Label>
+                                <select className="w-full p-2 rounded-lg border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none text-sm font-medium" value={orderStatus} onChange={(e) => setOrderStatus(e.target.value)}>
                                     <option value="PENDING_PAYMENT">PENDING_PAYMENT</option>
                                     <option value="PROCESSING">PROCESSING</option>
                                     <option value="REVISION">REVISION</option>
@@ -306,29 +306,29 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                                 </select>
                             </div>
                             <div className="space-y-2">
-                                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Handoff / Asset URL</Label>
-                                <Input placeholder="https://..." value={handoffUrl} onChange={(e) => setHandoffUrl(e.target.value)} className="rounded-none border-2 border-foreground" />
+                                <Label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Handoff / Asset URL</Label>
+                                <Input placeholder="https://..." value={handoffUrl} onChange={(e) => setHandoffUrl(e.target.value)} className="rounded-lg border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" />
                             </div>
-                            <Button onClick={handleUpdateOrder} disabled={isUpdatingOrder} className="w-full rounded-none border-2 border-foreground bg-foreground text-background font-bold uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                            <Button onClick={handleUpdateOrder} disabled={isUpdatingOrder} className="w-full rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium">
                                 {isUpdatingOrder ? 'Saving...' : 'Save'}
                             </Button>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-2 border-foreground rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                        <CardHeader className="border-b-2 border-foreground bg-foreground text-background py-3">
-                            <CardTitle className="text-sm font-black uppercase tracking-widest">Payments ({order.Payments?.length || 0})</CardTitle>
+                    <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                        <CardHeader className="border-b border-zinc-200 py-3">
+                            <CardTitle className="text-sm font-semibold text-zinc-900">Payments ({order.Payments?.length || 0})</CardTitle>
                         </CardHeader>
                         <CardContent className="p-4 space-y-2">
                             {!order.Payments?.length ? (
-                                <p className="text-xs italic text-muted-foreground">No payments recorded.</p>
+                                <p className="text-xs italic text-zinc-500">No payments recorded.</p>
                             ) : order.Payments.map((payment) => (
-                                <div key={payment.id} className="border-2 border-foreground/20 p-2 text-xs space-y-1">
+                                <div key={payment.id} className="rounded-lg border border-zinc-200 p-2 text-xs space-y-1">
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="font-bold uppercase">{payment.paymentMethod || 'Manual'}</span>
-                                        <span className="font-mono font-bold uppercase">{payment.paymentStatus || 'UNKNOWN'}</span>
+                                        <span className="font-medium">{payment.paymentMethod || 'Manual'}</span>
+                                        <span className="font-mono font-medium">{payment.paymentStatus || 'UNKNOWN'}</span>
                                     </div>
-                                    <div className="font-mono text-[10px] text-muted-foreground">
+                                    <div className="font-mono text-[10px] text-zinc-500">
                                         {payment.paidAt ? `Paid ${format(new Date(payment.paidAt), 'MMM dd, yyyy HH:mm')}` : 'Not paid yet'}
                                     </div>
                                 </div>
@@ -336,27 +336,27 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                         </CardContent>
                     </Card>
 
-                    <Card className="border-2 border-foreground rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                        <CardHeader className="border-b-2 border-foreground bg-foreground text-background py-3">
-                            <CardTitle className="text-sm font-black uppercase tracking-widest">Resources</CardTitle>
+                    <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                        <CardHeader className="border-b border-zinc-200 py-3">
+                            <CardTitle className="text-sm font-semibold text-zinc-900">Resources</CardTitle>
                         </CardHeader>
                         <CardContent className="p-4 space-y-3">
-                            <Input placeholder="Title (Figma, Repo, etc.)" value={newResourceTitle} onChange={(e) => setNewResourceTitle(e.target.value)} className="rounded-none border-2 border-foreground" />
+                            <Input placeholder="Title (Figma, Repo, etc.)" value={newResourceTitle} onChange={(e) => setNewResourceTitle(e.target.value)} className="rounded-lg border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" />
                             <div className="flex gap-2">
-                                <Input placeholder="https://..." value={newResourceUrl} onChange={(e) => setNewResourceUrl(e.target.value)} className="rounded-none border-2 border-foreground" />
-                                <Button onClick={handleAddResource} size="icon" className="rounded-none border-2 border-foreground shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"><Plus className="w-4 h-4" /></Button>
+                                <Input placeholder="https://..." value={newResourceUrl} onChange={(e) => setNewResourceUrl(e.target.value)} className="rounded-lg border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" />
+                                <Button onClick={handleAddResource} size="icon" className="rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150"><Plus className="w-4 h-4" /></Button>
                             </div>
                             <div className="space-y-2 pt-2">
-                                {resources.length === 0 ? <p className="text-xs italic text-muted-foreground">No resources yet.</p> : resources.map((res) => {
+                                {resources.length === 0 ? <p className="text-xs italic text-zinc-500">No resources yet.</p> : resources.map((res) => {
                                     const safeResourceUrl = safeHttpUrl(res.url);
                                     return (
-                                    <div key={res.id} className="flex items-center justify-between p-2 border-2 border-foreground text-sm group">
+                                    <div key={res.id} className="flex items-center justify-between rounded-lg p-2 border border-zinc-200 text-sm group">
                                         {safeResourceUrl ? (
-                                            <a href={safeResourceUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline truncate mr-2 flex items-center gap-1">
+                                            <a href={safeResourceUrl} target="_blank" rel="noopener noreferrer" className="font-medium underline truncate mr-2 flex items-center gap-1">
                                                 <LinkIcon className="w-3 h-3" /> {res.title}
                                             </a>
                                         ) : (
-                                            <span className="mr-2 flex min-w-0 items-center gap-1 font-bold">
+                                            <span className="mr-2 flex min-w-0 items-center gap-1 font-medium">
                                                 <LinkIcon className="w-3 h-3 shrink-0" /> <span className="truncate">{res.title}: {res.url}</span>
                                             </span>
                                         )}
@@ -370,9 +370,9 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                         </CardContent>
                     </Card>
 
-                    <Card className="border-2 border-foreground rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                        <CardHeader className="border-b-2 border-foreground bg-foreground text-background py-3">
-                            <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2"><ActivityIcon className="w-4 h-4" /> Activity</CardTitle>
+                    <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                        <CardHeader className="border-b border-zinc-200 py-3">
+                            <CardTitle className="text-sm font-semibold text-zinc-900 flex items-center gap-2"><ActivityIcon className="w-4 h-4" /> Activity</CardTitle>
                         </CardHeader>
                         <CardContent className="p-4">
                             <OrderActivityFeed orderId={order.id} />
@@ -381,9 +381,9 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                 </div>
 
                 <div className="lg:col-span-2 space-y-6">
-                    <Card className="border-2 border-foreground rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                        <CardHeader className="border-b-2 border-foreground bg-foreground text-background py-3">
-                            <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+                    <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                        <CardHeader className="border-b border-zinc-200 py-3">
+                            <CardTitle className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
                                 <Package className="w-4 h-4" /> Deliverables ({milestones.length})
                             </CardTitle>
                         </CardHeader>
@@ -393,16 +393,16 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                         </CardContent>
                     </Card>
 
-                    <Card className="border-2 border-foreground rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                        <CardHeader className="border-b-2 border-foreground bg-foreground text-background py-3">
-                            <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+                    <Card className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                        <CardHeader className="border-b border-zinc-200 py-3">
+                            <CardTitle className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
                                 <Clock className="w-4 h-4" /> Project Diary (Internal)
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="p-4 space-y-4 bg-zinc-50">
-                            <div className="bg-background p-3 border-2 border-foreground space-y-2">
+                            <div className="bg-background p-3 border border-zinc-200 space-y-2">
                                 {replyingToNote && (
-                                    <div className="flex items-center justify-between bg-muted p-2 border-l-4 border-foreground text-xs">
+                                    <div className="flex items-center justify-between bg-zinc-100 p-2 border-l-4 border-zinc-300 text-xs">
                                         <span className="truncate">Replying: &ldquo;{replyingToNote.content}&rdquo;</span>
                                         <button onClick={() => setReplyingToNote(null)}><Trash2 className="w-3 h-3" /></button>
                                     </div>
@@ -411,48 +411,48 @@ export default function AdminOrderDetail(props: { params: Promise<{ id: string }
                                 <div className="flex items-center justify-between pt-2 border-t">
                                     <div className="flex items-center space-x-2">
                                         <Switch id="public-mode" checked={isNotePublic} onCheckedChange={setIsNotePublic} />
-                                        <Label htmlFor="public-mode" className="text-xs font-bold uppercase cursor-pointer">{isNotePublic ? 'Public' : 'Internal'}</Label>
+                                        <Label htmlFor="public-mode" className="text-xs font-medium cursor-pointer">{isNotePublic ? 'Public' : 'Internal'}</Label>
                                     </div>
-                                    <Button onClick={handleAddNote} size="sm" className="rounded-none border-2 border-foreground bg-foreground text-background font-bold uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                                    <Button onClick={handleAddNote} size="sm" className="rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium">
                                         <Save className="w-3 h-3 mr-1" /> Post
                                     </Button>
                                 </div>
                             </div>
 
-                            <div className="relative border-l-2 border-foreground/20 ml-2 space-y-3">
-                                {notes.length === 0 ? <p className="pl-4 text-xs italic text-muted-foreground">No notes yet.</p> : notes.map((note) => {
+                            <div className="relative border-l border-zinc-200/20 ml-2 space-y-3">
+                                {notes.length === 0 ? <p className="pl-4 text-xs italic text-zinc-500">No notes yet.</p> : notes.map((note) => {
                                     const parentNote = note.parentId ? notes.find((candidate) => candidate.id === note.parentId) : undefined;
                                     return (
                                     <div key={note.id} className="relative pl-4">
-                                        <div className={`absolute -left-1.5 top-1.5 h-3 w-3 rounded-full border-2 border-background ${note.isPublic ? 'bg-blue-500' : 'bg-foreground'}`}></div>
-                                        <div className={`p-3 border-2 ${note.isPublic ? 'bg-blue-50 border-blue-300' : 'bg-background border-foreground'}`}>
+                                        <div className={`absolute -left-1.5 top-1.5 h-3 w-3 rounded-full border border-white ${note.isPublic ? 'bg-blue-500' : 'bg-zinc-900'}`}></div>
+                                        <div className={`rounded-xl p-3 border ${note.isPublic ? 'bg-blue-50 border-blue-200' : 'bg-white border-zinc-200'}`}>
                                             {parentNote && (
-                                                <div className="mb-2 pl-2 border-l-2 border-foreground/30 text-xs italic text-muted-foreground">
+                                                <div className="mb-2 pl-2 border-l border-zinc-200/30 text-xs italic text-zinc-500">
                                                     Replied to: &ldquo;{parentNote.content.slice(0, 80)}{parentNote.content.length > 80 ? '...' : ''}&rdquo;
                                                 </div>
                                             )}
                                             <div className="flex items-center justify-between mb-1">
-                                                <div className="flex items-center gap-1 text-[10px] font-bold uppercase">
+                                                <div className="flex items-center gap-1 text-[10px] font-medium">
                                                     <User className="w-3 h-3" />
                                                     {note.isClient
                                                         ? (order.Lead?.businessName || order.Lead?.name || 'Client')
                                                         : (note.author || 'Staff')}
-                                                    <span className="text-muted-foreground">· {format(new Date(note.createdAt), 'MMM dd HH:mm')}</span>
+                                                    <span className="text-zinc-500">· {format(new Date(note.createdAt), 'MMM dd HH:mm')}</span>
                                                     {note.isEdited && <span className="italic">(edited)</span>}
                                                 </div>
                                                 <div className="flex items-center gap-1">
                                                     {!note.isClient && (
-                                                        <button onClick={() => { setEditingNoteId(note.id); setEditContent(note.content); }} className="text-[10px] font-bold uppercase text-foreground/40 hover:text-blue-600">Edit</button>
+                                                        <button onClick={() => { setEditingNoteId(note.id); setEditContent(note.content); }} className="text-[10px] font-medium text-zinc-400 hover:text-blue-600">Edit</button>
                                                     )}
-                                                    <button onClick={() => handleDeleteNote(note.id)} className="text-foreground/40 hover:text-red-500"><Trash2 className="w-3 h-3" /></button>
+                                                    <button onClick={() => handleDeleteNote(note.id)} className="text-zinc-400 hover:text-red-500"><Trash2 className="w-3 h-3" /></button>
                                                 </div>
                                             </div>
                                             {editingNoteId === note.id ? (
                                                 <div className="space-y-2">
-                                                    <Textarea value={editContent} onChange={(e) => setEditContent(e.target.value)} className="min-h-[60px] text-sm border-2 border-foreground rounded-none" />
+                                                    <Textarea value={editContent} onChange={(e) => setEditContent(e.target.value)} className="min-h-[60px] text-sm border border-zinc-200 rounded-lg" />
                                                     <div className="flex gap-2 justify-end">
-                                                        <Button variant="outline" size="sm" onClick={() => setEditingNoteId(null)} className="rounded-none">Cancel</Button>
-                                                        <Button size="sm" onClick={() => handleEditNote(note.id)} className="rounded-none">Save</Button>
+                                                        <Button variant="outline" size="sm" onClick={() => setEditingNoteId(null)} className="rounded-lg">Cancel</Button>
+                                                        <Button size="sm" onClick={() => handleEditNote(note.id)} className="rounded-lg">Save</Button>
                                                     </div>
                                                 </div>
                                             ) : (

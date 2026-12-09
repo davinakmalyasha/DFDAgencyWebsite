@@ -82,9 +82,9 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
                     name="text"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="font-bold uppercase tracking-wider text-black">Banner Text</FormLabel>
+                            <FormLabel className="text-sm font-medium text-zinc-700">Banner Text</FormLabel>
                             <FormControl>
-                                <Input placeholder="e.g. FLASH SALE: Get Landing Page Pro now!" className="border-2 border-foreground rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus-visible:ring-0 focus-visible:border-black" {...field} />
+                                <Input placeholder="e.g. FLASH SALE: Get Landing Page Pro now!" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -95,14 +95,14 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
                     name="packageId"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="font-bold uppercase tracking-wider">Link to Package (Optional)</FormLabel>
+                            <FormLabel className="font-medium text-sm text-zinc-700">Link to Package (Optional)</FormLabel>
                             <Select onValueChange={(val) => field.onChange(packageIdForPromo(val))} value={field.value != null ? String(field.value) : 'none'}>
                                 <FormControl>
-                                    <SelectTrigger className="border-2 border-foreground rounded-none shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                                    <SelectTrigger className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none">
                                         <SelectValue placeholder="Select a package..." />
                                     </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="rounded-none border-2 border-foreground shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                                <SelectContent className="rounded-lg border border-zinc-200">
                                     <SelectItem value="none">-- None --</SelectItem>
                                     {packages.map(pkg => (
                                         <SelectItem key={pkg.id} value={pkg.id.toString()}>{pkg.name}</SelectItem>
@@ -118,9 +118,9 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
                     name="linkUrl"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="font-bold uppercase tracking-wider text-black">Link URL (Optional Fallback)</FormLabel>
+                            <FormLabel className="text-sm font-medium text-zinc-700">Link URL (Optional Fallback)</FormLabel>
                             <FormControl>
-                                <Input placeholder="https://example.com/promo" className="border-2 border-foreground rounded-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus-visible:ring-0 focus-visible:border-black" {...field} value={field.value || ''} />
+                                <Input placeholder="https://example.com/promo" className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" {...field} value={field.value || ''} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -132,9 +132,9 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
                         name="startDate"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel className="font-bold uppercase tracking-wider text-black">Start Date (Optional)</FormLabel>
+                                <FormLabel className="text-sm font-medium text-zinc-700">Start Date (Optional)</FormLabel>
                                 <FormControl>
-                                    <Input type="datetime-local" className="border-2 border-foreground rounded-none focus-visible:ring-0 focus-visible:border-black" {...field} value={field.value || ''} />
+                                    <Input type="datetime-local" className="border border-zinc-200 rounded-lg focus-visible:ring-0 focus-visible:border-black" {...field} value={field.value || ''} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -144,9 +144,9 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
                         name="endDate"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel className="font-bold uppercase tracking-wider text-black">End Date (Optional)</FormLabel>
+                                <FormLabel className="text-sm font-medium text-zinc-700">End Date (Optional)</FormLabel>
                                 <FormControl>
-                                    <Input type="datetime-local" className="border-2 border-foreground rounded-none focus-visible:ring-0 focus-visible:border-black" {...field} value={field.value || ''} />
+                                    <Input type="datetime-local" className="border border-zinc-200 rounded-lg focus-visible:ring-0 focus-visible:border-black" {...field} value={field.value || ''} />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -157,9 +157,9 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
                 <FormField control={form.control}
                     name="isActive"
                     render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-none border-2 border-foreground p-4 bg-muted/20">
+                        <FormItem className="flex flex-row items-center justify-between rounded-xl border border-zinc-200 p-4 bg-zinc-50">
                             <div className="space-y-0.5">
-                                <FormLabel className="text-base font-bold uppercase tracking-wider">
+                                <FormLabel className="text-sm font-medium text-zinc-700">
                                     Active Status
                                 </FormLabel>
                             </div>
@@ -176,7 +176,7 @@ export function PromoForm({ initialData, onSuccess }: PromoFormProps) {
                 <Button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-black text-white hover:bg-neutral-800 rounded-none border-2 border-transparent font-bold uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,0.5)] active:translate-y-1 active:shadow-none transition-all"
+                    className="w-full rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium"
                 >
                     {loading ? 'Saving...' : 'Save Promo'}
                 </Button>

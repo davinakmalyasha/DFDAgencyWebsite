@@ -121,7 +121,7 @@ export function CopilotDrawer() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Open operator copilot"
-        className="flex items-center gap-2 px-3 py-2 text-xs font-black uppercase tracking-widest border-2 border-foreground bg-background hover:bg-foreground hover:text-background"
+        className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-zinc-700 border border-zinc-200 bg-white shadow-sm hover:bg-zinc-50 hover:text-zinc-900 transition-colors duration-150"
       >
         <Bot className="w-4 h-4" />
         <span className="hidden sm:inline">Copilot</span>
@@ -133,21 +133,21 @@ export function CopilotDrawer() {
           <aside
             role="dialog"
             aria-label="Operator copilot"
-            className="absolute right-0 top-0 h-full w-[calc(100vw-2rem)] max-w-[420px] bg-background border-l-2 border-foreground flex flex-col shadow-[-4px_0px_0px_0px_rgba(0,0,0,1)]"
+            className="absolute right-0 top-0 h-full w-[calc(100vw-2rem)] max-w-[420px] bg-white border-l border-zinc-200 flex flex-col shadow-xl"
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b-2 border-foreground bg-foreground text-background">
-              <p className="text-xs font-black uppercase tracking-widest">Operator Copilot</p>
-              <button onClick={() => setOpen(false)} aria-label="Close copilot" className="p-1 border-2 border-transparent hover:border-background">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200">
+              <p className="text-sm font-semibold tracking-tight text-zinc-900">Operator Copilot</p>
+              <button onClick={() => setOpen(false)} aria-label="Close copilot" className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition-colors duration-150">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex border-b-2 border-foreground">
+            <div className="flex border-b border-zinc-200">
               {(['ask', 'draft'] as Mode[]).map((m) => (
                 <button
                   key={m}
                   onClick={() => setMode(m)}
-                  className={`flex-1 py-2 text-xs font-black uppercase tracking-widest ${mode === m ? 'bg-foreground text-background' : 'bg-background text-foreground'}`}
+                  className={`flex-1 py-2 text-sm font-medium transition-colors duration-150 ${mode === m ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900'}`}
                 >
                   {m === 'ask' ? 'Ask (read-only)' : 'Draft (you send)'}
                 </button>
@@ -159,67 +159,67 @@ export function CopilotDrawer() {
                 <div className="flex-1 overflow-y-auto p-3 space-y-2">
                   {log.map((m, i) => (
                     <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                      <div className={`max-w-[85%] px-3 py-2 text-sm border-2 ${m.role === 'user' ? 'bg-foreground text-background border-foreground' : 'bg-background text-foreground border-foreground'}`}>
+                      <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${m.role === 'user' ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-800 border border-zinc-200'}`}>
                         {m.text}
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center gap-2 p-2 border-t-2 border-foreground">
+                <div className="flex items-center gap-2 p-2 border-t border-zinc-200">
                   <input
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') ask(); }}
                     placeholder="revenue? stuck orders? hosting?"
                     aria-label="Ask the copilot"
-                    className="flex-1 px-3 py-2 text-sm bg-background border-2 border-foreground focus:outline-none"
+                    className="flex-1 rounded-lg px-3 py-2 text-sm bg-white border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                   />
-                  <button onClick={ask} className="px-3 py-2 text-xs font-black uppercase tracking-widest bg-foreground text-background border-2 border-foreground">
+                  <button onClick={ask} className="rounded-lg px-3 py-2 text-sm font-medium bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150">
                     Ask
                   </button>
                 </div>
               </>
             ) : (
               <div className="flex-1 overflow-y-auto p-3 space-y-3">
-                <p className="text-xs text-muted-foreground font-bold uppercase tracking-widest">
+                <p className="text-xs text-zinc-500 font-medium">
                   Copilot drafts — you approve before anything is sent.
                 </p>
-                <label className="block text-xs font-black uppercase tracking-widest">
+                <label className="block text-sm font-medium text-zinc-700">
                   Type
-                  <select value={draftType} onChange={(e) => setDraftType(e.target.value)} className="mt-1 w-full px-3 py-2 text-sm bg-background border-2 border-foreground">
+                  <select value={draftType} onChange={(e) => setDraftType(e.target.value)} className="mt-1 w-full rounded-lg px-3 py-2 text-sm bg-white border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none">
                     <option value="milestone">Milestone update</option>
                     <option value="note">Internal note</option>
                     <option value="whatsapp">WhatsApp progress message</option>
                   </select>
                 </label>
-                <label className="block text-xs font-black uppercase tracking-widest">
+                <label className="block text-sm font-medium text-zinc-700">
                   Order
-                  <select value={draftOrder} onChange={(e) => setDraftOrder(e.target.value)} className="mt-1 w-full px-3 py-2 text-sm bg-background border-2 border-foreground">
+                  <select value={draftOrder} onChange={(e) => setDraftOrder(e.target.value)} className="mt-1 w-full rounded-lg px-3 py-2 text-sm bg-white border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none">
                     <option value="">Select…</option>
                     {orders.map((o) => (
                       <option key={o.id} value={o.id}>{o.Lead?.name} — {o.Package?.name} ({o.status})</option>
                     ))}
                   </select>
                 </label>
-                <label className="block text-xs font-black uppercase tracking-widest">
+                <label className="block text-sm font-medium text-zinc-700">
                   Draft
                   <textarea
                     value={draftText}
                     onChange={(e) => setDraftText(e.target.value)}
                     rows={6}
                     placeholder="Homepage build is live for review…"
-                    className="mt-1 w-full px-3 py-2 text-sm bg-background border-2 border-foreground focus:outline-none"
+                    className="mt-1 w-full rounded-lg px-3 py-2 text-sm bg-white border border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"
                   />
                 </label>
                 <div className="flex gap-2">
-                  <button onClick={copyDraft} className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-black uppercase tracking-widest border-2 border-foreground bg-foreground text-background">
+                  <button onClick={copyDraft} className="flex-1 flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150">
                     {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                     {copied ? 'Copied' : 'Copy draft'}
                   </button>
                   {draftOrder && (
                     <Link
                       href={`/admin/orders/${draftOrder}`}
-                      className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-black uppercase tracking-widest border-2 border-foreground bg-background hover:bg-foreground hover:text-background text-center"
+                      className="flex-1 flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium border border-zinc-200 bg-white shadow-sm hover:bg-zinc-50 hover:text-zinc-900 transition-colors duration-150 text-center"
                     >
                       Open order <ExternalLink className="w-4 h-4" />
                     </Link>

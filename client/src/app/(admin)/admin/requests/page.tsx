@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { Inbox } from 'lucide-react';
 
 interface ClientRequest {
     id: number;
@@ -58,40 +59,45 @@ export default function AdminRequestsPage() {
     return (
         <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-2xl font-black uppercase">Client Requests</h1>
-                <Select value={filter} onValueChange={setFilter}><SelectTrigger className="w-40 rounded-none border-foreground"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="PENDING">Pending</SelectItem><SelectItem value="APPROVED">Approved</SelectItem><SelectItem value="REJECTED">Rejected</SelectItem><SelectItem value="ALL">All</SelectItem></SelectContent></Select>
+                <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Client Requests</h1>
+                <Select value={filter} onValueChange={setFilter}><SelectTrigger className="w-40 rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="PENDING">Pending</SelectItem><SelectItem value="APPROVED">Approved</SelectItem><SelectItem value="REJECTED">Rejected</SelectItem><SelectItem value="ALL">All</SelectItem></SelectContent></Select>
             </div>
             <div className="grid gap-3">
                 {rows.map((r) => (
-                    <Card key={r.id} className="border-2 border-foreground rounded-none">
-                        <CardHeader className="border-b-2 border-foreground bg-muted/20 py-3"><CardTitle className="text-sm font-black uppercase flex justify-between"><span>{r.type} — {r.title}</span><span className={r.status === 'PENDING' ? 'text-amber-600' : r.status === 'APPROVED' ? 'text-green-600' : 'text-red-600'}>{r.status}</span></CardTitle><p className="text-xs text-muted-foreground">{r.User?.email} • Order {r.orderId || '—'} • {new Date(r.createdAt).toLocaleString()}</p></CardHeader>
+                    <Card key={r.id} className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+                        <CardHeader className="border-b border-zinc-200 py-3"><CardTitle className="text-sm font-semibold text-zinc-900 flex justify-between"><span>{r.type} — {r.title}</span><span className={r.status === 'PENDING' ? 'inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium border border-amber-200 bg-amber-50 text-amber-700' : r.status === 'APPROVED' ? 'inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-700' : 'inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium border border-rose-200 bg-rose-50 text-rose-700'}>{r.status}</span></CardTitle><p className="text-xs text-zinc-500">{r.User?.email} • Order {r.orderId || '—'} • {new Date(r.createdAt).toLocaleString()}</p></CardHeader>
                         <CardContent className="p-3 space-y-3">
                             <p className="text-sm whitespace-pre-wrap">{r.body}</p>
                             {r.status === 'PENDING' ? (
                                 <>
-                                    <Textarea placeholder="Admin note (sent by email on decision)" value={notes[r.id] || ''} onChange={e => setNotes(s => ({ ...s, [r.id]: e.target.value }))} className="rounded-none border-foreground" />
-                                    <Input placeholder="Drive URL (optional — auto-created on approve if empty + GOOGLE_DRIVE configured)" value={driveUrls[r.id] || ''} onChange={e => setDriveUrls(s => ({ ...s, [r.id]: e.target.value }))} className="rounded-none border-foreground" />
-                                    <Input placeholder="Calendly event URL (optional)" id={`cal-${r.id}`} className="rounded-none border-foreground" value={calendlyUrls[r.id] || ''} onChange={e => setCalendlyUrls(s => ({ ...s, [r.id]: e.target.value }))} />
+                                    <Textarea placeholder="Admin note (sent by email on decision)" value={notes[r.id] || ''} onChange={e => setNotes(s => ({ ...s, [r.id]: e.target.value }))} className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" />
+                                    <Input placeholder="Drive URL (optional — auto-created on approve if empty + GOOGLE_DRIVE configured)" value={driveUrls[r.id] || ''} onChange={e => setDriveUrls(s => ({ ...s, [r.id]: e.target.value }))} className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" />
+                                    <Input placeholder="Calendly event URL (optional)" id={`cal-${r.id}`} className="rounded-lg border-zinc-200 focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 outline-none" value={calendlyUrls[r.id] || ''} onChange={e => setCalendlyUrls(s => ({ ...s, [r.id]: e.target.value }))} />
                                     <div className="flex gap-2">
-                                        <Button size="sm" className="rounded-none" onClick={() => decide(r.id, 'APPROVED')}>Approve</Button>
-                                        <Button size="sm" variant="outline" className="rounded-none border-foreground" onClick={() => decide(r.id, 'REJECTED')}>Reject</Button>
+                                        <Button size="sm" className="rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm transition-colors duration-150 font-medium" onClick={() => decide(r.id, 'APPROVED')}>Approve</Button>
+                                        <Button size="sm" variant="outline" className="rounded-lg border border-zinc-200 shadow-sm hover:bg-zinc-50 transition-colors duration-150 font-medium" onClick={() => decide(r.id, 'REJECTED')}>Reject</Button>
                                     </div>
                                 </>
                             ) : (
                                 <div className="text-xs space-y-1">
                                     {r.adminNote && <p><b>Note:</b> {r.adminNote}</p>}
                                     {r.driveUrl && (safeHttpUrl(r.driveUrl)
-                                        ? <a href={safeHttpUrl(r.driveUrl) as string} target="_blank" rel="noopener noreferrer" className="underline font-bold">Drive: {r.driveUrl}</a>
-                                        : <span className="font-bold">Drive: {r.driveUrl}</span>)}
+                                        ? <a href={safeHttpUrl(r.driveUrl) as string} target="_blank" rel="noopener noreferrer" className="underline font-medium">Drive: {r.driveUrl}</a>
+                                        : <span className="font-medium">Drive: {r.driveUrl}</span>)}
                                     {r.calendlyEventUrl && (safeHttpUrl(r.calendlyEventUrl)
-                                        ? <a href={safeHttpUrl(r.calendlyEventUrl) as string} target="_blank" rel="noopener noreferrer" className="underline font-bold">Meeting: {r.calendlyEventUrl}</a>
-                                        : <span className="font-bold">Meeting: {r.calendlyEventUrl}</span>)}
+                                        ? <a href={safeHttpUrl(r.calendlyEventUrl) as string} target="_blank" rel="noopener noreferrer" className="underline font-medium">Meeting: {r.calendlyEventUrl}</a>
+                                        : <span className="font-medium">Meeting: {r.calendlyEventUrl}</span>)}
                                 </div>
                             )}
                         </CardContent>
                     </Card>
                 ))}
-                {rows.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">No requests</p>}
+                {rows.length === 0 && (
+                    <div className="flex flex-col items-center gap-3 text-center py-12">
+                        <div className="bg-zinc-100 rounded-full p-3"><Inbox className="h-5 w-5 text-zinc-400" /></div>
+                        <p className="text-sm font-medium text-zinc-900">No requests</p>
+                    </div>
+                )}
             </div>
         </div>
     );
