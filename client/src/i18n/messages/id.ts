@@ -384,6 +384,7 @@ export const id: Dictionary = {
             general: 'Terjadi kesalahan. Silakan coba lagi.',
             order: 'Pesanan gagal dibuat. Silakan coba lagi.',
             inquiry: 'Permintaan gagal disimpan. Silakan coba lagi.',
+            captcha: 'Silakan selesaikan tantangan verifikasi terlebih dahulu.',
         },
         summary: {
             title: 'Ringkasan Pesanan',

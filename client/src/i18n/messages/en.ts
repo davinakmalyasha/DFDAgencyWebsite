@@ -377,6 +377,7 @@ export const en = {
             general: 'Something went wrong. Please try again.',
             order: 'Order creation failed. Please try again.',
             inquiry: 'Inquiry could not be saved. Please try again.',
+            captcha: 'Please complete the verification challenge, then try again.',
         },
         summary: {
             title: 'Order Summary',

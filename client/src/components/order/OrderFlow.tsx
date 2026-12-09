@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Loader2, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
@@ -8,6 +8,7 @@ import { PackageCard } from "./PackageCard";
 import { OrderSummary } from "./OrderSummary";
 import { PublicService } from "@/services/public.service";
 import { CurrencyToggle } from "@/components/ui/CurrencyToggle";
+import { TurnstileWidget, turnstileEnabled } from "@/components/forms/TurnstileWidget";
 import { useSession } from "@/components/providers/SessionProvider";
 import { useDictionary, useLocale } from "@/i18n/provider";
 import { localePath } from "@/i18n/config";
@@ -121,6 +122,14 @@ export function OrderFlow({ packages, packagesUnavailable = false }: OrderFlowPr
     // disabled button, and the submission key survives retries.
     const inFlightRef = useRef(false);
     const submissionKeyRef = useRef<SubmissionKeyState | null>(null);
+    // Lead bot signals: honeypot value, form-mount time, Turnstile token.
+    const honeypotRef = useRef<HTMLInputElement | null>(null);
+    const formStartedAtRef = useRef(0);
+    useEffect(() => {
+        if (!formStartedAtRef.current) formStartedAtRef.current = Date.now();
+    }, []);
+    const [turnstileToken, setTurnstileToken] = useState("");
+    const [turnstileEpoch, setTurnstileEpoch] = useState(0);
 
     const [form, setForm] = useState<FormState>({
         packageId: preselectedId,
@@ -245,14 +254,35 @@ export function OrderFlow({ packages, packagesUnavailable = false }: OrderFlowPr
             // Custom work is a WhatsApp consultation, not a checkout. Capture
             // the lead for the CRM and hand the visitor to a human.
             if (isCustom) {
+                if (turnstileEnabled && !turnstileToken) throw new Error(t.errors.captcha);
+                // Same retry contract as orders: one key per payload fingerprint.
+                const leadFingerprint = submissionFingerprint([
+                    "lead",
+                    name,
+                    fullWhatsapp,
+                    form.businessName.trim(),
+                    brief,
+                ]);
+                const leadSubmission = resolveSubmissionKey(
+                    submissionKeyRef.current,
+                    leadFingerprint,
+                    newIdempotencyKey
+                );
+                submissionKeyRef.current = leadSubmission;
                 const lead = await PublicService.createLead({
                     name,
                     whatsapp: fullWhatsapp,
                     businessName: form.businessName.trim() || null,
                     message: brief,
-                });
+                    website: honeypotRef.current?.value ?? "",
+                    startedAt: formStartedAtRef.current,
+                    ...(turnstileEnabled ? { turnstileToken } : {}),
+                }, leadSubmission.key);
                 if (!lead?.success) throw new Error(t.errors.inquiry);
                 submissionKeyRef.current = null;
+                setTurnstileToken("");
+                setTurnstileEpoch((n) => n + 1);
+                formStartedAtRef.current = Date.now();
                 const message = `*CUSTOM PROJECT INQUIRY* 🤝\n\n*Package:* ${localizedName}\n*Client:* ${name}\n*WA:* ${fullWhatsapp}\n*Company:* ${form.businessName || "-"}\n\n*Brief:* ${brief}\n\nI would like to consult directly regarding a custom quote for my project.`;
                 window.open(resolveWhatsappHref(waNumber, message), "_blank");
                 toast.success(t.customInquirySent);
@@ -311,7 +341,7 @@ export function OrderFlow({ packages, packagesUnavailable = false }: OrderFlowPr
             inFlightRef.current = false;
             setIsSubmitting(false);
         }
-    }, [form, selectedPackage, validateStep2, t, locale, packageName, waNumber]);
+    }, [form, selectedPackage, validateStep2, t, locale, packageName, waNumber, turnstileToken]);
 
     // ─── Navigation ─────────────────────────────────────────────────────
 
@@ -686,6 +716,12 @@ export function OrderFlow({ packages, packagesUnavailable = false }: OrderFlowPr
                                             {errors.agreedToTerms}
                                         </p>
                                     )}
+
+                                    {/* Bot protection: honeypot humans never see/fill + Turnstile when configured */}
+                                    <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+                                        <input ref={honeypotRef} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+                                    </div>
+                                    <TurnstileWidget key={turnstileEpoch} onToken={setTurnstileToken} />
 
                                     {/* Security Badge */}
                                     <div className="flex items-center gap-2 text-zinc-400">

@@ -121,8 +121,17 @@ export const PublicService = {
             return null;
         }
     },
-    createLead: async (data: Record<string, unknown>) => {
-        const res = await api.post('/leads', data);
+    /**
+     * `idempotencyKey` belongs to one submission attempt (same contract as
+     * createOrder): reuse it when retrying the same lead payload so a flaky
+     * network cannot create duplicates.
+     */
+    createLead: async (data: Record<string, unknown>, idempotencyKey?: string) => {
+        const res = await api.post('/leads', data, {
+            headers: {
+                'Idempotency-Key': idempotencyKey?.trim() || newIdempotencyKey(),
+            },
+        });
         return res.data;
     },
     /**
