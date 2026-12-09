@@ -58,8 +58,8 @@ export function ChatWithClientButton({ orderId, clientName, defaultMessage, vari
                     {label}
                 </Button>
                 {open && (
-                    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
-                        <div className="bg-white border border-zinc-200 rounded-2xl shadow-xl p-6 w-full max-w-lg space-y-4" onClick={(e) => e.stopPropagation()}>
+                    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in-0 duration-200 ease-out" onClick={() => setOpen(false)}>
+                        <div className="bg-white border border-zinc-200 rounded-2xl shadow-xl p-6 w-full max-w-lg space-y-4 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 duration-200 ease-out" onClick={(e) => e.stopPropagation()}>
                             <div>
                                 <h3 className="text-xl font-semibold tracking-tight text-zinc-900">Message {clientName || 'client'}</h3>
                                 <p className="text-xs font-medium text-zinc-500">Opens WhatsApp with prefilled template</p>

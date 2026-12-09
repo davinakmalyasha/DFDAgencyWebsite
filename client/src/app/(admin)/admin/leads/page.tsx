@@ -92,7 +92,7 @@ export default function LeadsPage() {
                             <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500 w-40">Pipeline Status</TableHead>
                         </TableRow>
                     </TableHeader>
-                    <TableBody>
+                    <TableBody className="admin-rows">
                         {loading ? (
                             <TableRow>
                                 <TableCell colSpan={5} className="text-center py-8 font-medium text-zinc-500">SCANNING DATABASES...</TableCell>

@@ -105,7 +105,7 @@ export default function PromosPage() {
                             <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500 text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
-                    <TableBody>
+                    <TableBody className="admin-rows">
                         {loading ? (
                             <TableRow>
                                 <TableCell colSpan={5} className="text-center py-8 font-medium text-zinc-500">LOADING DATA...</TableCell>

@@ -69,14 +69,14 @@ export default function DashboardPage() {
             </div>
 
             {/* Top Summary Cards */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="admin-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {summaryCards.map((stat, i) => {
                     const Icon = stat.icon;
                     return (
                         <Link
                             key={i}
                             href={stat.href}
-                            className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)] p-6 hover:bg-zinc-50 transition-colors duration-150 flex flex-col justify-between cursor-pointer"
+                            className="bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)] p-6 hover:bg-zinc-50 transition duration-150 flex flex-col justify-between cursor-pointer motion-safe:hover:-translate-y-0.5 hover:shadow-md"
                         >
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="text-sm font-medium text-zinc-500">{stat.label}</h3>
@@ -89,7 +89,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Charts Row 1 */}
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 pt-4">
+            <div className="admin-stagger grid gap-6 md:grid-cols-2 lg:grid-cols-3 pt-4">
 
                 {/* Monthly Revenue / Volume */}
                 <Card className="lg:col-span-2 bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
@@ -156,7 +156,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Charts Row 2 */}
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 pt-2">
+            <div className="admin-stagger grid gap-6 md:grid-cols-2 lg:grid-cols-3 pt-2">
 
                 {/* Hosting Pipeline */}
                 <Card className="md:col-span-2 lg:col-span-3 bg-white border border-zinc-200 rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.05)]">

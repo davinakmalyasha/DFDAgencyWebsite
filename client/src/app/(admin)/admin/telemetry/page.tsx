@@ -269,7 +269,7 @@ export default function TelemetryPage() {
                                     <span className="flex items-center gap-2"><StatusDot ok={overview.health.redis} /> Redis {overview.health.redis ? 'up' : 'down'}</span>
                                 </CardContent>
                             </Card>
-                            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                            <div className="admin-stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                                 {overview.projects.map((p) => (
                                     <button
                                         key={p.slug}
@@ -432,7 +432,7 @@ export default function TelemetryPage() {
                                                         <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Source</TableHead>
                                                     </TableRow>
                                                 </TableHeader>
-                                                <TableBody>
+                                                <TableBody className="admin-rows">
                                                     {samples.map((s, i) => (
                                                         <TableRow key={`${s.at}-${i}`} title={s.requestId ? `request_id: ${s.requestId}` : undefined}>
                                                             <TableCell className="font-mono text-xs whitespace-nowrap">{new Date(s.at).toLocaleString('id-ID', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</TableCell>
@@ -497,7 +497,7 @@ export default function TelemetryPage() {
                                         <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Details Payload</TableHead>
                                     </TableRow>
                                 </TableHeader>
-                                <TableBody>
+                                <TableBody className="admin-rows">
                                     {logs.length === 0 ? (
                                         <TableRow>
                                             <TableCell colSpan={5} className="text-center py-8 text-zinc-500 font-medium">No audit entries yet — create, update, or delete something and it lands here.</TableCell>
@@ -566,7 +566,7 @@ export default function TelemetryPage() {
                                                 <TableHead className="text-xs font-medium uppercase tracking-wider text-zinc-500">Status</TableHead>
                                             </TableRow>
                                         </TableHeader>
-                                        <TableBody>
+                                        <TableBody className="admin-rows">
                                             {slo.classes.map((c) => (
                                                 <TableRow key={c.class}>
                                                     <TableCell className="font-semibold uppercase">{c.class}</TableCell>

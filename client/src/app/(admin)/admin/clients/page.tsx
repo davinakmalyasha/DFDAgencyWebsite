@@ -186,7 +186,7 @@ export default function AdminClientsPage() {
                     <div className="overflow-auto">
                         <table className="w-full text-sm">
                             <thead className="bg-zinc-50"><tr className="border-b border-zinc-200"><th className="text-left p-3 text-xs font-medium uppercase tracking-wider text-zinc-500">User</th><th className="text-left p-3 text-xs font-medium uppercase tracking-wider text-zinc-500">Email</th><th className="text-left p-3 text-xs font-medium uppercase tracking-wider text-zinc-500">Role</th><th className="text-left p-3 text-xs font-medium uppercase tracking-wider text-zinc-500">Project</th><th className="text-left p-3 text-xs font-medium uppercase tracking-wider text-zinc-500">Actions</th></tr></thead>
-                            <tbody>
+                            <tbody className="admin-rows">
                                 {loading && (
                                     <tr><td colSpan={5} className="p-6 text-center text-zinc-500 font-medium"><Loader2 className="inline w-4 h-4 mr-2 animate-spin" />Loading accounts…</td></tr>
                                 )}

@@ -129,11 +129,11 @@ export function CopilotDrawer() {
 
       {open && (
         <div className="fixed inset-0 z-[80]">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 bg-black/40 motion-safe:animate-in motion-safe:fade-in-0 duration-200 ease-out" onClick={() => setOpen(false)} />
           <aside
             role="dialog"
             aria-label="Operator copilot"
-            className="absolute right-0 top-0 h-full w-[calc(100vw-2rem)] max-w-[420px] bg-white border-l border-zinc-200 flex flex-col shadow-xl"
+            className="absolute right-0 top-0 h-full w-[calc(100vw-2rem)] max-w-[420px] bg-white border-l border-zinc-200 flex flex-col shadow-xl motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-right-[100%] duration-200 ease-out"
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200">
               <p className="text-sm font-semibold tracking-tight text-zinc-900">Operator Copilot</p>
