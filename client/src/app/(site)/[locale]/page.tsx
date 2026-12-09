@@ -45,7 +45,7 @@ export default async function Home({ params }: PageProps) {
   const [packagesResult, projectsResult, promoResult, articlesResult, settingsResult] =
     await Promise.allSettled([
       PublicService.getPackages(),
-      PublicService.getProjects(),
+      PublicService.getProjects(12),
       PublicService.getPromos(),
       PublicService.getArticles(3),
       PublicService.getSettingsSafe(),
@@ -87,7 +87,7 @@ export default async function Home({ params }: PageProps) {
     <main className="min-h-screen bg-zinc-50 font-sans selection:bg-zinc-950 selection:text-white">
       <Navbar />
       <HeroSection />
-      <PromoBanner promo={promo} />
+      <PromoBanner promo={promo} locale={locale} text={dict.promo} />
       <div id="tech">
         <TechMarquee />
       </div>
@@ -142,7 +142,7 @@ export default async function Home({ params }: PageProps) {
       <div id="testimonials">
         <Testimonials projects={projectsData} />
       </div>
-      <ArticlesSection articles={articles} />
+      <ArticlesSection articles={articles} locale={locale} text={dict.articles} />
       <div id="faq">
         <FaqAccordion whatsappNumber={settings?.whatsappNumber} />
       </div>

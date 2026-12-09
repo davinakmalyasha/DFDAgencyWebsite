@@ -8,6 +8,7 @@ import { NetworkStatus } from '@/components/ui/network-status';
 import { SmoothScrolling } from '@/components/providers/SmoothScrolling';
 import { SessionProvider } from '@/components/providers/SessionProvider';
 import { LocaleProvider } from '@/i18n/provider';
+import { getDictionary } from '@/i18n/messages';
 import { SITE_URL } from '@/lib/site';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -31,7 +32,7 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
     return (
         <html lang="en">
             <body className={`${plusJakartaSans.variable} font-sans antialiased bg-zinc-50 text-zinc-950`}>
-                <LocaleProvider locale="en">
+                <LocaleProvider locale="en" dictionary={getDictionary('en')}>
                     <SessionProvider>
                         <SmoothScrolling>
                             <AdminShell>{children}</AdminShell>

@@ -44,12 +44,12 @@ function load(storageKey: string, welcome: string): ChatMessageModel[] {
   }
 }
 
-export function ChatProvider({ children }: { children: ReactNode }) {
+export function ChatProvider({ children, defaultOpen = false }: { children: ReactNode; defaultOpen?: boolean }) {
   const locale = useLocale();
   const dict = useDictionary();
   const storageKey = `dfd-chat-v2-${locale}`;
   const welcome = dict.chat.welcome;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   // Lazy init reads persisted history without a setState-in-effect.
   const [messages, setMessages] = useState<ChatMessageModel[]>(() => {
     if (typeof window === 'undefined') return seed(welcome);
